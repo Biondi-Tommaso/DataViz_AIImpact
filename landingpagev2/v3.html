@@ -95,6 +95,7 @@ p.lead{margin:10px 0 16px;font-size:1rem}.tl{margin:8px 0 14px}.ev{margin-bottom
 .ev p{font-size:.8rem}.ev{margin-bottom:5px}.card{padding:8px 12px}.num{font-size:1.3rem}.btn{padding:8px 16px;font-size:.8rem}.note{display:none}
 }
 html{-webkit-text-size-adjust:100%}
+@media(max-width:800px),(max-height:700px){.sec{justify-content:flex-start;padding-top:clamp(64px,12vh,84px);padding-bottom:100px}.sec.active{overflow-y:auto;overscroll-behavior:contain}}
 </style>
 </head>
 <body>
@@ -109,7 +110,7 @@ html{-webkit-text-size-adjust:100%}
 <div class="tag">A night walk · A data story</div>
 <h1>Mathematics is being <em>rewritten</em>.</h1>
 <p class="lead">For centuries, math moved at the speed of human thought. Artificial intelligence is changing that pace. Climb the hill with us: three statues wait at the top, each telling one part of the story.</p>
-<div class="row"><a class="btn" data-go="s1">Begin the walk</a></div>
+<div class="row"><a class="btn" data-go="s1">Begin the walk</a><a class="btn ghost" href="../assignment1/Assignment1.html">Open Assignment 1 →</a></div>
 </section>
 
 <section class="sec" id="s1">
@@ -437,14 +438,14 @@ function step(d){
   const n=MAIN[MAIN.indexOf(cur)+d];if(n)go(n);
 }
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.go)}));
-addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>12)step(e.deltaY>0?1:-1)},{passive:true});
+addEventListener('wheel',e=>{if(matchMedia('(max-width:800px),(max-height:700px)').matches)return;if(Math.abs(e.deltaY)>12)step(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('keydown',e=>{
   if(['ArrowDown','PageDown',' '].includes(e.key))step(1);
   if(['ArrowUp','PageUp'].includes(e.key))step(-1);
 });
 let ty=0;
 addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
-addEventListener('touchend',e=>{const d=ty-e.changedTouches[0].clientY;if(Math.abs(d)>50)step(d>0?1:-1)},{passive:true});
+addEventListener('touchend',e=>{if(matchMedia('(max-width:800px),(max-height:700px)').matches)return;const d=ty-e.changedTouches[0].clientY;if(Math.abs(d)>50)step(d>0?1:-1)},{passive:true});
 
 /* ---------- charts & bars (demo data) ---------- */
 function line(id,data,max,fmt){

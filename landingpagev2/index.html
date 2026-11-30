@@ -53,6 +53,8 @@ svg{width:100%;height:auto;display:block}
 .dot{fill:var(--b)}
 .note{color:var(--mut);font-size:.75rem;margin:8px 0 18px}
 @media(max-width:800px){nav{display:none}.dots{display:none}.sec{padding-top:84px}.grid{gap:8px}.num{font-size:1.6rem}.card{padding:12px}}
+@media(max-width:800px){.sec{justify-content:flex-start;padding-bottom:100px}.grid{grid-template-columns:1fr}.sec>*{max-width:100%}}
+@media(max-width:800px),(max-height:700px){.sec{justify-content:flex-start;padding-top:clamp(64px,12vh,84px);padding-bottom:100px}.sec.active{overflow-y:auto;overscroll-behavior:contain}}
 </style>
 </head>
 <body>
@@ -67,7 +69,7 @@ svg{width:100%;height:auto;display:block}
 <div class="tag">A data story</div>
 <h1>Mathematics is being <em>rewritten</em>.</h1>
 <p class="lead">For centuries, math moved at the speed of human thought. Artificial intelligence is changing that pace. We built this page to show how, with data.</p>
-<div class="row"><a class="btn" data-go="1">Begin the story</a></div>
+<div class="row"><a class="btn" data-go="1">Begin the story</a><a class="btn ghost" href="../assignment1/Assignment1.html">Open Assignment 1 →</a></div>
 </section>
 
 <!-- 1 WHY -->
@@ -210,14 +212,14 @@ function step(d){
   if(cur+d<MAIN) go(cur+d);
 }
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(+a.dataset.go)}));
-addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>12)step(e.deltaY>0?1:-1)},{passive:true});
+addEventListener('wheel',e=>{if(matchMedia('(max-width:800px),(max-height:700px)').matches)return;if(Math.abs(e.deltaY)>12)step(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('keydown',e=>{
   if(['ArrowDown','PageDown',' '].includes(e.key))step(1);
   if(['ArrowUp','PageUp'].includes(e.key))step(-1);
 });
 let ty=0;
 addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
-addEventListener('touchend',e=>{const d=ty-e.changedTouches[0].clientY;if(Math.abs(d)>50)step(d>0?1:-1)},{passive:true});
+addEventListener('touchend',e=>{if(matchMedia('(max-width:800px),(max-height:700px)').matches)return;const d=ty-e.changedTouches[0].clientY;if(Math.abs(d)>50)step(d>0?1:-1)},{passive:true});
 
 /* ---------- Line chart (demo data) ---------- */
 (function(){

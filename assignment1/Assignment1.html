@@ -49,6 +49,8 @@ header{background:var(--ink);color:#fff;padding:64px 0 72px;background-image:lin
 header h1{font-size:clamp(44px,6.2vw,84px);font-weight:700;line-height:.98;letter-spacing:-.035em;color:#fff}
 header .lead{margin-top:20px;font-size:clamp(17.5px,1.9vw,20.5px);line-height:1.58;color:#E2E7F7;max-width:820px}
 header .lead strong{color:#fff}
+.scope-box{max-width:820px;margin-top:22px;padding:17px 20px;border:1px solid rgba(217,169,58,.42);border-left:4px solid var(--gold);border-radius:14px;background:rgba(255,255,255,.075);color:#E2E7F7;font-size:15px;line-height:1.55}
+.scope-box strong{display:block;margin-bottom:5px;color:var(--gold);font-size:14px;letter-spacing:.02em}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .hero-btn{display:inline-flex;align-items:center;gap:8px;font:600 14px var(--sans);padding:11px 20px;border-radius:99px;background:var(--gold);color:var(--ink);transition:.2s}
 .hero-btn:hover{background:#E8BC52;transform:translateY(-1px)}
@@ -146,8 +148,8 @@ footer b{display:block;font:700 18px var(--serif);color:#fff;margin-bottom:4px}
 footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 #tt{position:fixed;pointer-events:none;opacity:0;transition:opacity .14s;z-index:9999;background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5;max-width:320px;box-shadow:0 16px 32px rgba(14,22,48,.28)}
 #tt .g{color:var(--sand)}#tt small{color:#A9B3D6}
-@media(max-width:980px){.hero-grid,.split,.split.lean,.split.wf{grid-template-columns:1fr;gap:36px}.sticky{position:static}.steps{gap:28px;padding:0}.step{opacity:1}nav ul{gap:14px;font-size:13px}section{padding:72px 0}}
-@media(max-width:620px){nav ul li:nth-child(n+4){display:none}.nav-sep,.brand{display:none}.nav-logo .logo-long{display:none}.nav-logo .logo-medium{display:block}.panel{padding:20px}.cells{grid-template-columns:1fr}.sm>div{flex:0 0 230px}.kpis{grid-template-columns:1fr}}
+@media(max-width:980px){.hero-grid,.split,.split.lean,.split.wf{grid-template-columns:1fr;gap:36px}.sticky{position:static}.steps{gap:28px;padding:0}.step{opacity:1}nav ul{gap:14px;font-size:13px}nav ul li:nth-child(n+4){display:none}section{padding:72px 0}}
+@media(max-width:620px){nav ul{display:none}.nav-sep,.brand{display:none}.nav-logo .logo-long{display:none}.nav-logo .logo-medium{display:block}nav .wrap{height:60px}.panel{padding:16px}.panel h3.t{font-size:20px}.sh h2{font-size:clamp(28px,8vw,38px)}section{padding:56px 0}.scope-box{padding:14px 16px}.hero-actions{gap:8px}.hero-btn{max-width:100%;padding:10px 14px;white-space:normal}.cells{grid-template-columns:1fr}.sm>div{flex:0 0 230px}.kpis{grid-template-columns:1fr}.curve{padding:18px 16px 14px}}
 @media(min-width:1280px){.rail{display:flex}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
@@ -179,10 +181,15 @@ footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 
 <header id="top"><div class="wrap">
   <div class="hero-top">
-    <span class="hero-eyebrow">OpenAlex Bibliometric Observatory · 2000–2026</span>
-    <h1>The Quiet Revolution</h1>
-    <p class="lead">Artificial intelligence is reshaping mathematical research—from conjecture generation and symbolic computation to automated theorem proving. Using open bibliometric records from <strong>OpenAlex</strong>, this observatory tracks the acceleration from 2000 to 2026: first the observed publication volume, then historical regression models trained up to 2025, and finally the 2026 divergence.</p>
+    <span class="hero-eyebrow">OpenAlex publication data · 2000–2026</span>
+    <h1>AI and mathematical research</h1>
+    <p class="lead">This page uses <strong>OpenAlex</strong> publication records to compare research tagged as both mathematics and artificial intelligence, across years, universities, formal proofs, and preprints.</p>
+    <div class="scope-box">
+      <strong>What do these charts measure?</strong>
+      <p>Each count is a work OpenAlex tags as both Mathematics and Artificial Intelligence. These records show indexed publication activity; they do not cover all mathematical research or prove that AI caused a change.</p>
+    </div>
     <div class="hero-actions">
+      <a href="../index.html" class="hero-btn ghost">Back to project home &larr;</a>
       <a href="#rivoluzione" class="hero-btn">Explore the data &darr;</a>
       <a href="https://github.com/Biondi-Tommaso/DataViz_AIImpact/blob/stream/assignment1/fetch_openalex_data.py" target="_blank" rel="noopener" class="hero-btn ghost">Dataset script on GitHub (fetch_openalex_data.py) &#8599;</a>
     </div>
@@ -206,12 +213,12 @@ footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
     <div class="step st-trend on" data-v="data">
       <span class="k">Phase 1: observed data</span>
       <h3 id="s1-title">Growth of publications, 2000–2026</h3>
-      <p>For over two decades, the intersection of mathematics and artificial intelligence grew steadily, driven by statistical learning, optimization, and applied PDEs. Here we inspect the raw annual publication count from OpenAlex across the entire 2000–2026 series.</p>
+      <p>This chart counts annual OpenAlex records tagged under both Mathematics and Artificial Intelligence. It shows how the indexed publication volume changes from 2000 to 2026; the counts alone do not explain why it changed.</p>
     </div>
     <div class="step gold st-trend" data-v="trend">
       <span class="k" style="color:var(--goldD)">Phase 2: regression up to 2025</span>
       <h3 id="s2-title">Exponential and polynomial models (2000–2025)</h3>
-      <p id="s2-text">To test whether 2026 simply continues past momentum or marks a structural break, we fit a regression model exclusively on the 2000–2025 historical window, projecting what 2026 would look like under business-as-usual growth.</p>
+      <p id="s2-text">The dashed line is a mathematical baseline fitted to publication counts from 2000 to 2025. Extending it to 2026 lets us compare this year's count with an estimate based on earlier years; it is not evidence that any single factor caused a change.</p>
       <div class="tutorial-box">
         <strong>Mini-tutorial: try the 3 trend rules</strong>
         <ul>
@@ -225,7 +232,7 @@ footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
     <div class="step st-trend" data-v="boom">
       <span class="k">Phase 3: 2026 vs. the model</span>
       <h3>The 2026 gap relative to the estimated curve</h3>
-      <p id="boom-text">Comparing the observed 2026 output against the 2000–2025 regression projection reveals whether the arrival of reasoning LLMs, neural theorem provers, and AI-assisted discovery has pushed mathematical output above its historical trajectory.</p>
+      <p id="boom-text">The gap shows how the 2026 count compares with the model's estimate. It describes a difference from the earlier trend, but publication records alone cannot attribute that difference to particular AI tools or techniques.</p>
     </div>
   </div>
   <div class="sticky"><div class="panel">
@@ -252,8 +259,8 @@ footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
   <div class="row" style="align-items:flex-end;margin-bottom:44px">
     <div class="sh" style="margin:0">
       <span class="k">Chapter 2: institutions</span>
-      <h2>Global Hubs of Innovation</h2>
-      <p>To understand how AI adoption varies across institutional scales, we compare two of the world's foremost mathematical powerhouses—<strong>Princeton University</strong> and <strong>Harvard University</strong>, both ranking among the top global institutions by <strong>Fields Medalists</strong>—alongside the <strong>University of Genoa (UniGe)</strong> as an Italian regional benchmark.</p>
+      <h2>Math + AI publications by university</h2>
+      <p>We compare annual Math + AI publication counts for <strong>Princeton University</strong>, <strong>Harvard University</strong>, and the <strong>University of Genoa (UniGe)</strong> from 2019 to 2026, using the same OpenAlex topic filters. This shows differences in indexed output, not research quality or how widely AI is used at each university.</p>
     </div>
     <div class="btns" style="margin:0">
       <button id="btn-labels" class="btn">Hide values</button>
@@ -292,7 +299,7 @@ footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
   <div class="sticky"><div class="panel">
     <span class="k">Chapter 3: formal verification</span>
     <div class="row" style="align-items:center;margin-bottom:8px">
-      <h2 style="font-size:clamp(28px,3.4vw,40px)">The Rise of Formal Proofs</h2>
+      <h2 style="font-size:clamp(28px,3.4vw,40px)">Lean and formal proofs</h2>
     </div>
     <p class="sub" id="lean-sub">Annual share of AI formal verification / theorem proving papers using <strong>Lean</strong> (Lean 3/4 &amp; Mathlib) compared to other proof assistants.</p>
     <div id="lean-pills" class="pills">
@@ -307,12 +314,12 @@ footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
     <div class="step gold st-lean on" data-v="upto2025">
       <span class="k" style="color:var(--goldD)">2019–2025: what formal proofs are &amp; the Lean build-up</span>
       <h3>From fragmented assistants to Mathlib4</h3>
-      <p>A <strong>formal proof</strong> is a mathematical proof written in a strict formal language and verified line-by-line by a computer's trusted kernel, guaranteeing zero logical gaps. Between 2019 and 2025, AI-assisted theorem proving shifted from older, fragmented systems (Isabelle, Coq/Rocq, HOL Light) toward <strong>Lean</strong> and its unified mathematical library, <strong>Mathlib4</strong>.</p>
+      <p>A <strong>formal proof</strong> is written in a precise language so that a computer can check each step against formal rules. This chart compares OpenAlex records that mention <strong>Lean</strong> and Mathlib with records mentioning other proof assistants, such as Isabelle and Coq/Rocq. The counts reflect the terms found in the records, not every project using these tools.</p>
     </div>
     <div class="step st-lean" data-v="y2026">
       <span class="k">2026: the current frontier</span>
       <h3>Lean 4 as the standard AI verification language</h3>
-      <p>In 2026, powered by neural theorem provers and reasoning models (such as AlphaProof, DeepSeek-Prover, and Goedel-Prover), Lean captures the dominant share of AI-driven formal verification research—turning autoformalization from a niche sub-area into a core pillar of mathematical AI.</p>
+      <p>The 2026 records show how often Lean appears compared with other proof-assistant terms in this dataset. Treat this as a snapshot: the year may be incomplete, and the result depends on how OpenAlex indexes papers and on the search terms used.</p>
     </div>
   </div>
 </div></div></section>
@@ -320,9 +327,9 @@ footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 <section id="preprint-review"><div class="wrap">
   <div class="sh">
     <span class="k">Chapter 4: validation and preprints</span>
-    <h2>From arXiv to Peer-Reviewed</h2>
-    <p>In fast-moving AI research, findings often appear on <strong>arXiv</strong> months or years before formal journal or conference publication. Using all OpenAlex <code>locations</code> records, a paper posted on arXiv and later published in a peer-reviewed venue <strong>remains counted in both</strong>—allowing an exact measurement of publication velocity without undercounting historical preprints.</p>
-    <div class="note-box"><strong>Why is the ratio ~2× in 2019–2025?</strong> Because our OpenAlex corpus spans <em>all</em> of Mathematics &amp; AI—including applied mathematics, numerical analysis, engineering math, and statistics—where a large share of authors submit directly to journals (Springer, Elsevier, IEEE, SIAM) without ever posting to arXiv. In 2026, however, recent arXiv preprints have not yet completed peer review, pulling the ratio downward toward parity.</div>
+    <h2>Preprints and peer review</h2>
+    <p>Some papers first appear as preprints on <strong>arXiv</strong> and are later published in a journal or conference. OpenAlex can list both locations for the same paper, so this page counts it in both categories. The chart compares publication routes; its categories are not mutually exclusive and do not measure research quality.</p>
+    <div class="note-box"><strong>Why is the ratio about 2× in 2019–2025?</strong> The dataset includes a broad range of mathematics and AI research, and many papers are published in journals or conferences without appearing on arXiv. The 2026 records are more recent, so some preprints may not yet have completed peer review; comparisons with earlier years should account for that delay.</div>
   </div>
 
   <div class="panel" style="margin-bottom:28px">
@@ -352,12 +359,12 @@ footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
       <div class="step st-wf on" data-v="hist">
         <span class="k">Phase 1: 2019–2025 average</span>
         <h3>The dual life of papers on arXiv</h3>
-        <p>Across 2019–2025, a substantial share of papers published in journals or conferences also keep their preprint on arXiv (slate-blue squares). Tracking this overlap avoids misclassifying published works as having left the preprint ecosystem.</p>
+        <p>Some papers from 2019–2025 appear both as arXiv preprints and later in a journal or conference. The chart separates papers found only on arXiv, only in a peer-reviewed venue, and in both places.</p>
       </div>
       <div class="step gold st-wf" data-v="now">
         <span class="k" style="color:var(--goldD)">Phase 2: current status, 2026</span>
         <h3>The immediate lead of arXiv preprints</h3>
-        <p>In 2026, the pace of AI-assisted mathematical research widens the share of papers available exclusively on arXiv while formal peer review catches up.</p>
+        <p>Recent 2026 papers may already be on arXiv but not yet have completed peer review. A larger preprint share can therefore reflect the time needed for review, rather than a lasting change in how researchers publish.</p>
       </div>
     </div>
   </div>
@@ -379,8 +386,8 @@ footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
   <div class="row" style="align-items:flex-end;margin-bottom:36px">
     <div class="sh" style="margin:0">
       <span class="k">Chapter 5: research geography</span>
-      <h2>Mapping the Network</h2>
-      <p>Annual Math + AI research output across the 10 most active countries from 2019 to 2026. Pure white corresponds exactly to <strong>0</strong> publications; Italy is highlighted with a golden border.</p>
+      <h2>AI-related mathematics by country</h2>
+      <p>For each year from 2019 to 2026, the map shows Math + AI publications associated with the 10 countries with the most records. White means <strong>0</strong> publications; Italy is outlined in gold. Country totals follow the authorship information recorded by OpenAlex.</p>
     </div>
     <div id="heat-lg" class="panel" style="padding:14px 18px"></div>
   </div>
@@ -390,7 +397,7 @@ footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
   </div>
 </div></section>
 
-<footer><div class="wrap"><b>AI-Math Data Observatory, 2000–2026</b><span id="meta">Sources: OpenAlex API, arXiv, Lean / Mathlib4.</span> · <a href="https://github.com/Biondi-Tommaso/DataViz_AIImpact/blob/stream/assignment1/fetch_openalex_data.py" target="_blank" rel="noopener">View fetch_openalex_data.py on GitHub</a></div></footer>
+<footer><div class="wrap"><b>AI and mathematics: publication data, 2000–2026</b><span id="meta">Sources: OpenAlex API, arXiv, Lean / Mathlib4.</span> · <a href="https://github.com/Biondi-Tommaso/DataViz_AIImpact/blob/stream/assignment1/fetch_openalex_data.py" target="_blank" rel="noopener">View fetch_openalex_data.py on GitHub</a></div></footer>
 
 <script>
 let D,SER=[],HIST_START="2000",REG=null,regMode="exp",leanMode="formal",labels=true,uni=false,tPh="data",lPh="upto2025",wMode="hist",wR;
@@ -522,7 +529,7 @@ function applyRegression(){
   $("kpi-surplus").textContent=(sp>=0?"+":"")+sp+"%";
   $("kpi-surplus-lbl").textContent=`in 2026 compared to the ${HIST_START}–2025 regression`;
   $("lg-avg-txt").textContent=`${REG.label} (${HIST_START}–2025)`;
-  $("boom-text").innerHTML=`Comparing the observed 2026 count (<strong>${it(last.actual)}</strong>) against the projection of the <strong>${REG.label}</strong> model trained on ${HIST_START}–2025 (<strong>${it(last.baseline)}</strong>) shows a divergence of <strong>${sp>=0?"+":""}${sp}%</strong>.`;
+  $("boom-text").innerHTML=`The 2026 count (<strong>${it(last.actual)}</strong>) differs from the ${REG.label} estimate (<strong>${it(last.baseline)}</strong>) by <strong>${sp>=0?"+":""}${sp}%</strong>, relative to the estimate. The model uses data through ${HIST_START}–2025; this difference does not identify a cause.`;
 
   document.querySelectorAll("#reg-pills .pill").forEach(el=>el.classList.toggle("on",el.dataset.m===regMode));
   heroCurve();
