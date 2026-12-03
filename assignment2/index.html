@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI &amp; Mathematics — A data story</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg"></canvas>
+<header>
+  <div class="logo">AI<span>∑</span>MATH</div>
+  <nav aria-label="Main navigation">
+    <a data-go="0">Home</a><a data-go="1">The story</a><a data-go="2">Timeline</a><a data-go="3">Universities</a><a data-go="7">Sources</a>
+  </nav>
+  <a class="cta" data-go="7">Explore the data</a>
+</header>
+
+<main>
+  <section class="sec" id="s0">
+    <div class="tag">A data story · AI &amp; mathematics</div>
+    <h1>AI research is moving.<br><em>Where is it going?</em></h1>
+    <p class="lead">A journey through the changing volume of research and the universities contributing to it.</p>
+    <p class="lead">Artificial intelligence is reshaping mathematical research, but publication counts are not a tally of problems solved. Here we follow the research record over time and compare how activity varies across universities.</p>
+    <div class="row"><a class="btn" data-go="1">Begin the story</a><a class="btn ghost" href="../assignment1/Assignment1.html">Open Assignment 1 →</a></div>
+  </section>
+
+  <section class="sec" id="s1">
+    <div class="tag">The research record · 2000–2025</div>
+    <h2>One field, <em>many signals.</em></h2>
+    <p class="lead">We use OpenAlex records tagged with mathematics and artificial intelligence to ask three questions: how has publication activity changed, how do universities compare, and how much does yearly output vary?</p>
+    <p class="note">These charts measure research activity—not AI capability, benchmark scores, or the number of mathematical problems solved.</p>
+    <div id="data-status" class="data-status" role="status">Loading the OpenAlex dataset…</div>
+    <div class="row"><a class="btn" data-go="2">Follow the timeline →</a></div>
+  </section>
+
+  <section class="sec chart-sec" id="s2">
+    <div class="chart-copy">
+      <div class="tag">Chapter 1 · The timeline</div>
+      <h2>Research gathers <em>momentum.</em></h2>
+      <p class="lead">The line tracks annual works indexed under mathematics and AI. It shows when research activity grew or slowed—not how many problems were solved.</p>
+      <p class="note">More records may reflect more researchers, changing publication practices, or topic reclassification. The latest complete year shown is 2025.</p>
+      <a class="btn ghost" data-go="3">Compare universities →</a>
+    </div>
+    <div class="card chart-panel">
+      <h3>AI &amp; mathematics works by year</h3>
+      <small>Annual OpenAlex works · 2000–2025</small>
+      <div class="chart" id="line-chart"></div>
+    </div>
+  </section>
+
+  <section class="sec chart-sec" id="s3">
+    <div class="chart-copy">
+      <div class="tag">Chapter 2 · Where research happens</div>
+      <h2>Different universities,<br><em>different rhythms.</em></h2>
+      <p class="lead">Each ridge traces annual publication counts for Princeton, Harvard, and the University of Genoa. The shared scale makes their activity comparable across 2019–2025.</p>
+      <p class="note">Curves are smoothed to make changes over time easier to read. They show publication counts, not probability density or a ranking of all institutions.</p>
+      <a class="btn ghost" data-go="4">See growth over time →</a>
+    </div>
+    <div class="card chart-panel">
+      <h3>How publication patterns shift</h3>
+      <small>Ridgeline · annual works, 2019–2025</small>
+      <div class="chart" id="ridge-chart"></div>
+      <div class="chart-legend" id="ridge-legend"></div>
+    </div>
+  </section>
+
+  <section class="sec chart-sec" id="s4">
+    <div class="chart-copy">
+      <div class="tag">Chapter 3 · Comparing output</div>
+      <h2>Who is expanding—<em>and when?</em></h2>
+      <p class="lead">Each bubble represents a university in one year. Its position shows the year and publication index; its size shows the number of indexed works.</p>
+      <p class="note">The index uses each university’s 2019 output as a baseline (= 100). Growth in publications is not the same as progress in AI.</p>
+      <a class="btn ghost" data-go="5">See the distribution →</a>
+    </div>
+    <div class="card chart-panel">
+      <h3>Publication growth since 2019</h3>
+      <small>Year × publication index · bubble size = annual works</small>
+      <div class="chart" id="bubble-chart"></div>
+      <div class="chart-legend" id="bubble-legend"></div>
+    </div>
+  </section>
+
+  <section class="sec chart-sec" id="s5">
+    <div class="chart-copy">
+      <div class="tag">Chapter 4 · A distribution, not an average</div>
+      <h2>Typical output hides <em>variation.</em></h2>
+      <p class="lead">The boxplot compares each university’s annual publication counts across 2019–2025. The centre line marks the median; the box spans the middle half of years.</p>
+      <p class="note">Whiskers show the observed minimum and maximum. Differences also reflect each institution’s size and the coverage of the OpenAlex dataset.</p>
+      <a class="btn ghost" data-go="6">Continue →</a>
+    </div>
+    <div class="card chart-panel">
+      <h3>How much does yearly activity vary?</h3>
+      <small>Annual works per university · 2019–2025</small>
+      <div class="chart" id="box-chart"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s6">
+    <div class="tag">What the data can—and cannot—say</div>
+    <h2>More research is a signal.<br><em>Not the whole answer.</em></h2>
+    <p class="lead">The line reveals a changing research landscape. The ridgelines and boxplot show that publication activity varies across universities and years. The bubbles put growth and volume side by side.</p>
+    <p class="lead">Together, these views help us ask when and where AI research is happening. They do not measure problem-solving ability or establish that more publications cause better results.</p>
+    <div class="row"><a class="btn" data-go="7">Sources &amp; method →</a></div>
+  </section>
+
+  <section class="sec" id="s7">
+    <div class="tag">Sources &amp; method</div>
+    <h2>Follow the <em>evidence.</em></h2>
+    <div class="tl">
+      <div class="ev"><b>Source</b><p>OpenAlex works API · <a href="https://api.openalex.org/works">api.openalex.org/works</a></p></div>
+      <div class="ev"><b>Topic filter</b><p>Mathematics field 26 and Artificial Intelligence subfield 1702.</p></div>
+      <div class="ev"><b>University comparison</b><p>Princeton, Harvard, and the University of Genoa · annual works, 2019–2025.</p></div>
+      <div class="ev"><b>Reproduce</b><p>Run <code>python download_data.py</code> from the assignment2 folder to refresh the dataset.</p></div>
+    </div>
+    <p class="note">Counts refer to indexed publication records, not unique problems, benchmark results, or a complete census of research.</p>
+    <div class="row"><a class="btn ghost" data-go="0">Back to the beginning</a></div>
+    <footer class="site-footer">AI∑MATH · Assignment 2 · Data current to 2025</footer>
+  </section>
+</main>
+
+<div class="dots" id="dots"></div>
+<div class="count" id="count"></div>
+<div class="scroll" id="hint">Scroll</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

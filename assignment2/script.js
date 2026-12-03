@@ -1,0 +1,202 @@
+const secs=[...document.querySelectorAll('.sec')],MAIN=secs.length;
+let cur=0,lock=false;
+
+/* ---------- 3D scene ---------- */
+const st=[[0,0,30],[-26,-16,8],[8,-38,-12],[38,-28,-34],[28,2,-56],[0,16,-78],[-44,-44,-30],[62,-46,-56]];
+const rolls=[0,.08,-.06,.1,-.08,0,.12,-.1];
+let cam,renderer,scene,objs=[],mx=0,my=0;
+(function(){
+  if(!window.THREE)return;
+  const canvas=document.getElementById('bg');
+  if(!canvas.getContext('webgl2')&&!canvas.getContext('webgl'))return;
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  scene=new THREE.Scene();scene.fog=new THREE.Fog(0x070b1a,40,140);
+  cam=new THREE.PerspectiveCamera(60,1,.1,300);cam.position.set(...st[0]);
+  const P=3400,pos=new Float32Array(P*3);
+  for(let i=0;i<P;i++){pos[i*3]=(Math.random()-.4)*190-10;pos[i*3+1]=(Math.random()-.7)*120;pos[i*3+2]=40-Math.random()*150}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.25,color:0x5eead4,transparent:true,opacity:.75})));
+  function orb(c1){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+    const gr=x.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,c1);gr.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=gr;x.fillRect(0,0,256,256);return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.5})}
+  const mats=[orb('rgba(94,234,212,.7)'),orb('rgba(167,139,250,.7)')];
+  const wf=c=>new THREE.MeshBasicMaterial({color:c,wireframe:true,transparent:true,opacity:.4});
+  const geos=[new THREE.TorusKnotGeometry(6,1.5,140,16,2,3),new THREE.IcosahedronGeometry(6,1),new THREE.OctahedronGeometry(7,1),new THREE.TorusGeometry(5,1.2,14,48),new THREE.DodecahedronGeometry(6,0),new THREE.TorusKnotGeometry(5,1.2,120,14,3,5),new THREE.IcosahedronGeometry(6,0),new THREE.TorusKnotGeometry(5,1.3,120,14,3,2)];
+  const wide=innerWidth>800;
+  st.forEach((s,i)=>{
+    const m=new THREE.Mesh(geos[i],wf(i%2?0xa78bfa:0x5eead4));
+    m.position.set(s[0]+(wide?10:0),s[1]+(wide?0:10),s[2]-26);scene.add(m);objs.push(m);
+    const sp=new THREE.Sprite(mats[i%2]);sp.scale.setScalar(36);sp.position.copy(m.position);scene.add(sp);
+  });
+  function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+  addEventListener('resize',resize);resize();
+  addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+  const tgt=new THREE.Vector3();
+  (function loop(t){
+    t*=.001;
+    objs.forEach((o,i)=>{o.rotation.x=t*.15*(i%2?-1:1)+i;o.rotation.y=t*.22});
+    const s=st[cur];tgt.set(s[0]+mx*6,s[1]-my*4,s[2]);
+    cam.position.lerp(tgt,.035);
+    cam.rotation.z+=(rolls[cur]-cam.rotation.z)*.03;
+    renderer.render(scene,cam);requestAnimationFrame(loop);
+  })(0);
+})();
+
+/* ---------- Page-by-page storytelling ---------- */
+const dots=document.getElementById('dots');
+for(let i=0;i<MAIN;i++){const b=document.createElement('b');b.onclick=()=>go(i);b.setAttribute('aria-label',`Go to section ${i+1}`);dots.appendChild(b)}
+function go(i){
+  if(i<0||i>=secs.length||i===cur||lock)return;
+  lock=true;cur=i;render();setTimeout(()=>lock=false,1100);
+}
+function render(){
+  secs.forEach((s,i)=>{s.classList.toggle('active',i===cur);s.classList.toggle('run',i===cur)});
+  const navSection=cur>=3&&cur<=5?3:cur===6?1:cur;
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',+a.dataset.go===navSection));
+  document.getElementById('count').textContent=`0${cur+1} / 0${MAIN}`;
+  document.getElementById('hint').style.opacity=cur===MAIN-1?0:1;
+}
+function step(d){if(cur+d>=0&&cur+d<MAIN)go(cur+d)}
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(+a.dataset.go)}));
+addEventListener('wheel',e=>{if(matchMedia('(max-width:800px),(max-height:700px)').matches)return;if(Math.abs(e.deltaY)>12)step(e.deltaY>0?1:-1)},{passive:true});
+addEventListener('keydown',e=>{
+  if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();step(1)}
+  if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();step(-1)}
+});
+let ty=0;
+addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
+addEventListener('touchend',e=>{if(matchMedia('(max-width:800px),(max-height:700px)').matches)return;const d=ty-e.changedTouches[0].clientY;if(Math.abs(d)>50)step(d>0?1:-1)},{passive:true});
+
+/* ---------- Data-driven charts ---------- */
+const NS='http://www.w3.org/2000/svg',COLORS=['#5eead4','#a78bfa','#f0c878'];
+function svgEl(tag,attrs={},text=''){
+  const node=document.createElementNS(NS,tag);
+  Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,value));
+  if(text)node.textContent=text;
+  return node;
+}
+function chartSvg(id,label,width=760,height=300){
+  const svg=svgEl('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':label});
+  document.getElementById(id).replaceChildren(svg);
+  return svg;
+}
+function label(svg,x,y,text,anchor='middle'){
+  const node=svgEl('text',{x,y,'text-anchor':anchor,class:'lbl'},text);
+  svg.append(node);
+  return node;
+}
+function drawLine(data){
+  const values=data.global,svg=chartSvg('line-chart','Annual AI and mathematics research works from 2000 to 2025');
+  const left=64,right=18,top=16,bottom=38,max=Math.max(...values.map(d=>d.works));
+  const x=i=>left+i*(760-left-right)/(values.length-1),y=v=>top+(1-v/max)*(300-top-bottom);
+  for(let tick=0;tick<=4;tick++){
+    const value=max*tick/4,py=y(value);
+    svg.append(svgEl('line',{x1:left,x2:760-right,y1:py,y2:py,class:'axis'}));
+    label(svg,left-9,py+4,Math.round(value).toLocaleString('en'),'end');
+  }
+  const points=values.map((d,i)=>`${i?'L':'M'}${x(i)} ${y(d.works)}`).join(' ');
+  svg.append(svgEl('path',{d:points,class:'series'}));
+  values.forEach((d,i)=>{
+    const dot=svgEl('circle',{cx:x(i),cy:y(d.works),r:3.5,class:'series-dot'});
+    dot.append(svgEl('title',{},`${d.year}: ${d.works.toLocaleString('en')} works`));svg.append(dot);
+    if(i%5===0||i===values.length-1)label(svg,x(i),286,String(d.year));
+  });
+  label(svg,16,150,'Works').setAttribute('transform','rotate(-90 16 150)');
+}
+function drawRidge(data){
+  const svg=chartSvg('ridge-chart','Ridgeline comparison of annual university publication counts, 2019 to 2025',760,320);
+  const left=132,right=18,plot=760-left-right,max=Math.max(...data.universities.flatMap(u=>u.years.map(d=>d.works)));
+  const x=year=>left+(year-2019)/6*plot,baseline=index=>65+index*92;
+  const legend=document.getElementById('ridge-legend');legend.replaceChildren();
+  data.universities.forEach((uni,index)=>{
+    const color=COLORS[index%COLORS.length],base=baseline(index),smoothed=[];
+    for(let year=2019;year<=2025;year+=.1){
+      const value=uni.years.reduce((sum,d)=>sum+d.works*Math.exp(-.5*((year-d.year)/.68)**2),0);
+      smoothed.push({year,value});
+    }
+    const path=smoothed.map((d,i)=>`${i?'L':'M'}${x(d.year)} ${base-d.value/max*58}`).join(' ');
+    const area=`${path} L${x(2025)} ${base} L${x(2019)} ${base} Z`;
+    svg.append(svgEl('line',{x1:left,x2:760-right,y1:base,y2:base,class:'axis'}));
+    svg.append(svgEl('path',{d:area,fill:color,class:'ridge-area'}),svgEl('path',{d:path,stroke:color,class:'ridge-line'}));
+    label(svg,left-12,base-5,uni.name,'end');
+    uni.years.forEach(d=>{
+      const dot=svgEl('circle',{cx:x(d.year),cy:base-d.works/max*58,r:2.5,fill:color});
+      dot.append(svgEl('title',{},`${uni.name}, ${d.year}: ${d.works} works`));svg.append(dot);
+    });
+    const item=document.createElement('span');item.className='legend-item';
+    const swatch=document.createElement('i');swatch.className='legend-swatch';swatch.style.backgroundColor=color;
+    item.append(swatch,document.createTextNode(uni.name));legend.append(item);
+  });
+  for(let year=2019;year<=2025;year++)label(svg,x(year),310,String(year));
+}
+function drawBubbles(data){
+  const svg=chartSvg('bubble-chart','Bubble chart of publication growth by university, 2019 to 2025',760,320);
+  const left=64,right=26,top=22,bottom=42;
+  const all=data.universities.flatMap(u=>u.years),maxIndex=Math.ceil(Math.max(...all.map(d=>d.index))/50)*50,maxWorks=Math.max(...all.map(d=>d.works));
+  const x=year=>left+(year-2019)/6*(760-left-right),y=index=>top+(1-index/maxIndex)*(320-top-bottom);
+  const legend=document.getElementById('bubble-legend');legend.replaceChildren();
+  for(let tick=0;tick<=maxIndex;tick+=50){
+    const py=y(tick);svg.append(svgEl('line',{x1:left,x2:760-right,y1:py,y2:py,class:'axis'}));label(svg,left-9,py+4,String(tick),'end');
+  }
+  data.universities.forEach((uni,index)=>{
+    const color=COLORS[index%COLORS.length],points=uni.years.map(d=>`${x(d.year)},${y(d.index)}`).join(' ');
+    svg.append(svgEl('polyline',{points,fill:'none',stroke:color,'stroke-opacity':'.35','stroke-width':'1.5'}));
+    uni.years.forEach(d=>{
+      const bubble=svgEl('circle',{cx:x(d.year),cy:y(d.index),r:5+Math.sqrt(d.works/maxWorks)*13,fill:color,class:'bubble',stroke:color});
+      bubble.append(svgEl('title',{},`${uni.name}, ${d.year}: index ${d.index} (2019 = 100), ${d.works} works`));svg.append(bubble);
+    });
+    const item=document.createElement('span');item.className='legend-item';
+    const swatch=document.createElement('i');swatch.className='legend-swatch';swatch.style.backgroundColor=color;
+    item.append(swatch,document.createTextNode(uni.name));legend.append(item);
+  });
+  for(let year=2019;year<=2025;year++)label(svg,x(year),306,String(year));
+  label(svg,15,150,'Publication index (2019 = 100)').setAttribute('transform','rotate(-90 15 150)');
+}
+function quantile(values,fraction){
+  const position=(values.length-1)*fraction,lower=Math.floor(position),upper=Math.ceil(position);
+  return values[lower]+(values[upper]-values[lower])*(position-lower);
+}
+function drawBoxplot(data){
+  const svg=chartSvg('box-chart','Boxplot of annual publication counts by university, 2019 to 2025',760,320);
+  const left=60,right=20,top=18,bottom=54,group=(760-left-right)/data.universities.length;
+  const max=Math.max(...data.universities.flatMap(u=>u.years.map(d=>d.works)));
+  const y=value=>top+(1-value/max)*(320-top-bottom);
+  for(let tick=0;tick<=4;tick++){
+    const value=max*tick/4,py=y(value);svg.append(svgEl('line',{x1:left,x2:760-right,y1:py,y2:py,class:'axis'}));
+    label(svg,left-8,py+4,Math.round(value).toLocaleString('en'),'end');
+  }
+  data.universities.forEach((uni,index)=>{
+    const color=COLORS[index%COLORS.length],values=uni.years.map(d=>d.works).sort((a,b)=>a-b);
+    const min=values[0],maxValue=values[values.length-1],q1=quantile(values,.25),median=quantile(values,.5),q3=quantile(values,.75);
+    const center=left+group*(index+.5),boxWidth=76;
+    svg.append(
+      svgEl('line',{x1:center,x2:center,y1:y(maxValue),y2:y(min),stroke:color,class:'whisker'}),
+      svgEl('line',{x1:center-15,x2:center+15,y1:y(maxValue),y2:y(maxValue),stroke:color,class:'whisker'}),
+      svgEl('line',{x1:center-15,x2:center+15,y1:y(min),y2:y(min),stroke:color,class:'whisker'}),
+      svgEl('rect',{x:center-boxWidth/2,y:y(q3),width:boxWidth,height:Math.max(y(q1)-y(q3),1),fill:color,stroke:color,class:'box'}),
+      svgEl('line',{x1:center-boxWidth/2,x2:center+boxWidth/2,y1:y(median),y2:y(median),class:'median'})
+    );
+    const years=uni.years.map(d=>`${d.year}: ${d.works}`).join(', ');
+    const name=svgEl('text',{x:center,y:296,'text-anchor':'middle',class:'lbl'},uni.name);
+    name.append(svgEl('title',{},`${uni.name} annual works — ${years}`));svg.append(name);
+  });
+}
+async function loadData(){
+  const status=document.getElementById('data-status');
+  try{
+    const response=await fetch('data/ai_math_story.json');
+    if(!response.ok)throw new Error(`Dataset request failed (${response.status}).`);
+    const data=await response.json();
+    if(!Array.isArray(data.global)||!Array.isArray(data.universities)||data.universities.length!==3)throw new Error('The dataset is missing its global or university series.');
+    drawLine(data);drawRidge(data);drawBubbles(data);drawBoxplot(data);
+    status.textContent=`OpenAlex data loaded · ${data.metadata.first_year}–${data.metadata.last_complete_year}`;
+    status.classList.add('ready');
+  }catch(error){
+    status.textContent=`${error.message} Run “python download_data.py” from the assignment2 folder and reload.`;
+    status.classList.add('error');
+  }
+}
+render();
+loadData();
