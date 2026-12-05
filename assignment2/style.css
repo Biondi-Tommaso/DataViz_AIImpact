@@ -61,7 +61,8 @@ svg{width:100%;height:auto;display:block}
 .chart-panel .series-dot{fill:var(--b);stroke:var(--bg);stroke-width:2}
 .chart-panel .ridge-area{fill-opacity:.16}
 .chart-panel .ridge-line{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.chart-panel .bubble{fill-opacity:.72;stroke-width:1.5}
+.chart-panel .scatter-chart{position:relative}
+.chart-panel .scatter-points{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .chart-panel .box{fill-opacity:.22;stroke-width:2}
 .chart-panel .whisker{stroke-width:1.5}
 .chart-panel .median{stroke:var(--txt);stroke-width:2.5}

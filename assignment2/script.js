@@ -88,7 +88,7 @@ function label(svg,x,y,text,anchor='middle'){
   return node;
 }
 function drawLine(data){
-  const values=data.global,svg=chartSvg('line-chart','Annual AI and mathematics research works from 2000 to 2025');
+  const values=data.global,svg=chartSvg('line-chart','Annual mathematics research works from 2000 to 2025');
   const left=64,right=18,top=16,bottom=38,max=Math.max(...values.map(d=>d.works));
   const x=i=>left+i*(760-left-right)/(values.length-1),y=v=>top+(1-v/max)*(300-top-bottom);
   for(let tick=0;tick<=4;tick++){
@@ -131,28 +131,47 @@ function drawRidge(data){
   });
   for(let year=2019;year<=2025;year++)label(svg,x(year),310,String(year));
 }
-function drawBubbles(data){
-  const svg=chartSvg('bubble-chart','Bubble chart of publication growth by university, 2019 to 2025',760,320);
-  const left=64,right=26,top=22,bottom=42;
-  const all=data.universities.flatMap(u=>u.years),maxIndex=Math.ceil(Math.max(...all.map(d=>d.index))/50)*50,maxWorks=Math.max(...all.map(d=>d.works));
-  const x=year=>left+(year-2019)/6*(760-left-right),y=index=>top+(1-index/maxIndex)*(320-top-bottom);
-  const legend=document.getElementById('bubble-legend');legend.replaceChildren();
-  for(let tick=0;tick<=maxIndex;tick+=50){
-    const py=y(tick);svg.append(svgEl('line',{x1:left,x2:760-right,y1:py,y2:py,class:'axis'}));label(svg,left-9,py+4,String(tick),'end');
+function drawScatter(data){
+  const svg=chartSvg('scatter-chart','Scatter plot of mathematics papers by year and number of authors',760,320);
+  const left=64,right=22,top=20,bottom=48;
+  const groups=data.paper_author_counts;
+  const years=groups.map(group=>group.year);
+  const minYear=Math.min(...years),maxYear=Math.max(...years);
+  const maxAuthors=Math.max(1,...groups.map(group=>group.authors));
+  const x=year=>left+(year-minYear+.5)/(maxYear-minYear+1)*(760-left-right);
+  const y=authors=>top+(1-Math.log1p(authors)/Math.log1p(maxAuthors))*(320-top-bottom);
+  const yearStep=Math.max(1,Math.ceil((maxYear-minYear)/8));
+  const authorTicks=[0];
+  for(let authors=1;authors<maxAuthors;authors*=10)authorTicks.push(authors);
+  authorTicks.push(maxAuthors);
+  for(const authors of [...new Set(authorTicks)]){
+    const py=y(authors);
+    svg.append(svgEl('line',{x1:left,x2:760-right,y1:py,y2:py,class:'axis'}));
+    label(svg,left-9,py+4,String(authors),'end');
   }
-  data.universities.forEach((uni,index)=>{
-    const color=COLORS[index%COLORS.length],points=uni.years.map(d=>`${x(d.year)},${y(d.index)}`).join(' ');
-    svg.append(svgEl('polyline',{points,fill:'none',stroke:color,'stroke-opacity':'.35','stroke-width':'1.5'}));
-    uni.years.forEach(d=>{
-      const bubble=svgEl('circle',{cx:x(d.year),cy:y(d.index),r:5+Math.sqrt(d.works/maxWorks)*13,fill:color,class:'bubble',stroke:color});
-      bubble.append(svgEl('title',{},`${uni.name}, ${d.year}: index ${d.index} (2019 = 100), ${d.works} works`));svg.append(bubble);
-    });
-    const item=document.createElement('span');item.className='legend-item';
-    const swatch=document.createElement('i');swatch.className='legend-swatch';swatch.style.backgroundColor=color;
-    item.append(swatch,document.createTextNode(uni.name));legend.append(item);
+  const canvas=document.createElement('canvas');
+  canvas.className='scatter-points';
+  canvas.setAttribute('aria-hidden','true');
+  const pixelRatio=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=760*pixelRatio;
+  canvas.height=320*pixelRatio;
+  document.getElementById('scatter-chart').append(canvas);
+  const context=canvas.getContext('2d');
+  if(!context)throw new Error('Could not render the paper-level scatter plot.');
+  context.setTransform(pixelRatio,0,0,pixelRatio,0,0);
+  context.fillStyle='rgba(167,139,250,.32)';
+  const jitterStep=.618033988749895;
+  groups.forEach(group=>{
+    const seed=(group.year*31+group.authors*17)%997;
+    for(let index=0;index<group.papers;index++){
+      const jitter=((index*jitterStep+seed/997)%1)-.5;
+      context.fillRect(x(group.year+jitter*.8)-.65,y(group.authors)-.65,1.3,1.3);
+    }
   });
-  for(let year=2019;year<=2025;year++)label(svg,x(year),306,String(year));
-  label(svg,15,150,'Publication index (2019 = 100)').setAttribute('transform','rotate(-90 15 150)');
+  for(let year=minYear;year<=maxYear;year+=yearStep)label(svg,x(year),296,String(year));
+  if((maxYear-minYear)%yearStep!==0)label(svg,x(maxYear),296,String(maxYear));
+  label(svg,15,150,'Authors per paper').setAttribute('transform','rotate(-90 15 150)');
+  label(svg,380,312,'Publication year');
 }
 function quantile(values,fraction){
   const position=(values.length-1)*fraction,lower=Math.floor(position),upper=Math.ceil(position);
@@ -186,11 +205,11 @@ function drawBoxplot(data){
 async function loadData(){
   const status=document.getElementById('data-status');
   try{
-    const response=await fetch('data/ai_math_story.json');
+    const response=await fetch('data/math_story.json');
     if(!response.ok)throw new Error(`Dataset request failed (${response.status}).`);
     const data=await response.json();
-    if(!Array.isArray(data.global)||!Array.isArray(data.universities)||data.universities.length!==3)throw new Error('The dataset is missing its global or university series.');
-    drawLine(data);drawRidge(data);drawBubbles(data);drawBoxplot(data);
+    if(!Array.isArray(data.global)||!Array.isArray(data.paper_author_counts)||!data.paper_author_counts.length||!Array.isArray(data.universities)||data.universities.length!==3)throw new Error('The dataset is missing its global, paper-level, or university series.');
+    drawLine(data);drawRidge(data);drawScatter(data);drawBoxplot(data);
     status.textContent=`OpenAlex data loaded · ${data.metadata.first_year}–${data.metadata.last_complete_year}`;
     status.classList.add('ready');
   }catch(error){
