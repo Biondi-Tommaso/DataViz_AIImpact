@@ -24,43 +24,6 @@ UNIVERSITIES = {
     "University of Genoa": "I83816512",
 }
 OUTPUT = Path(__file__).resolve().parent / "data" / "math_story.json"
-MILLENNIUM_OUTPUT = Path(__file__).resolve().parent / "data" / "millennium.json"
-
-# Millennium Prize Problems (Clay Mathematics Institute). Hand-curated: the dates
-# are the public announcement dates of each resolution, and "status" is either
-# "official" (accepted) or "claimed" (announced, still being evaluated).
-# Add an entry here when another problem is resolved; the chart updates itself.
-MILLENNIUM_STATUS_DATE = "2026-12-07"
-MILLENNIUM_ANNOUNCEMENT = {
-    "date": "2000-05-24",
-    "label": "The Clay Mathematics Institute announces seven Millennium Prize Problems in Paris.",
-}
-MILLENNIUM_EVENTS = [
-    {
-        "id": "poincare",
-        "title": "Poincaré conjecture",
-        "date": "2002-11-11",
-        "status": "official",
-        "solver": "Grigori Perelman",
-        "note": "Preprints 2002–2003; the Millennium Prize was awarded in 2010 and declined.",
-    },
-    {
-        "id": "navier-stokes",
-        "title": "Navier–Stokes existence and smoothness",
-        "date": "2026-09-08",
-        "status": "claimed",
-        "solver": "OpenAI (AI system)",
-        "note": "Announced by OpenAI; the Clay Institute is monitoring the claim.",
-    },
-    {
-        "id": "riemann",
-        "title": "Riemann Hypothesis",
-        "date": "2026-11-20",
-        "status": "claimed",
-        "solver": "Levent Alpöge",
-        "note": "Announced as found and formally verified; evaluation by the Clay Institute is ongoing.",
-    },
-]
 
 
 def fetch_openalex(params: dict[str, str]) -> dict:
@@ -131,23 +94,7 @@ def fetch_paper_author_counts(
     return paper_counts
 
 
-def write_millennium() -> None:
-    """Write the (static) Millennium Prize Problems timeline data."""
-    payload = {
-        "status_as_of": MILLENNIUM_STATUS_DATE,
-        "source_url": "https://www.claymath.org/millennium-problems/",
-        "announcement": MILLENNIUM_ANNOUNCEMENT,
-        "events": MILLENNIUM_EVENTS,
-    }
-    MILLENNIUM_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    MILLENNIUM_OUTPUT.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    print(f"Saved Millennium Prize Problems timeline to {MILLENNIUM_OUTPUT}")
-
-
 def main() -> None:
-    write_millennium()
     if LAST_COMPLETE_YEAR < UNIVERSITY_FIRST_YEAR:
         raise RuntimeError("The current year is earlier than the configured university series.")
 
