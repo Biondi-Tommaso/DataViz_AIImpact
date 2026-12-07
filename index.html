@@ -8,19 +8,14 @@
   <meta name="description" content="Visualizing the impact of Artificial Intelligence on the field of Mathematics: research output, capabilities, costs, and social implications.">
 
   <style>
-    /* ============================================================
-       VARIABLES
-       ============================================================ */
     :root {
       --ink:        #2b2b2b;
       --paper:      #ffffff;
-      --paper-alt:  #f7f7f9; /* Grigio molto leggero per i divisori */
+      --paper-alt:  #f7f7f9;
       --muted:      #697487;
       --hair:       rgba(23, 40, 63, .08);
       --pad:        clamp(20px, 5vw, 60px);
       --ease:       cubic-bezier(.22, .61, .36, 1);
-
-      /* Data Viz Accent Colors */
       --accent-red: #b61b13;
       --accent-node: #f4a09a;
       --accent-line: rgba(226, 35, 26, .18);
@@ -40,9 +35,7 @@
       overflow-x: hidden;
     }
 
-    /* ============================================================
-       HEADER & NAVIGATION
-       ============================================================ */
+    /* HEADER */
     .site-header {
       position: fixed;
       inset: 0 0 auto 0;
@@ -53,9 +46,7 @@
       gap: 24px;
       padding: 22px var(--pad);
       color: var(--ink);
-      transition: padding .35s var(--ease),
-                  background .35s var(--ease),
-                  box-shadow .35s var(--ease);
+      transition: padding .35s var(--ease), background .35s var(--ease), box-shadow .35s var(--ease);
     }
 
     .site-header.is-scrolled {
@@ -66,6 +57,28 @@
       backdrop-filter: blur(16px) saturate(1.5);
       box-shadow: 0 1px 0 var(--hair);
     }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .unige-logo {
+      display: flex;
+      align-items: center;
+      padding-right: 20px;
+      border-right: 1px solid var(--hair);
+    }
+
+    .unige-logo img {
+      display: block;
+      height: 38px;
+      width: auto;
+      transition: height .35s var(--ease);
+    }
+
+    .site-header.is-scrolled .unige-logo img { height: 30px; }
 
     .brand {
       display: flex;
@@ -123,9 +136,7 @@
     .nav a:hover { color: var(--accent-red); }
     .nav a:hover::after { transform: scaleX(1); }
 
-    /* ============================================================
-       HERO — Animated Network
-       ============================================================ */
+    /* HERO */
     .hero {
       position: relative;
       min-height: 100svh;
@@ -151,9 +162,7 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: radial-gradient(ellipse 55% 50% at 50% 50%,
-                                  rgba(255, 255, 255, .9) 0%,
-                                  rgba(255, 255, 255, 0) 70%);
+      background: radial-gradient(ellipse 55% 50% at 50% 50%, rgba(255,255,255,.9) 0%, rgba(255,255,255,0) 70%);
     }
 
     .hero-logo {
@@ -218,17 +227,10 @@
     }
 
     .hero-scroll:hover { color: var(--accent-red); }
-
-    .hero-scroll .arrow {
-      font-size: 14px;
-      animation: nudge 1.7s ease-in-out infinite;
-    }
-
+    .hero-scroll .arrow { font-size: 14px; animation: nudge 1.7s ease-in-out infinite; }
     @keyframes nudge { 50% { transform: translateY(5px); } }
 
-    /* ============================================================
-       SECTIONS
-       ============================================================ */
+    /* SECTIONS */
     .slide {
       position: relative;
       min-height: 100svh;
@@ -236,29 +238,23 @@
       display: grid;
       place-items: center;
       overflow: hidden;
-      border-top: 1px solid var(--hair); /* Divisorio tra le sezioni */
+      border-top: 1px solid var(--hair);
     }
 
-    /* Sfondo alternato per dividere visivamente le sezioni */
-    .slide:nth-child(even) { 
-      background: var(--paper-alt); 
-    }
+    .slide:nth-child(even) { background: var(--paper-alt); }
 
     .slide-inner {
-      width: min(1400px, 100%); /* Più largo per ridurre lo spazio vuoto */
+      width: min(1400px, 100%);
       display: grid;
-      grid-template-columns: 1.3fr .7fr; /* Più spazio all'immagine */
+      grid-template-columns: 1.3fr .7fr;
       align-items: center;
       gap: clamp(40px, 5vw, 80px);
     }
 
-    .slide.reverse .slide-inner { 
-      grid-template-columns: .7fr 1.3fr; 
-    }
+    .slide.reverse .slide-inner { grid-template-columns: .7fr 1.3fr; }
     .slide.reverse .visual { order: 2; }
     .slide.reverse .copy   { order: 1; }
 
-    /* ---------- Visual: sketch + color (TRASPARENTE) ---------- */
     .visual {
       position: relative;
       margin: 0;
@@ -271,10 +267,10 @@
     .visual .sketch {
       display: block;
       width: 100%;
-      height: auto; 
-      object-fit: contain; 
+      height: auto;
+      object-fit: contain;
       filter: grayscale(1) contrast(1.06) brightness(1.05);
-      opacity: 1; 
+      opacity: 1;
     }
 
     .visual .color-image {
@@ -282,12 +278,11 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: contain; 
+      object-fit: contain;
       will-change: clip-path;
       clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%);
     }
 
-    /* ---------- Text ---------- */
     .copy { max-width: 100%; }
 
     .eyebrow {
@@ -315,7 +310,7 @@
       font-weight: 600;
       line-height: 1.05;
       letter-spacing: -.04em;
-      font-size: clamp(40px, 4.8vw, 64px); /* Titoli più grandi */
+      font-size: clamp(40px, 4.8vw, 64px);
       color: var(--ink);
     }
 
@@ -330,31 +325,30 @@
     .lede {
       margin: 0 0 32px;
       color: var(--muted);
-      font-size: clamp(16px, 1.2vw, 18px); /* Testo più leggibile */
+      font-size: clamp(16px, 1.2vw, 18px);
       line-height: 1.7;
     }
 
-    /* Stat blocks */
     .stat-group {
       display: flex;
       gap: 32px;
       margin-bottom: 40px;
       flex-wrap: wrap;
     }
-    
+
     .stat-item {
       border-left: 3px solid var(--accent-red);
       padding-left: 16px;
     }
-    
+
     .stat-value {
-      font-size: clamp(28px, 2.8vw, 38px); /* Numeri più grandi */
+      font-size: clamp(28px, 2.8vw, 38px);
       font-weight: 700;
       color: var(--ink);
       line-height: 1.1;
       margin-bottom: 4px;
     }
-    
+
     .stat-label {
       font-size: 13px;
       color: var(--muted);
@@ -374,9 +368,7 @@
       font-weight: 650;
       text-decoration: none;
       box-shadow: 0 12px 24px -14px rgba(226, 35, 26, .8);
-      transition: background .22s var(--ease),
-                  transform .22s var(--ease),
-                  box-shadow .22s var(--ease);
+      transition: background .22s var(--ease), transform .22s var(--ease), box-shadow .22s var(--ease);
     }
 
     .button:hover {
@@ -385,16 +377,10 @@
       box-shadow: 0 18px 30px -16px rgba(226, 35, 26, .9);
     }
 
-    .button .arrow {
-      font-size: 18px;
-      transition: transform .25s var(--ease);
-    }
-
+    .button .arrow { font-size: 18px; transition: transform .25s var(--ease); }
     .button:hover .arrow { transform: translate(2px, -2px); }
 
-    /* ============================================================
-       RAIL & FOOTER
-       ============================================================ */
+    /* RAIL & FOOTER */
     .rail {
       position: fixed;
       right: clamp(14px, 2vw, 30px);
@@ -415,11 +401,7 @@
     }
 
     .rail a:hover { background: rgba(23, 40, 63, .42); }
-
-    .rail a.is-active {
-      background: var(--accent-red);
-      transform: scale(1.55);
-    }
+    .rail a.is-active { background: var(--accent-red); transform: scale(1.55); }
 
     .site-footer {
       display: flex;
@@ -438,15 +420,17 @@
     .site-footer a { text-decoration: none; transition: color .2s; }
     .site-footer a:hover { color: var(--accent-red); }
 
-    /* ============================================================
-       RESPONSIVE
-       ============================================================ */
+    /* RESPONSIVE */
     @media (max-width: 1080px) {
       .rail { display: none; }
     }
 
     @media (max-width: 820px) {
       .site-header { padding: 16px var(--pad); }
+      .header-left { gap: 12px; }
+      .unige-logo { padding-right: 12px; }
+      .unige-logo img { height: 30px; }
+      .site-header.is-scrolled .unige-logo img { height: 26px; }
 
       .nav { gap: 14px; font-size: 13px; }
       .nav a:nth-child(n+4) { display: none; }
@@ -480,10 +464,15 @@
 <body>
 
   <header class="site-header">
-    <a class="brand" href="#home" aria-label="AI & Math, back to top">
-      <span class="brand-mark">AI</span>
-      <span>MathImpact</span>
-    </a>
+    <div class="header-left">
+      <a class="unige-logo" href="https://unige.it" target="_blank" rel="noopener" aria-label="Università di Genova">
+        <img src="assignment1/logos/small.svg" alt="Università di Genova">
+      </a>
+      <a class="brand" href="#home" aria-label="AI & Math, back to top">
+        <span class="brand-mark">AI</span>
+        <span>MathImpact</span>
+      </a>
+    </div>
 
     <nav class="nav" aria-label="Main navigation">
       <a href="#research">Research</a>
@@ -524,12 +513,8 @@
     <section class="slide" id="research">
       <div class="slide-inner">
         <figure class="visual">
-          <img class="sketch"
-               src="images/research-sketch.png"
-               alt="Research Output — sketch">
-          <img class="color-image"
-               src="images/research-color.png"
-               alt="" aria-hidden="true">
+          <img class="sketch" src="images/research-sketch.png" alt="Research Output — sketch">
+          <img class="color-image" src="images/research-color.png" alt="" aria-hidden="true">
         </figure>
         <div class="copy">
           <p class="eyebrow">01 — Research Output</p>
@@ -556,12 +541,8 @@
     <section class="slide reverse" id="capabilities">
       <div class="slide-inner">
         <figure class="visual">
-          <img class="sketch"
-               src="images/capabilities-sketch.png"
-               alt="Capabilities and Costs — sketch">
-          <img class="color-image"
-               src="images/capabilities-color.png"
-               alt="" aria-hidden="true">
+          <img class="sketch" src="images/capabilities-sketch.png" alt="Capabilities and Costs — sketch">
+          <img class="color-image" src="images/capabilities-color.png" alt="" aria-hidden="true">
         </figure>
         <div class="copy">
           <p class="eyebrow">02 — Capabilities</p>
@@ -588,12 +569,8 @@
     <section class="slide" id="social">
       <div class="slide-inner">
         <figure class="visual">
-          <img class="sketch"
-               src="images/social-sketch.png"
-               alt="Social Impact — sketch">
-          <img class="color-image"
-               src="images/social-color.png"
-               alt="" aria-hidden="true">
+          <img class="sketch" src="images/social-sketch.png" alt="Social Impact — sketch">
+          <img class="color-image" src="images/social-color.png" alt="" aria-hidden="true">
         </figure>
         <div class="copy">
           <p class="eyebrow">03 — Social Impact</p>
@@ -619,7 +596,7 @@
   </main>
 
   <footer class="site-footer">
-    <span>© 2025 MathImpact — A Data Visualization Project</span>
+    <span>2026 MathImpact — A Data Visualization Project</span>
     <nav aria-label="Footer links">
       <a href="#research">Research</a>
       <a href="#capabilities">Capabilities</a>
@@ -635,9 +612,7 @@
       const railLinks = Array.from(document.querySelectorAll(".rail a"));
       const reduce    = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      /* ============================================================
-         1. ANIMATED NETWORK (canvas)
-         ============================================================ */
+      /* 1. ANIMATED NETWORK (canvas) */
       const canvas = document.getElementById("network");
       const ctx    = canvas.getContext("2d");
       const hero   = document.querySelector(".hero");
@@ -646,8 +621,6 @@
       let rafId = null;
       const pointer = { x: 0, y: 0, active: false };
 
-      // Il puntatore è letto sulla finestra (logo e overlay stanno sopra il canvas)
-      // e convertito nelle coordinate del canvas.
       window.addEventListener("pointermove", function (e) {
         const r = canvas.getBoundingClientRect();
         pointer.x = e.clientX - r.left;
@@ -657,7 +630,7 @@
       document.documentElement.addEventListener("pointerleave", function () {
         pointer.active = false;
       });
-      let dpr   = 1;
+      let dpr = 1;
 
       const CONFIG = {
         density: 12000,
@@ -711,8 +684,7 @@
             vy: bvy,
             rot: Math.random() * Math.PI,
             shape: CONFIG.shapes[Math.floor(Math.random() * CONFIG.shapes.length)],
-            r: CONFIG.nodeRadius[0] +
-               Math.random() * (CONFIG.nodeRadius[1] - CONFIG.nodeRadius[0])
+            r: CONFIG.nodeRadius[0] + Math.random() * (CONFIG.nodeRadius[1] - CONFIG.nodeRadius[0])
           });
         }
       }
@@ -748,7 +720,6 @@
 
         for (let i = 0; i < nodes.length; i++) {
           const n = nodes[i];
-
           const r = n.r;
 
           ctx.save();
@@ -789,7 +760,6 @@
         for (let i = 0; i < nodes.length; i++) {
           const n = nodes[i];
 
-          // La spinta del puntatore si attenua, il movimento di base continua.
           n.vx = n.baseVx + (n.vx - n.baseVx) * CONFIG.damping;
           n.vy = n.baseVy + (n.vy - n.baseVy) * CONFIG.damping;
 
@@ -857,9 +827,7 @@
         io.observe(hero);
       }
 
-      /* ============================================================
-         2. REVEAL ANIMATION (Sketch -> Color)
-         ============================================================ */
+      /* 2. REVEAL ANIMATION (Sketch -> Color) */
       const items = Array.from(document.querySelectorAll(".slide"))
         .map(function (el, i) {
           return {
@@ -871,8 +839,6 @@
         })
         .filter(function (item) { return item.img; });
 
-      // Bordo organico: onde a frequenze incommensurabili (lobi grandi + increspature
-      // piccole). La fase deriva con p, così il bordo cambia forma mentre scorri.
       function edge(x, p, seed) {
         const t = p * 5.0;
         return (
@@ -885,9 +851,9 @@
 
       function clipFor(p, seed) {
         const STEPS = 96;
-        const AMP   = 11;              // ampiezza del bordo, in % dell'altezza
-        const lo    = -AMP - 1;        // p = 0: bordo interamente sopra l'immagine
-        const hi    = 100 + AMP + 1;   // p = 1: bordo interamente sotto l'immagine
+        const AMP   = 11;
+        const lo    = -AMP - 1;
+        const hi    = 100 + AMP + 1;
         const base  = lo + (hi - lo) * p;
         const pts   = [];
 
@@ -924,15 +890,10 @@
 
         header.classList.toggle("is-scrolled", y > 24);
 
-        // Stessa regola per tutte le immagini, misurata sulla figura (non sulla
-        // sezione): p = 0 quando la figura entra dal basso, quindi non può mai
-        // comparire già sostituita. p = 1 quando la figura arriva nella posizione
-        // in cui si ferma l'ULTIMA al fondo pagina: così l'ultima finisce
-        // esattamente a fine scorrimento e le altre si comportano allo stesso modo.
         const last    = items[items.length - 1];
         const lastTop = last ? last.fig.getBoundingClientRect().top + y : 0;
-        const sEnd    = lastTop - maxScroll;              // top della figura a fondo pagina
-        const range   = Math.max(vh * 0.5, vh - sEnd);    // px di scroll per la rivelazione
+        const sEnd    = lastTop - maxScroll;
+        const range   = Math.max(vh * 0.5, vh - sEnd);
 
         for (let i = 0; i < items.length; i++) {
           const item = items[i];
