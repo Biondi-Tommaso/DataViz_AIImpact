@@ -4,151 +4,155 @@
     "source_url": "https://api.openalex.org/works",
     "topic_filter": "topics.field.id:26",
     "first_year": 2000,
-    "last_complete_year": 2025,
+    "last_complete_year": 2026,
     "university_first_year": 2019,
-    "generated_at": "2026-12-04T13:13:01.808434+00:00"
+    "generated_at": "2026-12-07T15:35:02.216423+00:00"
   },
   "global": [
     {
       "year": 2000,
-      "works": 100117
+      "works": 100599
     },
     {
       "year": 2001,
-      "works": 105341
+      "works": 106790
     },
     {
       "year": 2002,
-      "works": 125856
+      "works": 126615
     },
     {
       "year": 2003,
-      "works": 127505
+      "works": 128496
     },
     {
       "year": 2004,
-      "works": 127036
+      "works": 130652
     },
     {
       "year": 2005,
-      "works": 140875
+      "works": 145557
     },
     {
       "year": 2006,
-      "works": 154947
+      "works": 156138
     },
     {
       "year": 2007,
-      "works": 166871
+      "works": 167889
     },
     {
       "year": 2008,
-      "works": 171055
+      "works": 173312
     },
     {
       "year": 2009,
-      "works": 181008
+      "works": 182073
     },
     {
       "year": 2010,
-      "works": 184816
+      "works": 185904
     },
     {
       "year": 2011,
-      "works": 198377
+      "works": 200113
     },
     {
       "year": 2012,
-      "works": 200592
+      "works": 201646
     },
     {
       "year": 2013,
-      "works": 209219
+      "works": 210366
     },
     {
       "year": 2014,
-      "works": 214852
+      "works": 219990
     },
     {
       "year": 2015,
-      "works": 215428
+      "works": 217402
     },
     {
       "year": 2016,
-      "works": 219283
+      "works": 220399
     },
     {
       "year": 2017,
-      "works": 218247
+      "works": 219444
     },
     {
       "year": 2018,
-      "works": 223725
+      "works": 225181
     },
     {
       "year": 2019,
-      "works": 224034
+      "works": 225120
     },
     {
       "year": 2020,
-      "works": 272457
+      "works": 273348
     },
     {
       "year": 2021,
-      "works": 262410
+      "works": 263420
     },
     {
       "year": 2022,
-      "works": 233145
+      "works": 234730
     },
     {
       "year": 2023,
-      "works": 229947
+      "works": 230836
     },
     {
       "year": 2024,
-      "works": 233977
+      "works": 234723
     },
     {
       "year": 2025,
-      "works": 264146
+      "works": 265581
+    },
+    {
+      "year": 2026,
+      "works": 427377
     }
   ],
   "paper_author_counts": [
     {
       "year": 2000,
       "authors": 1,
-      "papers": 49454
+      "papers": 49745
     },
     {
       "year": 2000,
       "authors": 2,
-      "papers": 29036
+      "papers": 29166
     },
     {
       "year": 2000,
       "authors": 3,
-      "papers": 12443
+      "papers": 12507
     },
     {
       "year": 2000,
       "authors": 4,
-      "papers": 4153
+      "papers": 4173
     },
     {
       "year": 2000,
       "authors": 0,
-      "papers": 2488
+      "papers": 2456
     },
     {
       "year": 2000,
       "authors": 5,
-      "papers": 1381
+      "papers": 1386
     },
     {
       "year": 2000,
       "authors": 6,
-      "papers": 572
+      "papers": 575
     },
     {
       "year": 2000,
@@ -197,12 +201,12 @@
     },
     {
       "year": 2000,
-      "authors": 16,
-      "papers": 5
+      "authors": 17,
+      "papers": 6
     },
     {
       "year": 2000,
-      "authors": 17,
+      "authors": 16,
       "papers": 5
     },
     {
@@ -263,42 +267,42 @@
     {
       "year": 2001,
       "authors": 1,
-      "papers": 51644
+      "papers": 52357
     },
     {
       "year": 2001,
       "authors": 2,
-      "papers": 30066
+      "papers": 30749
     },
     {
       "year": 2001,
       "authors": 3,
-      "papers": 13423
+      "papers": 13500
     },
     {
       "year": 2001,
       "authors": 4,
-      "papers": 4521
+      "papers": 4538
     },
     {
       "year": 2001,
       "authors": 0,
-      "papers": 2690
+      "papers": 2644
     },
     {
       "year": 2001,
       "authors": 5,
-      "papers": 1553
+      "papers": 1555
     },
     {
       "year": 2001,
       "authors": 6,
-      "papers": 744
+      "papers": 746
     },
     {
       "year": 2001,
       "authors": 7,
-      "papers": 263
+      "papers": 265
     },
     {
       "year": 2001,
@@ -318,7 +322,7 @@
     {
       "year": 2001,
       "authors": 11,
-      "papers": 23
+      "papers": 22
     },
     {
       "year": 2001,
@@ -408,37 +412,37 @@
     {
       "year": 2002,
       "authors": 1,
-      "papers": 56175
+      "papers": 56601
     },
     {
       "year": 2002,
       "authors": 2,
-      "papers": 38418
+      "papers": 38660
     },
     {
       "year": 2002,
       "authors": 3,
-      "papers": 18403
+      "papers": 18501
     },
     {
       "year": 2002,
       "authors": 4,
-      "papers": 6474
+      "papers": 6499
     },
     {
       "year": 2002,
       "authors": 0,
-      "papers": 2746
+      "papers": 2707
     },
     {
       "year": 2002,
       "authors": 5,
-      "papers": 2008
+      "papers": 2012
     },
     {
       "year": 2002,
       "authors": 6,
-      "papers": 792
+      "papers": 794
     },
     {
       "year": 2002,
@@ -467,13 +471,13 @@
     },
     {
       "year": 2002,
-      "authors": 13,
+      "authors": 12,
       "papers": 17
     },
     {
       "year": 2002,
-      "authors": 12,
-      "papers": 16
+      "authors": 13,
+      "papers": 17
     },
     {
       "year": 2002,
@@ -608,47 +612,47 @@
     {
       "year": 2003,
       "authors": 1,
-      "papers": 58603
+      "papers": 59208
     },
     {
       "year": 2003,
       "authors": 2,
-      "papers": 37407
+      "papers": 37665
     },
     {
       "year": 2003,
       "authors": 3,
-      "papers": 18456
+      "papers": 18574
     },
     {
       "year": 2003,
       "authors": 4,
-      "papers": 6304
+      "papers": 6329
     },
     {
       "year": 2003,
       "authors": 0,
-      "papers": 2877
+      "papers": 2834
     },
     {
       "year": 2003,
       "authors": 5,
-      "papers": 2152
+      "papers": 2172
     },
     {
       "year": 2003,
       "authors": 6,
-      "papers": 791
+      "papers": 793
     },
     {
       "year": 2003,
       "authors": 7,
-      "papers": 351
+      "papers": 352
     },
     {
       "year": 2003,
       "authors": 8,
-      "papers": 211
+      "papers": 213
     },
     {
       "year": 2003,
@@ -658,7 +662,7 @@
     {
       "year": 2003,
       "authors": 10,
-      "papers": 66
+      "papers": 67
     },
     {
       "year": 2003,
@@ -668,7 +672,7 @@
     {
       "year": 2003,
       "authors": 12,
-      "papers": 32
+      "papers": 33
     },
     {
       "year": 2003,
@@ -724,6 +728,11 @@
       "year": 2003,
       "authors": 24,
       "papers": 2
+    },
+    {
+      "year": 2003,
+      "authors": 23,
+      "papers": 1
     },
     {
       "year": 2003,
@@ -783,217 +792,742 @@
     {
       "year": 2004,
       "authors": 1,
-      "papers": 58259
+      "papers": 60852
     },
     {
       "year": 2004,
       "authors": 2,
-      "papers": 36572
+      "papers": 37065
     },
     {
       "year": 2004,
       "authors": 3,
-      "papers": 18315
+      "papers": 18442
     },
     {
       "year": 2004,
       "authors": 4,
-      "papers": 6709
+      "papers": 6741
     },
     {
       "year": 2004,
       "authors": 0,
-      "papers": 3087
+      "papers": 3034
     },
     {
       "year": 2004,
       "authors": 5,
-      "papers": 2129
+      "papers": 2155
     },
     {
       "year": 2004,
       "authors": 6,
-      "papers": 956
+      "papers": 970
     },
     {
       "year": 2004,
       "authors": 7,
-      "papers": 383
+      "papers": 396
     },
     {
       "year": 2004,
       "authors": 8,
-      "papers": 218
+      "papers": 232
     },
     {
       "year": 2004,
       "authors": 9,
-      "papers": 137
+      "papers": 152
     },
     {
       "year": 2004,
       "authors": 10,
-      "papers": 95
+      "papers": 108
     },
     {
       "year": 2004,
       "authors": 11,
-      "papers": 53
+      "papers": 64
     },
     {
       "year": 2004,
       "authors": 12,
-      "papers": 25
+      "papers": 39
     },
     {
       "year": 2004,
       "authors": 14,
-      "papers": 22
+      "papers": 33
     },
     {
       "year": 2004,
       "authors": 13,
-      "papers": 17
+      "papers": 30
     },
     {
       "year": 2004,
       "authors": 15,
-      "papers": 12
+      "papers": 20
     },
     {
       "year": 2004,
       "authors": 16,
-      "papers": 7
-    },
-    {
-      "year": 2004,
-      "authors": 19,
-      "papers": 7
+      "papers": 20
     },
     {
       "year": 2004,
       "authors": 18,
-      "papers": 5
+      "papers": 14
+    },
+    {
+      "year": 2004,
+      "authors": 19,
+      "papers": 14
     },
     {
       "year": 2004,
       "authors": 20,
-      "papers": 4
-    },
-    {
-      "year": 2004,
-      "authors": 21,
-      "papers": 4
-    },
-    {
-      "year": 2004,
-      "authors": 23,
-      "papers": 3
+      "papers": 14
     },
     {
       "year": 2004,
       "authors": 17,
-      "papers": 2
-    },
-    {
-      "year": 2004,
-      "authors": 31,
-      "papers": 2
-    },
-    {
-      "year": 2004,
-      "authors": 107,
-      "papers": 2
+      "papers": 13
     },
     {
       "year": 2004,
       "authors": 24,
-      "papers": 1
+      "papers": 12
+    },
+    {
+      "year": 2004,
+      "authors": 23,
+      "papers": 10
+    },
+    {
+      "year": 2004,
+      "authors": 28,
+      "papers": 10
+    },
+    {
+      "year": 2004,
+      "authors": 21,
+      "papers": 8
+    },
+    {
+      "year": 2004,
+      "authors": 22,
+      "papers": 7
     },
     {
       "year": 2004,
       "authors": 25,
-      "papers": 1
+      "papers": 7
+    },
+    {
+      "year": 2004,
+      "authors": 26,
+      "papers": 7
     },
     {
       "year": 2004,
       "authors": 27,
-      "papers": 1
+      "papers": 6
     },
     {
       "year": 2004,
       "authors": 30,
-      "papers": 1
+      "papers": 6
+    },
+    {
+      "year": 2004,
+      "authors": 31,
+      "papers": 6
     },
     {
       "year": 2004,
       "authors": 35,
-      "papers": 1
+      "papers": 6
+    },
+    {
+      "year": 2004,
+      "authors": 29,
+      "papers": 5
+    },
+    {
+      "year": 2004,
+      "authors": 33,
+      "papers": 5
+    },
+    {
+      "year": 2004,
+      "authors": 32,
+      "papers": 4
+    },
+    {
+      "year": 2004,
+      "authors": 36,
+      "papers": 4
+    },
+    {
+      "year": 2004,
+      "authors": 34,
+      "papers": 3
     },
     {
       "year": 2004,
       "authors": 37,
-      "papers": 1
+      "papers": 3
     },
     {
       "year": 2004,
       "authors": 40,
-      "papers": 1
+      "papers": 3
+    },
+    {
+      "year": 2004,
+      "authors": 42,
+      "papers": 3
+    },
+    {
+      "year": 2004,
+      "authors": 43,
+      "papers": 3
+    },
+    {
+      "year": 2004,
+      "authors": 45,
+      "papers": 3
     },
     {
       "year": 2004,
       "authors": 46,
-      "papers": 1
+      "papers": 3
     },
     {
       "year": 2004,
-      "authors": 60,
-      "papers": 1
+      "authors": 47,
+      "papers": 3
+    },
+    {
+      "year": 2004,
+      "authors": 56,
+      "papers": 3
+    },
+    {
+      "year": 2004,
+      "authors": 57,
+      "papers": 3
     },
     {
       "year": 2004,
       "authors": 65,
-      "papers": 1
+      "papers": 3
+    },
+    {
+      "year": 2004,
+      "authors": 107,
+      "papers": 3
+    },
+    {
+      "year": 2004,
+      "authors": 41,
+      "papers": 2
+    },
+    {
+      "year": 2004,
+      "authors": 48,
+      "papers": 2
+    },
+    {
+      "year": 2004,
+      "authors": 53,
+      "papers": 2
+    },
+    {
+      "year": 2004,
+      "authors": 55,
+      "papers": 2
+    },
+    {
+      "year": 2004,
+      "authors": 58,
+      "papers": 2
+    },
+    {
+      "year": 2004,
+      "authors": 60,
+      "papers": 2
+    },
+    {
+      "year": 2004,
+      "authors": 61,
+      "papers": 2
+    },
+    {
+      "year": 2004,
+      "authors": 62,
+      "papers": 2
+    },
+    {
+      "year": 2004,
+      "authors": 63,
+      "papers": 2
+    },
+    {
+      "year": 2004,
+      "authors": 67,
+      "papers": 2
     },
     {
       "year": 2004,
       "authors": 78,
+      "papers": 2
+    },
+    {
+      "year": 2004,
+      "authors": 80,
+      "papers": 2
+    },
+    {
+      "year": 2004,
+      "authors": 39,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 44,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 49,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 50,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 51,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 54,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 59,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 64,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 66,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 68,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 69,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 70,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 71,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 72,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 75,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 76,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 77,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 79,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 81,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 82,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 83,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 84,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 85,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 86,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 87,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 88,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 89,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 90,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 92,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 93,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 94,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 95,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 96,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 97,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 98,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 99,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 100,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 101,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 102,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 103,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 106,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 108,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 109,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 111,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 112,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 113,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 114,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 124,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 125,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 127,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 128,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 129,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 130,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 134,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 135,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 136,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 137,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 138,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 141,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 148,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 153,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 157,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 158,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 160,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 164,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 167,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 172,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 179,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 180,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 181,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 185,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 188,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 189,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 196,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 197,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 199,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 200,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 201,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 202,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 204,
+      "papers": 1
+    },
+    {
+      "year": 2004,
+      "authors": 205,
       "papers": 1
     },
     {
       "year": 2005,
       "authors": 1,
-      "papers": 61921
+      "papers": 65609
     },
     {
       "year": 2005,
       "authors": 2,
-      "papers": 40026
+      "papers": 40802
     },
     {
       "year": 2005,
       "authors": 3,
-      "papers": 20619
+      "papers": 20811
     },
     {
       "year": 2005,
       "authors": 4,
-      "papers": 7649
+      "papers": 7698
     },
     {
       "year": 2005,
       "authors": 0,
-      "papers": 5656
+      "papers": 5606
     },
     {
       "year": 2005,
       "authors": 5,
-      "papers": 2664
+      "papers": 2675
     },
     {
       "year": 2005,
       "authors": 6,
-      "papers": 1143
+      "papers": 1153
     },
     {
       "year": 2005,
@@ -1003,7 +1537,7 @@
     {
       "year": 2005,
       "authors": 8,
-      "papers": 249
+      "papers": 250
     },
     {
       "year": 2005,
@@ -1038,7 +1572,7 @@
     {
       "year": 2005,
       "authors": 15,
-      "papers": 14
+      "papers": 16
     },
     {
       "year": 2005,
@@ -1102,6 +1636,11 @@
     },
     {
       "year": 2005,
+      "authors": 26,
+      "papers": 1
+    },
+    {
+      "year": 2005,
       "authors": 34,
       "papers": 1
     },
@@ -1122,6 +1661,11 @@
     },
     {
       "year": 2005,
+      "authors": 44,
+      "papers": 1
+    },
+    {
+      "year": 2005,
       "authors": 45,
       "papers": 1
     },
@@ -1132,68 +1676,73 @@
     },
     {
       "year": 2005,
+      "authors": 48,
+      "papers": 1
+    },
+    {
+      "year": 2005,
       "authors": 84,
       "papers": 1
     },
     {
       "year": 2006,
       "authors": 1,
-      "papers": 65858
+      "papers": 66724
     },
     {
       "year": 2006,
       "authors": 2,
-      "papers": 43196
+      "papers": 43439
     },
     {
       "year": 2006,
       "authors": 3,
-      "papers": 22875
+      "papers": 22971
     },
     {
       "year": 2006,
       "authors": 4,
-      "papers": 8781
+      "papers": 8817
     },
     {
       "year": 2006,
       "authors": 0,
-      "papers": 8490
+      "papers": 8419
     },
     {
       "year": 2006,
       "authors": 5,
-      "papers": 3072
+      "papers": 3083
     },
     {
       "year": 2006,
       "authors": 6,
-      "papers": 1305
+      "papers": 1310
     },
     {
       "year": 2006,
       "authors": 7,
-      "papers": 550
+      "papers": 551
     },
     {
       "year": 2006,
       "authors": 8,
-      "papers": 305
+      "papers": 306
     },
     {
       "year": 2006,
       "authors": 9,
-      "papers": 166
+      "papers": 168
     },
     {
       "year": 2006,
       "authors": 10,
-      "papers": 107
+      "papers": 106
     },
     {
       "year": 2006,
       "authors": 11,
-      "papers": 67
+      "papers": 68
     },
     {
       "year": 2006,
@@ -1223,7 +1772,7 @@
     {
       "year": 2006,
       "authors": 16,
-      "papers": 8
+      "papers": 9
     },
     {
       "year": 2006,
@@ -1323,47 +1872,47 @@
     {
       "year": 2007,
       "authors": 1,
-      "papers": 73625
+      "papers": 74330
     },
     {
       "year": 2007,
       "authors": 2,
-      "papers": 43731
+      "papers": 43982
     },
     {
       "year": 2007,
       "authors": 3,
-      "papers": 24532
+      "papers": 24634
     },
     {
       "year": 2007,
       "authors": 4,
-      "papers": 9504
+      "papers": 9527
     },
     {
       "year": 2007,
       "authors": 0,
-      "papers": 9034
+      "papers": 8958
     },
     {
       "year": 2007,
       "authors": 5,
-      "papers": 3355
+      "papers": 3341
     },
     {
       "year": 2007,
       "authors": 6,
-      "papers": 1488
+      "papers": 1502
     },
     {
       "year": 2007,
       "authors": 7,
-      "papers": 641
+      "papers": 650
     },
     {
       "year": 2007,
       "authors": 8,
-      "papers": 371
+      "papers": 375
     },
     {
       "year": 2007,
@@ -1373,7 +1922,7 @@
     {
       "year": 2007,
       "authors": 10,
-      "papers": 145
+      "papers": 146
     },
     {
       "year": 2007,
@@ -1392,11 +1941,6 @@
     },
     {
       "year": 2007,
-      "authors": 13,
-      "papers": 20
-    },
-    {
-      "year": 2007,
       "authors": 16,
       "papers": 20
     },
@@ -1404,6 +1948,11 @@
       "year": 2007,
       "authors": 18,
       "papers": 20
+    },
+    {
+      "year": 2007,
+      "authors": 13,
+      "papers": 19
     },
     {
       "year": 2007,
@@ -1493,52 +2042,52 @@
     {
       "year": 2008,
       "authors": 1,
-      "papers": 74378
+      "papers": 75795
     },
     {
       "year": 2008,
       "authors": 2,
-      "papers": 45740
+      "papers": 46308
     },
     {
       "year": 2008,
       "authors": 3,
-      "papers": 26140
+      "papers": 26312
     },
     {
       "year": 2008,
       "authors": 4,
-      "papers": 10616
+      "papers": 10646
     },
     {
       "year": 2008,
       "authors": 0,
-      "papers": 7100
+      "papers": 7030
     },
     {
       "year": 2008,
       "authors": 5,
-      "papers": 3660
+      "papers": 3669
     },
     {
       "year": 2008,
       "authors": 6,
-      "papers": 1617
+      "papers": 1624
     },
     {
       "year": 2008,
       "authors": 7,
-      "papers": 681
+      "papers": 684
     },
     {
       "year": 2008,
       "authors": 8,
-      "papers": 386
+      "papers": 388
     },
     {
       "year": 2008,
       "authors": 9,
-      "papers": 239
+      "papers": 242
     },
     {
       "year": 2008,
@@ -1553,7 +2102,7 @@
     {
       "year": 2008,
       "authors": 12,
-      "papers": 61
+      "papers": 60
     },
     {
       "year": 2008,
@@ -1567,13 +2116,13 @@
     },
     {
       "year": 2008,
-      "authors": 17,
-      "papers": 23
+      "authors": 18,
+      "papers": 29
     },
     {
       "year": 2008,
-      "authors": 18,
-      "papers": 21
+      "authors": 17,
+      "papers": 25
     },
     {
       "year": 2008,
@@ -1587,8 +2136,18 @@
     },
     {
       "year": 2008,
+      "authors": 94,
+      "papers": 16
+    },
+    {
+      "year": 2008,
+      "authors": 105,
+      "papers": 16
+    },
+    {
+      "year": 2008,
       "authors": 20,
-      "papers": 13
+      "papers": 15
     },
     {
       "year": 2008,
@@ -1602,13 +2161,63 @@
     },
     {
       "year": 2008,
+      "authors": 30,
+      "papers": 10
+    },
+    {
+      "year": 2008,
+      "authors": 34,
+      "papers": 10
+    },
+    {
+      "year": 2008,
+      "authors": 75,
+      "papers": 9
+    },
+    {
+      "year": 2008,
+      "authors": 98,
+      "papers": 9
+    },
+    {
+      "year": 2008,
+      "authors": 40,
+      "papers": 8
+    },
+    {
+      "year": 2008,
+      "authors": 36,
+      "papers": 7
+    },
+    {
+      "year": 2008,
+      "authors": 45,
+      "papers": 6
+    },
+    {
+      "year": 2008,
+      "authors": 62,
+      "papers": 6
+    },
+    {
+      "year": 2008,
+      "authors": 25,
+      "papers": 4
+    },
+    {
+      "year": 2008,
       "authors": 29,
       "papers": 4
     },
     {
       "year": 2008,
-      "authors": 30,
-      "papers": 3
+      "authors": 44,
+      "papers": 4
+    },
+    {
+      "year": 2008,
+      "authors": 74,
+      "papers": 4
     },
     {
       "year": 2008,
@@ -1622,22 +2231,22 @@
     },
     {
       "year": 2008,
-      "authors": 40,
-      "papers": 2
-    },
-    {
-      "year": 2008,
       "authors": 41,
       "papers": 2
     },
     {
       "year": 2008,
-      "authors": 22,
-      "papers": 1
+      "authors": 59,
+      "papers": 2
     },
     {
       "year": 2008,
-      "authors": 25,
+      "authors": 61,
+      "papers": 2
+    },
+    {
+      "year": 2008,
+      "authors": 22,
       "papers": 1
     },
     {
@@ -1657,16 +2266,6 @@
     },
     {
       "year": 2008,
-      "authors": 34,
-      "papers": 1
-    },
-    {
-      "year": 2008,
-      "authors": 45,
-      "papers": 1
-    },
-    {
-      "year": 2008,
       "authors": 56,
       "papers": 1
     },
@@ -1678,47 +2277,47 @@
     {
       "year": 2009,
       "authors": 1,
-      "papers": 78715
+      "papers": 79421
     },
     {
       "year": 2009,
       "authors": 2,
-      "papers": 49126
+      "papers": 49391
     },
     {
       "year": 2009,
       "authors": 3,
-      "papers": 28392
+      "papers": 28504
     },
     {
       "year": 2009,
       "authors": 4,
-      "papers": 11589
+      "papers": 11635
     },
     {
       "year": 2009,
       "authors": 0,
-      "papers": 5121
+      "papers": 5028
     },
     {
       "year": 2009,
       "authors": 5,
-      "papers": 4096
+      "papers": 4108
     },
     {
       "year": 2009,
       "authors": 6,
-      "papers": 1786
+      "papers": 1787
     },
     {
       "year": 2009,
       "authors": 7,
-      "papers": 838
+      "papers": 846
     },
     {
       "year": 2009,
       "authors": 8,
-      "papers": 508
+      "papers": 510
     },
     {
       "year": 2009,
@@ -1728,22 +2327,22 @@
     {
       "year": 2009,
       "authors": 10,
-      "papers": 182
+      "papers": 183
     },
     {
       "year": 2009,
       "authors": 11,
-      "papers": 99
+      "papers": 100
     },
     {
       "year": 2009,
       "authors": 12,
-      "papers": 65
+      "papers": 67
     },
     {
       "year": 2009,
       "authors": 13,
-      "papers": 55
+      "papers": 56
     },
     {
       "year": 2009,
@@ -1768,7 +2367,7 @@
     {
       "year": 2009,
       "authors": 18,
-      "papers": 13
+      "papers": 14
     },
     {
       "year": 2009,
@@ -1863,42 +2462,42 @@
     {
       "year": 2010,
       "authors": 1,
-      "papers": 79113
+      "papers": 79793
     },
     {
       "year": 2010,
       "authors": 2,
-      "papers": 51260
+      "papers": 51548
     },
     {
       "year": 2010,
       "authors": 3,
-      "papers": 30119
+      "papers": 30249
     },
     {
       "year": 2010,
       "authors": 4,
-      "papers": 12453
+      "papers": 12494
     },
     {
       "year": 2010,
       "authors": 5,
-      "papers": 4584
+      "papers": 4610
     },
     {
       "year": 2010,
       "authors": 0,
-      "papers": 3206
+      "papers": 3116
     },
     {
       "year": 2010,
       "authors": 6,
-      "papers": 1954
+      "papers": 1961
     },
     {
       "year": 2010,
       "authors": 7,
-      "papers": 808
+      "papers": 811
     },
     {
       "year": 2010,
@@ -1923,7 +2522,7 @@
     {
       "year": 2010,
       "authors": 13,
-      "papers": 63
+      "papers": 65
     },
     {
       "year": 2010,
@@ -1933,7 +2532,7 @@
     {
       "year": 2010,
       "authors": 14,
-      "papers": 32
+      "papers": 33
     },
     {
       "year": 2010,
@@ -2063,52 +2662,52 @@
     {
       "year": 2011,
       "authors": 1,
-      "papers": 83060
+      "papers": 84321
     },
     {
       "year": 2011,
       "authors": 2,
-      "papers": 55172
+      "papers": 55527
     },
     {
       "year": 2011,
       "authors": 3,
-      "papers": 33016
+      "papers": 33135
     },
     {
       "year": 2011,
       "authors": 4,
-      "papers": 13499
+      "papers": 13542
     },
     {
       "year": 2011,
       "authors": 5,
-      "papers": 4904
+      "papers": 4926
     },
     {
       "year": 2011,
       "authors": 0,
-      "papers": 3788
+      "papers": 3693
     },
     {
       "year": 2011,
       "authors": 6,
-      "papers": 2313
+      "papers": 2326
     },
     {
       "year": 2011,
       "authors": 7,
-      "papers": 988
+      "papers": 997
     },
     {
       "year": 2011,
       "authors": 8,
-      "papers": 562
+      "papers": 563
     },
     {
       "year": 2011,
       "authors": 9,
-      "papers": 313
+      "papers": 316
     },
     {
       "year": 2011,
@@ -2118,7 +2717,7 @@
     {
       "year": 2011,
       "authors": 12,
-      "papers": 119
+      "papers": 120
     },
     {
       "year": 2011,
@@ -2128,12 +2727,12 @@
     {
       "year": 2011,
       "authors": 13,
-      "papers": 76
+      "papers": 78
     },
     {
       "year": 2011,
       "authors": 14,
-      "papers": 60
+      "papers": 61
     },
     {
       "year": 2011,
@@ -2153,7 +2752,7 @@
     {
       "year": 2011,
       "authors": 21,
-      "papers": 14
+      "papers": 15
     },
     {
       "year": 2011,
@@ -2263,52 +2862,52 @@
     {
       "year": 2012,
       "authors": 1,
-      "papers": 79447
+      "papers": 80123
     },
     {
       "year": 2012,
       "authors": 2,
-      "papers": 57402
+      "papers": 57685
     },
     {
       "year": 2012,
       "authors": 3,
-      "papers": 34823
+      "papers": 34947
     },
     {
       "year": 2012,
       "authors": 4,
-      "papers": 14660
+      "papers": 14697
     },
     {
       "year": 2012,
       "authors": 5,
-      "papers": 5167
+      "papers": 5189
     },
     {
       "year": 2012,
       "authors": 0,
-      "papers": 3762
+      "papers": 3632
     },
     {
       "year": 2012,
       "authors": 6,
-      "papers": 2338
+      "papers": 2340
     },
     {
       "year": 2012,
       "authors": 7,
-      "papers": 1122
+      "papers": 1125
     },
     {
       "year": 2012,
       "authors": 8,
-      "papers": 620
+      "papers": 624
     },
     {
       "year": 2012,
       "authors": 9,
-      "papers": 343
+      "papers": 344
     },
     {
       "year": 2012,
@@ -2323,12 +2922,12 @@
     {
       "year": 2012,
       "authors": 12,
-      "papers": 122
+      "papers": 121
     },
     {
       "year": 2012,
       "authors": 13,
-      "papers": 78
+      "papers": 79
     },
     {
       "year": 2012,
@@ -2338,7 +2937,7 @@
     {
       "year": 2012,
       "authors": 17,
-      "papers": 41
+      "papers": 42
     },
     {
       "year": 2012,
@@ -2367,6 +2966,11 @@
     },
     {
       "year": 2012,
+      "authors": 74,
+      "papers": 11
+    },
+    {
+      "year": 2012,
       "authors": 21,
       "papers": 10
     },
@@ -2382,17 +2986,32 @@
     },
     {
       "year": 2012,
+      "authors": 109,
+      "papers": 6
+    },
+    {
+      "year": 2012,
       "authors": 23,
       "papers": 5
     },
     {
       "year": 2012,
       "authors": 24,
-      "papers": 4
+      "papers": 5
     },
     {
       "year": 2012,
       "authors": 35,
+      "papers": 4
+    },
+    {
+      "year": 2012,
+      "authors": 45,
+      "papers": 4
+    },
+    {
+      "year": 2012,
+      "authors": 133,
       "papers": 4
     },
     {
@@ -2402,7 +3021,17 @@
     },
     {
       "year": 2012,
+      "authors": 31,
+      "papers": 3
+    },
+    {
+      "year": 2012,
       "authors": 38,
+      "papers": 3
+    },
+    {
+      "year": 2012,
+      "authors": 40,
       "papers": 3
     },
     {
@@ -2432,22 +3061,12 @@
     },
     {
       "year": 2012,
-      "authors": 31,
-      "papers": 1
-    },
-    {
-      "year": 2012,
       "authors": 33,
       "papers": 1
     },
     {
       "year": 2012,
       "authors": 36,
-      "papers": 1
-    },
-    {
-      "year": 2012,
-      "authors": 40,
       "papers": 1
     },
     {
@@ -2482,6 +3101,11 @@
     },
     {
       "year": 2012,
+      "authors": 129,
+      "papers": 1
+    },
+    {
+      "year": 2012,
       "authors": 188,
       "papers": 1
     },
@@ -2493,42 +3117,42 @@
     {
       "year": 2013,
       "authors": 1,
-      "papers": 82631
+      "papers": 83456
     },
     {
       "year": 2013,
       "authors": 2,
-      "papers": 59712
+      "papers": 59971
     },
     {
       "year": 2013,
       "authors": 3,
-      "papers": 36475
+      "papers": 36611
     },
     {
       "year": 2013,
       "authors": 4,
-      "papers": 15259
+      "papers": 15295
     },
     {
       "year": 2013,
       "authors": 5,
-      "papers": 5651
+      "papers": 5670
     },
     {
       "year": 2013,
       "authors": 0,
-      "papers": 3751
+      "papers": 3597
     },
     {
       "year": 2013,
       "authors": 6,
-      "papers": 2584
+      "papers": 2590
     },
     {
       "year": 2013,
       "authors": 7,
-      "papers": 1105
+      "papers": 1108
     },
     {
       "year": 2013,
@@ -2538,27 +3162,27 @@
     {
       "year": 2013,
       "authors": 9,
-      "papers": 391
+      "papers": 397
     },
     {
       "year": 2013,
       "authors": 10,
-      "papers": 262
+      "papers": 263
     },
     {
       "year": 2013,
       "authors": 12,
-      "papers": 152
+      "papers": 156
     },
     {
       "year": 2013,
       "authors": 11,
-      "papers": 147
+      "papers": 146
     },
     {
       "year": 2013,
       "authors": 13,
-      "papers": 89
+      "papers": 93
     },
     {
       "year": 2013,
@@ -2578,7 +3202,7 @@
     {
       "year": 2013,
       "authors": 17,
-      "papers": 29
+      "papers": 30
     },
     {
       "year": 2013,
@@ -2627,6 +3251,11 @@
     },
     {
       "year": 2013,
+      "authors": 26,
+      "papers": 3
+    },
+    {
+      "year": 2013,
       "authors": 27,
       "papers": 3
     },
@@ -2642,17 +3271,17 @@
     },
     {
       "year": 2013,
-      "authors": 26,
-      "papers": 2
-    },
-    {
-      "year": 2013,
       "authors": 31,
       "papers": 2
     },
     {
       "year": 2013,
       "authors": 38,
+      "papers": 2
+    },
+    {
+      "year": 2013,
+      "authors": 39,
       "papers": 2
     },
     {
@@ -2673,11 +3302,6 @@
     {
       "year": 2013,
       "authors": 37,
-      "papers": 1
-    },
-    {
-      "year": 2013,
-      "authors": 39,
       "papers": 1
     },
     {
@@ -2728,62 +3352,62 @@
     {
       "year": 2014,
       "authors": 1,
-      "papers": 82313
+      "papers": 86337
     },
     {
       "year": 2014,
       "authors": 2,
-      "papers": 61211
+      "papers": 62157
     },
     {
       "year": 2014,
       "authors": 3,
-      "papers": 38281
+      "papers": 38502
     },
     {
       "year": 2014,
       "authors": 4,
-      "papers": 16628
+      "papers": 16685
     },
     {
       "year": 2014,
       "authors": 5,
-      "papers": 6145
+      "papers": 6163
     },
     {
       "year": 2014,
       "authors": 0,
-      "papers": 4309
+      "papers": 4169
     },
     {
       "year": 2014,
       "authors": 6,
-      "papers": 2710
+      "papers": 2711
     },
     {
       "year": 2014,
       "authors": 7,
-      "papers": 1135
+      "papers": 1141
     },
     {
       "year": 2014,
       "authors": 8,
-      "papers": 732
+      "papers": 740
     },
     {
       "year": 2014,
       "authors": 9,
-      "papers": 401
+      "papers": 402
     },
     {
       "year": 2014,
       "authors": 10,
-      "papers": 281
+      "papers": 278
     },
     {
       "year": 2014,
       "authors": 11,
-      "papers": 162
+      "papers": 161
     },
     {
       "year": 2014,
@@ -2812,13 +3436,13 @@
     },
     {
       "year": 2014,
-      "authors": 18,
-      "papers": 26
+      "authors": 17,
+      "papers": 25
     },
     {
       "year": 2014,
-      "authors": 17,
-      "papers": 24
+      "authors": 18,
+      "papers": 25
     },
     {
       "year": 2014,
@@ -2958,57 +3582,57 @@
     {
       "year": 2015,
       "authors": 1,
-      "papers": 80521
+      "papers": 81743
     },
     {
       "year": 2015,
       "authors": 2,
-      "papers": 61203
+      "papers": 61738
     },
     {
       "year": 2015,
       "authors": 3,
-      "papers": 38337
+      "papers": 38567
     },
     {
       "year": 2015,
       "authors": 4,
-      "papers": 16967
+      "papers": 17051
     },
     {
       "year": 2015,
       "authors": 5,
-      "papers": 6480
+      "papers": 6511
     },
     {
       "year": 2015,
       "authors": 0,
-      "papers": 4976
+      "papers": 4826
     },
     {
       "year": 2015,
       "authors": 6,
-      "papers": 3045
+      "papers": 3054
     },
     {
       "year": 2015,
       "authors": 7,
-      "papers": 1323
+      "papers": 1333
     },
     {
       "year": 2015,
       "authors": 8,
-      "papers": 811
+      "papers": 806
     },
     {
       "year": 2015,
       "authors": 9,
-      "papers": 482
+      "papers": 489
     },
     {
       "year": 2015,
       "authors": 10,
-      "papers": 354
+      "papers": 355
     },
     {
       "year": 2015,
@@ -3063,12 +3687,12 @@
     {
       "year": 2015,
       "authors": 20,
-      "papers": 17
+      "papers": 16
     },
     {
       "year": 2015,
       "authors": 23,
-      "papers": 13
+      "papers": 14
     },
     {
       "year": 2015,
@@ -3223,47 +3847,47 @@
     {
       "year": 2016,
       "authors": 1,
-      "papers": 77872
+      "papers": 78613
     },
     {
       "year": 2016,
       "authors": 2,
-      "papers": 62271
+      "papers": 62594
     },
     {
       "year": 2016,
       "authors": 3,
-      "papers": 41019
+      "papers": 41152
     },
     {
       "year": 2016,
       "authors": 4,
-      "papers": 18506
+      "papers": 18570
     },
     {
       "year": 2016,
       "authors": 5,
-      "papers": 7531
+      "papers": 7545
     },
     {
       "year": 2016,
       "authors": 0,
-      "papers": 4387
+      "papers": 4215
     },
     {
       "year": 2016,
       "authors": 6,
-      "papers": 3441
+      "papers": 3449
     },
     {
       "year": 2016,
       "authors": 7,
-      "papers": 1583
+      "papers": 1584
     },
     {
       "year": 2016,
       "authors": 8,
-      "papers": 855
+      "papers": 858
     },
     {
       "year": 2016,
@@ -3273,7 +3897,7 @@
     {
       "year": 2016,
       "authors": 10,
-      "papers": 325
+      "papers": 322
     },
     {
       "year": 2016,
@@ -3283,12 +3907,12 @@
     {
       "year": 2016,
       "authors": 12,
-      "papers": 159
+      "papers": 161
     },
     {
       "year": 2016,
       "authors": 13,
-      "papers": 102
+      "papers": 103
     },
     {
       "year": 2016,
@@ -3298,7 +3922,7 @@
     {
       "year": 2016,
       "authors": 15,
-      "papers": 76
+      "papers": 77
     },
     {
       "year": 2016,
@@ -3513,52 +4137,52 @@
     {
       "year": 2017,
       "authors": 1,
-      "papers": 78304
+      "papers": 79069
     },
     {
       "year": 2017,
       "authors": 2,
-      "papers": 61649
+      "papers": 62003
     },
     {
       "year": 2017,
       "authors": 3,
-      "papers": 40821
+      "papers": 40948
     },
     {
       "year": 2017,
       "authors": 4,
-      "papers": 18502
+      "papers": 18576
     },
     {
       "year": 2017,
       "authors": 5,
-      "papers": 7584
+      "papers": 7611
     },
     {
       "year": 2017,
       "authors": 0,
-      "papers": 3863
+      "papers": 3686
     },
     {
       "year": 2017,
       "authors": 6,
-      "papers": 3378
+      "papers": 3392
     },
     {
       "year": 2017,
       "authors": 7,
-      "papers": 1603
+      "papers": 1610
     },
     {
       "year": 2017,
       "authors": 8,
-      "papers": 851
+      "papers": 855
     },
     {
       "year": 2017,
       "authors": 9,
-      "papers": 494
+      "papers": 493
     },
     {
       "year": 2017,
@@ -3568,12 +4192,12 @@
     {
       "year": 2017,
       "authors": 11,
-      "papers": 221
+      "papers": 222
     },
     {
       "year": 2017,
       "authors": 12,
-      "papers": 119
+      "papers": 120
     },
     {
       "year": 2017,
@@ -3618,7 +4242,7 @@
     {
       "year": 2017,
       "authors": 22,
-      "papers": 18
+      "papers": 19
     },
     {
       "year": 2017,
@@ -3793,57 +4417,57 @@
     {
       "year": 2018,
       "authors": 1,
-      "papers": 77524
+      "papers": 78451
     },
     {
       "year": 2018,
       "authors": 2,
-      "papers": 62992
+      "papers": 63312
     },
     {
       "year": 2018,
       "authors": 3,
-      "papers": 42698
+      "papers": 42838
     },
     {
       "year": 2018,
       "authors": 4,
-      "papers": 19820
+      "papers": 19896
     },
     {
       "year": 2018,
       "authors": 5,
-      "papers": 7958
+      "papers": 7991
     },
     {
       "year": 2018,
       "authors": 0,
-      "papers": 4733
+      "papers": 4688
     },
     {
       "year": 2018,
       "authors": 6,
-      "papers": 3694
+      "papers": 3691
     },
     {
       "year": 2018,
       "authors": 7,
-      "papers": 1635
+      "papers": 1639
     },
     {
       "year": 2018,
       "authors": 8,
-      "papers": 894
+      "papers": 893
     },
     {
       "year": 2018,
       "authors": 9,
-      "papers": 519
+      "papers": 521
     },
     {
       "year": 2018,
       "authors": 10,
-      "papers": 384
+      "papers": 385
     },
     {
       "year": 2018,
@@ -3868,7 +4492,7 @@
     {
       "year": 2018,
       "authors": 14,
-      "papers": 59
+      "papers": 60
     },
     {
       "year": 2018,
@@ -3908,7 +4532,7 @@
     {
       "year": 2018,
       "authors": 22,
-      "papers": 14
+      "papers": 15
     },
     {
       "year": 2018,
@@ -3957,6 +4581,11 @@
     },
     {
       "year": 2018,
+      "authors": 36,
+      "papers": 4
+    },
+    {
+      "year": 2018,
       "authors": 30,
       "papers": 3
     },
@@ -3972,11 +4601,6 @@
     },
     {
       "year": 2018,
-      "authors": 36,
-      "papers": 3
-    },
-    {
-      "year": 2018,
       "authors": 39,
       "papers": 3
     },
@@ -3984,11 +4608,6 @@
       "year": 2018,
       "authors": 88,
       "papers": 3
-    },
-    {
-      "year": 2018,
-      "authors": 37,
-      "papers": 2
     },
     {
       "year": 2018,
@@ -4008,6 +4627,11 @@
     {
       "year": 2018,
       "authors": 29,
+      "papers": 1
+    },
+    {
+      "year": 2018,
+      "authors": 37,
       "papers": 1
     },
     {
@@ -4078,52 +4702,52 @@
     {
       "year": 2019,
       "authors": 1,
-      "papers": 75624
+      "papers": 76059
     },
     {
       "year": 2019,
       "authors": 2,
-      "papers": 62142
+      "papers": 62393
     },
     {
       "year": 2019,
       "authors": 3,
-      "papers": 43618
+      "papers": 43741
     },
     {
       "year": 2019,
       "authors": 4,
-      "papers": 20814
+      "papers": 20845
     },
     {
       "year": 2019,
       "authors": 5,
-      "papers": 8645
+      "papers": 8675
     },
     {
       "year": 2019,
       "authors": 0,
-      "papers": 4371
+      "papers": 4561
     },
     {
       "year": 2019,
       "authors": 6,
-      "papers": 3946
+      "papers": 3957
     },
     {
       "year": 2019,
       "authors": 7,
-      "papers": 1842
+      "papers": 1849
     },
     {
       "year": 2019,
       "authors": 8,
-      "papers": 1021
+      "papers": 1024
     },
     {
       "year": 2019,
       "authors": 9,
-      "papers": 550
+      "papers": 553
     },
     {
       "year": 2019,
@@ -4133,12 +4757,12 @@
     {
       "year": 2019,
       "authors": 11,
-      "papers": 222
+      "papers": 225
     },
     {
       "year": 2019,
       "authors": 12,
-      "papers": 173
+      "papers": 171
     },
     {
       "year": 2019,
@@ -4282,6 +4906,11 @@
     },
     {
       "year": 2019,
+      "authors": 46,
+      "papers": 2
+    },
+    {
+      "year": 2019,
       "authors": 59,
       "papers": 2
     },
@@ -4308,11 +4937,6 @@
     {
       "year": 2019,
       "authors": 44,
-      "papers": 1
-    },
-    {
-      "year": 2019,
-      "authors": 46,
       "papers": 1
     },
     {
@@ -4368,62 +4992,62 @@
     {
       "year": 2020,
       "authors": 1,
-      "papers": 91160
+      "papers": 91664
     },
     {
       "year": 2020,
       "authors": 2,
-      "papers": 69842
+      "papers": 70041
     },
     {
       "year": 2020,
       "authors": 3,
-      "papers": 48932
+      "papers": 49014
     },
     {
       "year": 2020,
       "authors": 4,
-      "papers": 25005
+      "papers": 24981
     },
     {
       "year": 2020,
       "authors": 5,
-      "papers": 12159
+      "papers": 12190
     },
     {
       "year": 2020,
       "authors": 0,
-      "papers": 7489
+      "papers": 7570
     },
     {
       "year": 2020,
       "authors": 6,
-      "papers": 6233
+      "papers": 6232
     },
     {
       "year": 2020,
       "authors": 7,
-      "papers": 3273
+      "papers": 3278
     },
     {
       "year": 2020,
       "authors": 8,
-      "papers": 2125
+      "papers": 2130
     },
     {
       "year": 2020,
       "authors": 9,
-      "papers": 1344
+      "papers": 1341
     },
     {
       "year": 2020,
       "authors": 10,
-      "papers": 1022
+      "papers": 1029
     },
     {
       "year": 2020,
       "authors": 11,
-      "papers": 743
+      "papers": 741
     },
     {
       "year": 2020,
@@ -4433,12 +5057,12 @@
     {
       "year": 2020,
       "authors": 13,
-      "papers": 418
+      "papers": 421
     },
     {
       "year": 2020,
       "authors": 14,
-      "papers": 302
+      "papers": 305
     },
     {
       "year": 2020,
@@ -4448,7 +5072,7 @@
     {
       "year": 2020,
       "authors": 16,
-      "papers": 216
+      "papers": 218
     },
     {
       "year": 2020,
@@ -4458,12 +5082,12 @@
     {
       "year": 2020,
       "authors": 18,
-      "papers": 132
+      "papers": 131
     },
     {
       "year": 2020,
       "authors": 19,
-      "papers": 112
+      "papers": 109
     },
     {
       "year": 2020,
@@ -4473,12 +5097,12 @@
     {
       "year": 2020,
       "authors": 21,
-      "papers": 98
+      "papers": 99
     },
     {
       "year": 2020,
       "authors": 22,
-      "papers": 98
+      "papers": 99
     },
     {
       "year": 2020,
@@ -4488,12 +5112,12 @@
     {
       "year": 2020,
       "authors": 24,
-      "papers": 59
+      "papers": 61
     },
     {
       "year": 2020,
       "authors": 26,
-      "papers": 51
+      "papers": 53
     },
     {
       "year": 2020,
@@ -4512,12 +5136,12 @@
     },
     {
       "year": 2020,
-      "authors": 32,
-      "papers": 24
+      "authors": 30,
+      "papers": 23
     },
     {
       "year": 2020,
-      "authors": 30,
+      "authors": 32,
       "papers": 23
     },
     {
@@ -4547,13 +5171,13 @@
     },
     {
       "year": 2020,
-      "authors": 33,
+      "authors": 38,
       "papers": 13
     },
     {
       "year": 2020,
-      "authors": 38,
-      "papers": 13
+      "authors": 33,
+      "papers": 12
     },
     {
       "year": 2020,
@@ -4572,17 +5196,17 @@
     },
     {
       "year": 2020,
-      "authors": 42,
-      "papers": 10
-    },
-    {
-      "year": 2020,
       "authors": 43,
       "papers": 10
     },
     {
       "year": 2020,
       "authors": 41,
+      "papers": 9
+    },
+    {
+      "year": 2020,
+      "authors": 42,
       "papers": 9
     },
     {
@@ -4607,17 +5231,17 @@
     },
     {
       "year": 2020,
-      "authors": 61,
-      "papers": 7
-    },
-    {
-      "year": 2020,
       "authors": 48,
       "papers": 6
     },
     {
       "year": 2020,
       "authors": 49,
+      "papers": 6
+    },
+    {
+      "year": 2020,
+      "authors": 61,
       "papers": 6
     },
     {
@@ -4657,6 +5281,11 @@
     },
     {
       "year": 2020,
+      "authors": 60,
+      "papers": 4
+    },
+    {
+      "year": 2020,
       "authors": 68,
       "papers": 4
     },
@@ -4682,12 +5311,12 @@
     },
     {
       "year": 2020,
-      "authors": 60,
+      "authors": 64,
       "papers": 3
     },
     {
       "year": 2020,
-      "authors": 64,
+      "authors": 78,
       "papers": 3
     },
     {
@@ -4728,16 +5357,6 @@
     {
       "year": 2020,
       "authors": 76,
-      "papers": 2
-    },
-    {
-      "year": 2020,
-      "authors": 78,
-      "papers": 2
-    },
-    {
-      "year": 2020,
-      "authors": 79,
       "papers": 2
     },
     {
@@ -4788,6 +5407,11 @@
     {
       "year": 2020,
       "authors": 75,
+      "papers": 1
+    },
+    {
+      "year": 2020,
+      "authors": 79,
       "papers": 1
     },
     {
@@ -4983,57 +5607,57 @@
     {
       "year": 2021,
       "authors": 1,
-      "papers": 77835
+      "papers": 78406
     },
     {
       "year": 2021,
       "authors": 2,
-      "papers": 66966
+      "papers": 67146
     },
     {
       "year": 2021,
       "authors": 3,
-      "papers": 49299
+      "papers": 49395
     },
     {
       "year": 2021,
       "authors": 4,
-      "papers": 26282
+      "papers": 26363
     },
     {
       "year": 2021,
       "authors": 5,
-      "papers": 13092
+      "papers": 13129
     },
     {
       "year": 2021,
       "authors": 6,
-      "papers": 7241
+      "papers": 7253
     },
     {
       "year": 2021,
       "authors": 0,
-      "papers": 6597
+      "papers": 6606
     },
     {
       "year": 2021,
       "authors": 7,
-      "papers": 3974
+      "papers": 3981
     },
     {
       "year": 2021,
       "authors": 8,
-      "papers": 2491
+      "papers": 2511
     },
     {
       "year": 2021,
       "authors": 9,
-      "papers": 1729
+      "papers": 1725
     },
     {
       "year": 2021,
       "authors": 10,
-      "papers": 1407
+      "papers": 1405
     },
     {
       "year": 2021,
@@ -5043,7 +5667,7 @@
     {
       "year": 2021,
       "authors": 12,
-      "papers": 752
+      "papers": 753
     },
     {
       "year": 2021,
@@ -5053,22 +5677,22 @@
     {
       "year": 2021,
       "authors": 14,
-      "papers": 474
+      "papers": 473
     },
     {
       "year": 2021,
       "authors": 15,
-      "papers": 420
+      "papers": 425
     },
     {
       "year": 2021,
       "authors": 16,
-      "papers": 339
+      "papers": 341
     },
     {
       "year": 2021,
       "authors": 17,
-      "papers": 245
+      "papers": 241
     },
     {
       "year": 2021,
@@ -5078,7 +5702,7 @@
     {
       "year": 2021,
       "authors": 19,
-      "papers": 171
+      "papers": 172
     },
     {
       "year": 2021,
@@ -5088,22 +5712,22 @@
     {
       "year": 2021,
       "authors": 21,
-      "papers": 126
+      "papers": 130
     },
     {
       "year": 2021,
       "authors": 22,
-      "papers": 115
+      "papers": 116
     },
     {
       "year": 2021,
       "authors": 24,
-      "papers": 90
+      "papers": 87
     },
     {
       "year": 2021,
       "authors": 23,
-      "papers": 85
+      "papers": 84
     },
     {
       "year": 2021,
@@ -5113,17 +5737,17 @@
     {
       "year": 2021,
       "authors": 27,
-      "papers": 61
+      "papers": 62
     },
     {
       "year": 2021,
       "authors": 26,
-      "papers": 54
+      "papers": 53
     },
     {
       "year": 2021,
       "authors": 29,
-      "papers": 51
+      "papers": 50
     },
     {
       "year": 2021,
@@ -5143,7 +5767,7 @@
     {
       "year": 2021,
       "authors": 31,
-      "papers": 29
+      "papers": 30
     },
     {
       "year": 2021,
@@ -5158,22 +5782,17 @@
     {
       "year": 2021,
       "authors": 33,
-      "papers": 23
+      "papers": 24
     },
     {
       "year": 2021,
       "authors": 37,
-      "papers": 23
+      "papers": 24
     },
     {
       "year": 2021,
       "authors": 35,
-      "papers": 19
-    },
-    {
-      "year": 2021,
-      "authors": 40,
-      "papers": 16
+      "papers": 20
     },
     {
       "year": 2021,
@@ -5182,28 +5801,28 @@
     },
     {
       "year": 2021,
+      "authors": 39,
+      "papers": 14
+    },
+    {
+      "year": 2021,
+      "authors": 40,
+      "papers": 14
+    },
+    {
+      "year": 2021,
       "authors": 41,
       "papers": 14
     },
     {
       "year": 2021,
-      "authors": 39,
+      "authors": 43,
       "papers": 12
     },
     {
       "year": 2021,
       "authors": 46,
       "papers": 12
-    },
-    {
-      "year": 2021,
-      "authors": 38,
-      "papers": 11
-    },
-    {
-      "year": 2021,
-      "authors": 43,
-      "papers": 10
     },
     {
       "year": 2021,
@@ -5214,6 +5833,11 @@
       "year": 2021,
       "authors": 53,
       "papers": 10
+    },
+    {
+      "year": 2021,
+      "authors": 38,
+      "papers": 9
     },
     {
       "year": 2021,
@@ -5232,17 +5856,7 @@
     },
     {
       "year": 2021,
-      "authors": 45,
-      "papers": 7
-    },
-    {
-      "year": 2021,
       "authors": 47,
-      "papers": 7
-    },
-    {
-      "year": 2021,
-      "authors": 48,
       "papers": 7
     },
     {
@@ -5252,7 +5866,12 @@
     },
     {
       "year": 2021,
-      "authors": 55,
+      "authors": 45,
+      "papers": 6
+    },
+    {
+      "year": 2021,
+      "authors": 48,
       "papers": 6
     },
     {
@@ -5272,7 +5891,17 @@
     },
     {
       "year": 2021,
+      "authors": 69,
+      "papers": 5
+    },
+    {
+      "year": 2021,
       "authors": 54,
+      "papers": 4
+    },
+    {
+      "year": 2021,
+      "authors": 55,
       "papers": 4
     },
     {
@@ -5283,11 +5912,6 @@
     {
       "year": 2021,
       "authors": 60,
-      "papers": 4
-    },
-    {
-      "year": 2021,
-      "authors": 69,
       "papers": 4
     },
     {
@@ -5312,7 +5936,7 @@
     },
     {
       "year": 2021,
-      "authors": 64,
+      "authors": 56,
       "papers": 2
     },
     {
@@ -5332,7 +5956,7 @@
     },
     {
       "year": 2021,
-      "authors": 80,
+      "authors": 81,
       "papers": 2
     },
     {
@@ -5367,11 +5991,6 @@
     },
     {
       "year": 2021,
-      "authors": 56,
-      "papers": 1
-    },
-    {
-      "year": 2021,
       "authors": 61,
       "papers": 1
     },
@@ -5382,7 +6001,7 @@
     },
     {
       "year": 2021,
-      "authors": 68,
+      "authors": 64,
       "papers": 1
     },
     {
@@ -5417,7 +6036,7 @@
     },
     {
       "year": 2021,
-      "authors": 81,
+      "authors": 80,
       "papers": 1
     },
     {
@@ -5473,11 +6092,6 @@
     {
       "year": 2021,
       "authors": 99,
-      "papers": 1
-    },
-    {
-      "year": 2021,
-      "authors": 102,
       "papers": 1
     },
     {
@@ -5658,57 +6272,57 @@
     {
       "year": 2022,
       "authors": 1,
-      "papers": 64356
+      "papers": 65209
     },
     {
       "year": 2022,
       "authors": 2,
-      "papers": 59708
+      "papers": 60105
     },
     {
       "year": 2022,
       "authors": 3,
-      "papers": 45836
+      "papers": 45940
     },
     {
       "year": 2022,
       "authors": 4,
-      "papers": 24508
+      "papers": 24590
     },
     {
       "year": 2022,
       "authors": 5,
-      "papers": 12245
+      "papers": 12258
     },
     {
       "year": 2022,
       "authors": 6,
-      "papers": 6874
+      "papers": 6901
     },
     {
       "year": 2022,
       "authors": 0,
-      "papers": 6115
+      "papers": 6184
     },
     {
       "year": 2022,
       "authors": 7,
-      "papers": 3642
+      "papers": 3651
     },
     {
       "year": 2022,
       "authors": 8,
-      "papers": 2353
+      "papers": 2359
     },
     {
       "year": 2022,
       "authors": 9,
-      "papers": 1550
+      "papers": 1559
     },
     {
       "year": 2022,
       "authors": 10,
-      "papers": 1230
+      "papers": 1231
     },
     {
       "year": 2022,
@@ -5718,27 +6332,27 @@
     {
       "year": 2022,
       "authors": 12,
-      "papers": 645
+      "papers": 653
     },
     {
       "year": 2022,
       "authors": 13,
-      "papers": 505
+      "papers": 503
     },
     {
       "year": 2022,
       "authors": 14,
-      "papers": 394
+      "papers": 398
     },
     {
       "year": 2022,
       "authors": 15,
-      "papers": 365
+      "papers": 366
     },
     {
       "year": 2022,
       "authors": 16,
-      "papers": 258
+      "papers": 257
     },
     {
       "year": 2022,
@@ -5748,27 +6362,27 @@
     {
       "year": 2022,
       "authors": 18,
-      "papers": 185
+      "papers": 189
     },
     {
       "year": 2022,
       "authors": 19,
-      "papers": 161
+      "papers": 159
     },
     {
       "year": 2022,
       "authors": 20,
-      "papers": 145
+      "papers": 148
     },
     {
       "year": 2022,
       "authors": 22,
-      "papers": 103
+      "papers": 100
     },
     {
       "year": 2022,
       "authors": 23,
-      "papers": 94
+      "papers": 95
     },
     {
       "year": 2022,
@@ -5783,12 +6397,12 @@
     {
       "year": 2022,
       "authors": 25,
-      "papers": 55
+      "papers": 54
     },
     {
       "year": 2022,
       "authors": 26,
-      "papers": 51
+      "papers": 53
     },
     {
       "year": 2022,
@@ -5798,12 +6412,12 @@
     {
       "year": 2022,
       "authors": 27,
-      "papers": 39
+      "papers": 37
     },
     {
       "year": 2022,
       "authors": 29,
-      "papers": 33
+      "papers": 34
     },
     {
       "year": 2022,
@@ -5827,12 +6441,12 @@
     },
     {
       "year": 2022,
-      "authors": 32,
-      "papers": 17
+      "authors": 36,
+      "papers": 18
     },
     {
       "year": 2022,
-      "authors": 36,
+      "authors": 32,
       "papers": 17
     },
     {
@@ -5842,13 +6456,13 @@
     },
     {
       "year": 2022,
-      "authors": 42,
+      "authors": 34,
       "papers": 13
     },
     {
       "year": 2022,
-      "authors": 34,
-      "papers": 12
+      "authors": 42,
+      "papers": 13
     },
     {
       "year": 2022,
@@ -5857,13 +6471,13 @@
     },
     {
       "year": 2022,
-      "authors": 37,
-      "papers": 11
+      "authors": 41,
+      "papers": 12
     },
     {
       "year": 2022,
-      "authors": 41,
-      "papers": 11
+      "authors": 37,
+      "papers": 10
     },
     {
       "year": 2022,
@@ -5882,6 +6496,16 @@
     },
     {
       "year": 2022,
+      "authors": 45,
+      "papers": 8
+    },
+    {
+      "year": 2022,
+      "authors": 50,
+      "papers": 8
+    },
+    {
+      "year": 2022,
       "authors": 58,
       "papers": 8
     },
@@ -5892,23 +6516,13 @@
     },
     {
       "year": 2022,
-      "authors": 45,
-      "papers": 7
-    },
-    {
-      "year": 2022,
       "authors": 46,
-      "papers": 7
+      "papers": 6
     },
     {
       "year": 2022,
       "authors": 49,
-      "papers": 7
-    },
-    {
-      "year": 2022,
-      "authors": 50,
-      "papers": 7
+      "papers": 6
     },
     {
       "year": 2022,
@@ -5922,12 +6536,7 @@
     },
     {
       "year": 2022,
-      "authors": 64,
-      "papers": 6
-    },
-    {
-      "year": 2022,
-      "authors": 55,
+      "authors": 56,
       "papers": 5
     },
     {
@@ -5937,7 +6546,7 @@
     },
     {
       "year": 2022,
-      "authors": 66,
+      "authors": 64,
       "papers": 5
     },
     {
@@ -5957,7 +6566,7 @@
     },
     {
       "year": 2022,
-      "authors": 56,
+      "authors": 55,
       "papers": 4
     },
     {
@@ -5967,12 +6576,17 @@
     },
     {
       "year": 2022,
-      "authors": 75,
+      "authors": 60,
       "papers": 4
     },
     {
       "year": 2022,
-      "authors": 86,
+      "authors": 66,
+      "papers": 4
+    },
+    {
+      "year": 2022,
+      "authors": 75,
       "papers": 4
     },
     {
@@ -5992,7 +6606,7 @@
     },
     {
       "year": 2022,
-      "authors": 60,
+      "authors": 62,
       "papers": 3
     },
     {
@@ -6002,8 +6616,13 @@
     },
     {
       "year": 2022,
-      "authors": 62,
-      "papers": 2
+      "authors": 86,
+      "papers": 3
+    },
+    {
+      "year": 2022,
+      "authors": 87,
+      "papers": 3
     },
     {
       "year": 2022,
@@ -6023,11 +6642,6 @@
     {
       "year": 2022,
       "authors": 80,
-      "papers": 2
-    },
-    {
-      "year": 2022,
-      "authors": 87,
       "papers": 2
     },
     {
@@ -6192,7 +6806,7 @@
     },
     {
       "year": 2022,
-      "authors": 150,
+      "authors": 149,
       "papers": 1
     },
     {
@@ -6368,107 +6982,107 @@
     {
       "year": 2023,
       "authors": 1,
-      "papers": 65017
+      "papers": 65670
     },
     {
       "year": 2023,
       "authors": 2,
-      "papers": 58949
+      "papers": 59146
     },
     {
       "year": 2023,
       "authors": 3,
-      "papers": 44827
+      "papers": 44891
     },
     {
       "year": 2023,
       "authors": 4,
-      "papers": 24549
+      "papers": 24583
     },
     {
       "year": 2023,
       "authors": 5,
-      "papers": 11843
+      "papers": 11857
     },
     {
       "year": 2023,
       "authors": 0,
-      "papers": 6834
+      "papers": 6705
     },
     {
       "year": 2023,
       "authors": 6,
-      "papers": 6607
+      "papers": 6630
     },
     {
       "year": 2023,
       "authors": 7,
-      "papers": 3225
+      "papers": 3234
     },
     {
       "year": 2023,
       "authors": 8,
-      "papers": 2161
+      "papers": 2163
     },
     {
       "year": 2023,
       "authors": 9,
-      "papers": 1323
+      "papers": 1331
     },
     {
       "year": 2023,
       "authors": 10,
-      "papers": 1003
+      "papers": 1002
     },
     {
       "year": 2023,
       "authors": 11,
-      "papers": 683
+      "papers": 689
     },
     {
       "year": 2023,
       "authors": 12,
-      "papers": 560
+      "papers": 562
     },
     {
       "year": 2023,
       "authors": 13,
-      "papers": 406
+      "papers": 409
     },
     {
       "year": 2023,
       "authors": 14,
-      "papers": 290
+      "papers": 291
     },
     {
       "year": 2023,
       "authors": 15,
-      "papers": 247
+      "papers": 251
     },
     {
       "year": 2023,
       "authors": 16,
-      "papers": 224
+      "papers": 225
     },
     {
       "year": 2023,
       "authors": 17,
-      "papers": 163
+      "papers": 162
     },
     {
       "year": 2023,
       "authors": 18,
-      "papers": 121
+      "papers": 120
     },
     {
       "year": 2023,
       "authors": 19,
-      "papers": 111
+      "papers": 112
     },
     {
       "year": 2023,
       "authors": 20,
-      "papers": 104
+      "papers": 105
     },
     {
       "year": 2023,
@@ -6478,32 +7092,32 @@
     {
       "year": 2023,
       "authors": 22,
-      "papers": 58
+      "papers": 57
     },
     {
       "year": 2023,
       "authors": 23,
-      "papers": 52
+      "papers": 53
     },
     {
       "year": 2023,
       "authors": 24,
-      "papers": 52
+      "papers": 51
     },
     {
       "year": 2023,
       "authors": 25,
-      "papers": 46
+      "papers": 45
     },
     {
       "year": 2023,
       "authors": 26,
-      "papers": 29
+      "papers": 30
     },
     {
       "year": 2023,
       "authors": 27,
-      "papers": 28
+      "papers": 27
     },
     {
       "year": 2023,
@@ -6512,22 +7126,22 @@
     },
     {
       "year": 2023,
+      "authors": 28,
+      "papers": 20
+    },
+    {
+      "year": 2023,
       "authors": 29,
       "papers": 20
     },
     {
       "year": 2023,
-      "authors": 28,
-      "papers": 19
+      "authors": 33,
+      "papers": 17
     },
     {
       "year": 2023,
       "authors": 35,
-      "papers": 18
-    },
-    {
-      "year": 2023,
-      "authors": 33,
       "papers": 17
     },
     {
@@ -6552,13 +7166,13 @@
     },
     {
       "year": 2023,
-      "authors": 41,
+      "authors": 34,
       "papers": 11
     },
     {
       "year": 2023,
-      "authors": 34,
-      "papers": 10
+      "authors": 41,
+      "papers": 11
     },
     {
       "year": 2023,
@@ -6569,11 +7183,6 @@
       "year": 2023,
       "authors": 46,
       "papers": 9
-    },
-    {
-      "year": 2023,
-      "authors": 43,
-      "papers": 8
     },
     {
       "year": 2023,
@@ -6592,12 +7201,17 @@
     },
     {
       "year": 2023,
+      "authors": 42,
+      "papers": 7
+    },
+    {
+      "year": 2023,
       "authors": 53,
       "papers": 7
     },
     {
       "year": 2023,
-      "authors": 42,
+      "authors": 43,
       "papers": 6
     },
     {
@@ -6733,6 +7347,11 @@
     {
       "year": 2023,
       "authors": 129,
+      "papers": 2
+    },
+    {
+      "year": 2023,
+      "authors": 139,
       "papers": 2
     },
     {
@@ -6882,16 +7501,6 @@
     },
     {
       "year": 2023,
-      "authors": 139,
-      "papers": 1
-    },
-    {
-      "year": 2023,
-      "authors": 140,
-      "papers": 1
-    },
-    {
-      "year": 2023,
       "authors": 148,
       "papers": 1
     },
@@ -6973,82 +7582,82 @@
     {
       "year": 2024,
       "authors": 1,
-      "papers": 65214
+      "papers": 65729
     },
     {
       "year": 2024,
       "authors": 2,
-      "papers": 60380
+      "papers": 60535
     },
     {
       "year": 2024,
       "authors": 3,
-      "papers": 46501
+      "papers": 46533
     },
     {
       "year": 2024,
       "authors": 4,
-      "papers": 25222
+      "papers": 25230
     },
     {
       "year": 2024,
       "authors": 5,
-      "papers": 12469
+      "papers": 12500
     },
     {
       "year": 2024,
       "authors": 6,
-      "papers": 6983
+      "papers": 7006
     },
     {
       "year": 2024,
       "authors": 0,
-      "papers": 6361
+      "papers": 6325
     },
     {
       "year": 2024,
       "authors": 7,
-      "papers": 3491
+      "papers": 3494
     },
     {
       "year": 2024,
       "authors": 8,
-      "papers": 2093
+      "papers": 2102
     },
     {
       "year": 2024,
       "authors": 9,
-      "papers": 1279
+      "papers": 1282
     },
     {
       "year": 2024,
       "authors": 10,
-      "papers": 972
+      "papers": 974
     },
     {
       "year": 2024,
       "authors": 11,
-      "papers": 606
+      "papers": 605
     },
     {
       "year": 2024,
       "authors": 12,
-      "papers": 418
+      "papers": 421
     },
     {
       "year": 2024,
       "authors": 13,
-      "papers": 313
+      "papers": 310
     },
     {
       "year": 2024,
       "authors": 14,
-      "papers": 263
+      "papers": 267
     },
     {
       "year": 2024,
       "authors": 15,
-      "papers": 194
+      "papers": 193
     },
     {
       "year": 2024,
@@ -7058,7 +7667,7 @@
     {
       "year": 2024,
       "authors": 17,
-      "papers": 149
+      "papers": 148
     },
     {
       "year": 2024,
@@ -7068,17 +7677,17 @@
     {
       "year": 2024,
       "authors": 19,
-      "papers": 105
+      "papers": 108
     },
     {
       "year": 2024,
       "authors": 20,
-      "papers": 87
+      "papers": 86
     },
     {
       "year": 2024,
       "authors": 21,
-      "papers": 62
+      "papers": 63
     },
     {
       "year": 2024,
@@ -7092,18 +7701,18 @@
     },
     {
       "year": 2024,
-      "authors": 25,
-      "papers": 37
-    },
-    {
-      "year": 2024,
       "authors": 26,
       "papers": 37
     },
     {
       "year": 2024,
+      "authors": 25,
+      "papers": 33
+    },
+    {
+      "year": 2024,
       "authors": 24,
-      "papers": 30
+      "papers": 31
     },
     {
       "year": 2024,
@@ -7162,11 +7771,6 @@
     },
     {
       "year": 2024,
-      "authors": 38,
-      "papers": 8
-    },
-    {
-      "year": 2024,
       "authors": 40,
       "papers": 8
     },
@@ -7178,6 +7782,11 @@
     {
       "year": 2024,
       "authors": 37,
+      "papers": 7
+    },
+    {
+      "year": 2024,
+      "authors": 38,
       "papers": 7
     },
     {
@@ -7197,6 +7806,11 @@
     },
     {
       "year": 2024,
+      "authors": 39,
+      "papers": 4
+    },
+    {
+      "year": 2024,
       "authors": 45,
       "papers": 4
     },
@@ -7209,11 +7823,6 @@
       "year": 2024,
       "authors": 79,
       "papers": 4
-    },
-    {
-      "year": 2024,
-      "authors": 39,
-      "papers": 3
     },
     {
       "year": 2024,
@@ -7432,7 +8041,7 @@
     },
     {
       "year": 2024,
-      "authors": 237,
+      "authors": 234,
       "papers": 1
     },
     {
@@ -7473,87 +8082,87 @@
     {
       "year": 2025,
       "authors": 1,
-      "papers": 81318
+      "papers": 82301
     },
     {
       "year": 2025,
       "authors": 2,
-      "papers": 65727
+      "papers": 65994
     },
     {
       "year": 2025,
       "authors": 3,
-      "papers": 50516
+      "papers": 50602
     },
     {
       "year": 2025,
       "authors": 4,
-      "papers": 27643
+      "papers": 27658
     },
     {
       "year": 2025,
       "authors": 5,
-      "papers": 13540
+      "papers": 13565
     },
     {
       "year": 2025,
       "authors": 6,
-      "papers": 7430
+      "papers": 7418
     },
     {
       "year": 2025,
       "authors": 0,
-      "papers": 6606
+      "papers": 6662
     },
     {
       "year": 2025,
       "authors": 7,
-      "papers": 3740
+      "papers": 3744
     },
     {
       "year": 2025,
       "authors": 8,
-      "papers": 2263
+      "papers": 2267
     },
     {
       "year": 2025,
       "authors": 9,
-      "papers": 1403
+      "papers": 1407
     },
     {
       "year": 2025,
       "authors": 10,
-      "papers": 921
+      "papers": 918
     },
     {
       "year": 2025,
       "authors": 11,
-      "papers": 605
+      "papers": 610
     },
     {
       "year": 2025,
       "authors": 12,
-      "papers": 470
+      "papers": 473
     },
     {
       "year": 2025,
       "authors": 13,
-      "papers": 338
+      "papers": 340
     },
     {
       "year": 2025,
       "authors": 14,
-      "papers": 266
+      "papers": 264
     },
     {
       "year": 2025,
       "authors": 15,
-      "papers": 214
+      "papers": 215
     },
     {
       "year": 2025,
       "authors": 16,
-      "papers": 158
+      "papers": 157
     },
     {
       "year": 2025,
@@ -7563,7 +8172,7 @@
     {
       "year": 2025,
       "authors": 18,
-      "papers": 110
+      "papers": 111
     },
     {
       "year": 2025,
@@ -7573,7 +8182,7 @@
     {
       "year": 2025,
       "authors": 19,
-      "papers": 81
+      "papers": 80
     },
     {
       "year": 2025,
@@ -7588,22 +8197,22 @@
     {
       "year": 2025,
       "authors": 23,
-      "papers": 48
+      "papers": 49
     },
     {
       "year": 2025,
       "authors": 24,
-      "papers": 36
+      "papers": 35
     },
     {
       "year": 2025,
       "authors": 25,
-      "papers": 33
+      "papers": 32
     },
     {
       "year": 2025,
       "authors": 26,
-      "papers": 28
+      "papers": 29
     },
     {
       "year": 2025,
@@ -7632,13 +8241,13 @@
     },
     {
       "year": 2025,
-      "authors": 27,
+      "authors": 30,
       "papers": 17
     },
     {
       "year": 2025,
-      "authors": 30,
-      "papers": 17
+      "authors": 27,
+      "papers": 16
     },
     {
       "year": 2025,
@@ -7742,11 +8351,6 @@
     },
     {
       "year": 2025,
-      "authors": 51,
-      "papers": 2
-    },
-    {
-      "year": 2025,
       "authors": 56,
       "papers": 2
     },
@@ -7783,6 +8387,11 @@
     {
       "year": 2025,
       "authors": 47,
+      "papers": 1
+    },
+    {
+      "year": 2025,
+      "authors": 51,
       "papers": 1
     },
     {
@@ -7964,6 +8573,511 @@
       "year": 2025,
       "authors": 2878,
       "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 1,
+      "papers": 202491
+    },
+    {
+      "year": 2026,
+      "authors": 2,
+      "papers": 85622
+    },
+    {
+      "year": 2026,
+      "authors": 3,
+      "papers": 61580
+    },
+    {
+      "year": 2026,
+      "authors": 4,
+      "papers": 33222
+    },
+    {
+      "year": 2026,
+      "authors": 5,
+      "papers": 15412
+    },
+    {
+      "year": 2026,
+      "authors": 6,
+      "papers": 8568
+    },
+    {
+      "year": 2026,
+      "authors": 0,
+      "papers": 7852
+    },
+    {
+      "year": 2026,
+      "authors": 7,
+      "papers": 4095
+    },
+    {
+      "year": 2026,
+      "authors": 8,
+      "papers": 2583
+    },
+    {
+      "year": 2026,
+      "authors": 9,
+      "papers": 1595
+    },
+    {
+      "year": 2026,
+      "authors": 10,
+      "papers": 1069
+    },
+    {
+      "year": 2026,
+      "authors": 11,
+      "papers": 753
+    },
+    {
+      "year": 2026,
+      "authors": 12,
+      "papers": 626
+    },
+    {
+      "year": 2026,
+      "authors": 13,
+      "papers": 368
+    },
+    {
+      "year": 2026,
+      "authors": 14,
+      "papers": 269
+    },
+    {
+      "year": 2026,
+      "authors": 15,
+      "papers": 205
+    },
+    {
+      "year": 2026,
+      "authors": 16,
+      "papers": 156
+    },
+    {
+      "year": 2026,
+      "authors": 17,
+      "papers": 126
+    },
+    {
+      "year": 2026,
+      "authors": 18,
+      "papers": 96
+    },
+    {
+      "year": 2026,
+      "authors": 19,
+      "papers": 87
+    },
+    {
+      "year": 2026,
+      "authors": 20,
+      "papers": 79
+    },
+    {
+      "year": 2026,
+      "authors": 24,
+      "papers": 49
+    },
+    {
+      "year": 2026,
+      "authors": 21,
+      "papers": 47
+    },
+    {
+      "year": 2026,
+      "authors": 22,
+      "papers": 44
+    },
+    {
+      "year": 2026,
+      "authors": 23,
+      "papers": 43
+    },
+    {
+      "year": 2026,
+      "authors": 25,
+      "papers": 34
+    },
+    {
+      "year": 2026,
+      "authors": 26,
+      "papers": 28
+    },
+    {
+      "year": 2026,
+      "authors": 27,
+      "papers": 23
+    },
+    {
+      "year": 2026,
+      "authors": 30,
+      "papers": 21
+    },
+    {
+      "year": 2026,
+      "authors": 40,
+      "papers": 21
+    },
+    {
+      "year": 2026,
+      "authors": 28,
+      "papers": 18
+    },
+    {
+      "year": 2026,
+      "authors": 31,
+      "papers": 15
+    },
+    {
+      "year": 2026,
+      "authors": 33,
+      "papers": 13
+    },
+    {
+      "year": 2026,
+      "authors": 29,
+      "papers": 12
+    },
+    {
+      "year": 2026,
+      "authors": 36,
+      "papers": 11
+    },
+    {
+      "year": 2026,
+      "authors": 38,
+      "papers": 10
+    },
+    {
+      "year": 2026,
+      "authors": 44,
+      "papers": 10
+    },
+    {
+      "year": 2026,
+      "authors": 34,
+      "papers": 7
+    },
+    {
+      "year": 2026,
+      "authors": 35,
+      "papers": 7
+    },
+    {
+      "year": 2026,
+      "authors": 32,
+      "papers": 6
+    },
+    {
+      "year": 2026,
+      "authors": 42,
+      "papers": 6
+    },
+    {
+      "year": 2026,
+      "authors": 39,
+      "papers": 5
+    },
+    {
+      "year": 2026,
+      "authors": 43,
+      "papers": 5
+    },
+    {
+      "year": 2026,
+      "authors": 57,
+      "papers": 5
+    },
+    {
+      "year": 2026,
+      "authors": 37,
+      "papers": 4
+    },
+    {
+      "year": 2026,
+      "authors": 41,
+      "papers": 4
+    },
+    {
+      "year": 2026,
+      "authors": 50,
+      "papers": 3
+    },
+    {
+      "year": 2026,
+      "authors": 51,
+      "papers": 3
+    },
+    {
+      "year": 2026,
+      "authors": 53,
+      "papers": 3
+    },
+    {
+      "year": 2026,
+      "authors": 55,
+      "papers": 3
+    },
+    {
+      "year": 2026,
+      "authors": 77,
+      "papers": 3
+    },
+    {
+      "year": 2026,
+      "authors": 47,
+      "papers": 2
+    },
+    {
+      "year": 2026,
+      "authors": 49,
+      "papers": 2
+    },
+    {
+      "year": 2026,
+      "authors": 54,
+      "papers": 2
+    },
+    {
+      "year": 2026,
+      "authors": 56,
+      "papers": 2
+    },
+    {
+      "year": 2026,
+      "authors": 63,
+      "papers": 2
+    },
+    {
+      "year": 2026,
+      "authors": 78,
+      "papers": 2
+    },
+    {
+      "year": 2026,
+      "authors": 88,
+      "papers": 2
+    },
+    {
+      "year": 2026,
+      "authors": 131,
+      "papers": 2
+    },
+    {
+      "year": 2026,
+      "authors": 153,
+      "papers": 2
+    },
+    {
+      "year": 2026,
+      "authors": 494,
+      "papers": 2
+    },
+    {
+      "year": 2026,
+      "authors": 45,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 48,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 58,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 66,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 69,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 72,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 73,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 75,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 76,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 81,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 83,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 84,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 85,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 86,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 89,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 92,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 97,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 98,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 100,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 105,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 106,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 108,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 112,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 122,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 125,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 128,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 130,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 134,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 136,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 137,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 144,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 166,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 177,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 194,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 200,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 215,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 223,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 377,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 411,
+      "papers": 1
+    },
+    {
+      "year": 2026,
+      "authors": 483,
+      "papers": 1
     }
   ],
   "universities": [
@@ -7973,38 +9087,43 @@
       "years": [
         {
           "year": 2019,
-          "works": 588,
+          "works": 589,
           "index": 100.0
         },
         {
           "year": 2020,
           "works": 694,
-          "index": 118.0
+          "index": 117.8
         },
         {
           "year": 2021,
-          "works": 589,
-          "index": 100.2
+          "works": 593,
+          "index": 100.7
         },
         {
           "year": 2022,
-          "works": 557,
-          "index": 94.7
+          "works": 560,
+          "index": 95.1
         },
         {
           "year": 2023,
           "works": 564,
-          "index": 95.9
+          "index": 95.8
         },
         {
           "year": 2024,
-          "works": 577,
-          "index": 98.1
+          "works": 579,
+          "index": 98.3
         },
         {
           "year": 2025,
-          "works": 587,
-          "index": 99.8
+          "works": 590,
+          "index": 100.2
+        },
+        {
+          "year": 2026,
+          "works": 749,
+          "index": 127.2
         }
       ]
     },
@@ -8019,33 +9138,38 @@
         },
         {
           "year": 2020,
-          "works": 1671,
-          "index": 155.7
+          "works": 1672,
+          "index": 155.8
         },
         {
           "year": 2021,
-          "works": 1657,
-          "index": 154.4
+          "works": 1661,
+          "index": 154.8
         },
         {
           "year": 2022,
-          "works": 1396,
-          "index": 130.1
+          "works": 1402,
+          "index": 130.7
         },
         {
           "year": 2023,
-          "works": 1301,
-          "index": 121.2
+          "works": 1302,
+          "index": 121.3
         },
         {
           "year": 2024,
-          "works": 1220,
-          "index": 113.7
+          "works": 1222,
+          "index": 113.9
         },
         {
           "year": 2025,
-          "works": 1311,
-          "index": 122.2
+          "works": 1319,
+          "index": 122.9
+        },
+        {
+          "year": 2026,
+          "works": 1565,
+          "index": 145.9
         }
       ]
     },
@@ -8055,38 +9179,43 @@
       "years": [
         {
           "year": 2019,
-          "works": 154,
+          "works": 155,
           "index": 100.0
         },
         {
           "year": 2020,
-          "works": 166,
-          "index": 107.8
+          "works": 168,
+          "index": 108.4
         },
         {
           "year": 2021,
           "works": 188,
-          "index": 122.1
+          "index": 121.3
         },
         {
           "year": 2022,
-          "works": 178,
-          "index": 115.6
+          "works": 179,
+          "index": 115.5
         },
         {
           "year": 2023,
           "works": 153,
-          "index": 99.4
+          "index": 98.7
         },
         {
           "year": 2024,
           "works": 168,
-          "index": 109.1
+          "index": 108.4
         },
         {
           "year": 2025,
-          "works": 187,
-          "index": 121.4
+          "works": 186,
+          "index": 120.0
+        },
+        {
+          "year": 2026,
+          "works": 211,
+          "index": 136.1
         }
       ]
     }

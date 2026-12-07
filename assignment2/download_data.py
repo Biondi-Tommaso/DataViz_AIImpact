@@ -16,7 +16,7 @@ CONTACT_EMAIL = os.environ.get("OPENALEX_EMAIL", "research@example.org")
 API_KEY = os.environ.get("OPENALEX_API_KEY", "").strip()
 MATH_FILTER = "topics.field.id:26"
 FIRST_YEAR = 2000
-LAST_COMPLETE_YEAR = datetime.now(timezone.utc).year - 1
+LAST_COMPLETE_YEAR = datetime.now(timezone.utc).year
 UNIVERSITY_FIRST_YEAR = 2019
 UNIVERSITIES = {
     "Princeton": "I20089843",

@@ -9,7 +9,14 @@
 <body>
 <canvas id="bg"></canvas>
 <header>
-  <div class="logo">MATH<span>∑</span></div>
+  <a class="brand" data-go="0" aria-label="Università di Genova — MATH∑ Home">
+    <picture class="unige-logo">
+      <source media="(min-width: 1100px)" srcset="logos/long.svg">
+      <source media="(min-width: 640px)" srcset="logos/medium.svg">
+      <img src="logos/small.svg" alt="Università di Genova">
+    </picture>
+    <span class="logo">MATH<span>∑</span></span>
+  </a>
   <nav aria-label="Main navigation">
     <a data-go="0">Home</a><a data-go="1">The story</a><a data-go="2">Timeline</a><a data-go="3">Universities</a><a data-go="7">Sources</a>
   </nav>

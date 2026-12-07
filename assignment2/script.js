@@ -4,7 +4,7 @@ let cur=0,lock=false;
 /* ---------- 3D scene ---------- */
 const st=[[0,0,30],[-26,-16,8],[8,-38,-12],[38,-28,-34],[28,2,-56],[0,16,-78],[-44,-44,-30],[62,-46,-56]];
 const rolls=[0,.08,-.06,.1,-.08,0,.12,-.1];
-let cam,renderer,scene,mx=0,my=0;
+let cam,renderer,scene,objs=[],mx=0,my=0;
 (function(){
   if(!window.THREE)return;
   const canvas=document.getElementById('bg');
@@ -13,20 +13,36 @@ let cam,renderer,scene,mx=0,my=0;
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   scene=new THREE.Scene();scene.fog=new THREE.Fog(0x070b1a,40,140);
   cam=new THREE.PerspectiveCamera(60,1,.1,300);cam.position.set(...st[0]);
-  const P=2400,pos=new Float32Array(P*3);
+  const P=2600,pos=new Float32Array(P*3);
   for(let i=0;i<P;i++){pos[i*3]=(Math.random()-.4)*190-10;pos[i*3+1]=(Math.random()-.7)*120;pos[i*3+2]=40-Math.random()*150}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.22,color:0x5eead4,transparent:true,opacity:.55})));
+  scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.24,color:0x5eead4,transparent:true,opacity:.65})));
+  function orb(c1){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+    const gr=x.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,c1);gr.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=gr;x.fillRect(0,0,256,256);return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.45})}
+  const mats=[orb('rgba(94,234,212,.65)'),orb('rgba(167,139,250,.65)')];
+  const wf=c=>new THREE.MeshBasicMaterial({color:c,wireframe:true,transparent:true,opacity:.38});
+  const geos=[new THREE.TorusKnotGeometry(5.5,1.4,140,16,2,3),new THREE.IcosahedronGeometry(5.5,1),new THREE.OctahedronGeometry(6.5,1),new THREE.TorusGeometry(4.8,1.1,14,48),new THREE.DodecahedronGeometry(5.5,0),new THREE.TorusKnotGeometry(4.8,1.1,120,14,3,5),new THREE.IcosahedronGeometry(5.5,0),new THREE.TorusKnotGeometry(4.8,1.2,120,14,3,2)];
+  const wide=innerWidth>900;
+  st.forEach((s,i)=>{
+    const m=new THREE.Mesh(geos[i],wf(i%2?0xa78bfa:0x5eead4));
+    m.position.set(s[0]+(wide?16:9),s[1]+(wide?0:-8),s[2]-26);
+    if(!wide)m.scale.setScalar(.72);
+    scene.add(m);objs.push(m);
+    const sp=new THREE.Sprite(mats[i%2]);sp.scale.setScalar(wide?32:22);sp.position.copy(m.position);scene.add(sp);
+  });
   function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
   addEventListener('resize',resize);resize();
   addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
   const tgt=new THREE.Vector3();
-  (function loop(){
-    const s=st[cur];tgt.set(s[0]+mx*6,s[1]-my*4,s[2]);
-    cam.position.lerp(tgt,.035);
-    cam.rotation.z+=(rolls[cur]-cam.rotation.z)*.03;
+  (function loop(t){
+    t*=.001;
+    objs.forEach((o,i)=>{o.rotation.x=t*.15*(i%2?-1:1)+i;o.rotation.y=t*.22});
+    const s=st[cur];tgt.set(s[0]+mx*4,s[1]-my*3,s[2]);
+    cam.position.lerp(tgt,.045);
+    cam.rotation.z+=(rolls[cur]-cam.rotation.z)*.04;
     renderer.render(scene,cam);requestAnimationFrame(loop);
-  })();
+  })(0);
 })();
 
 /* ---------- Page-by-page storytelling ---------- */
