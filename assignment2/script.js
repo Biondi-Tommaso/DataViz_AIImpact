@@ -2,8 +2,8 @@ const secs=[...document.querySelectorAll('.sec')],MAIN=secs.length;
 let cur=0,lock=false;
 
 /* ---------- 3D scene ---------- */
-const st=[[0,0,30],[-26,-16,8],[8,-38,-12],[38,-28,-34],[28,2,-56],[0,16,-78],[-44,-44,-30],[62,-46,-56]];
-const rolls=[0,.08,-.06,.1,-.08,0,.12,-.1];
+const st=[[0,0,30],[-26,-16,8],[8,-38,-12],[38,-28,-34],[28,2,-56],[0,16,-78],[-34,-6,-98],[-44,-44,-30],[62,-46,-56]];
+const rolls=[0,.08,-.06,.1,-.08,0,.07,.12,-.1];
 let cam,renderer,scene,objs=[],mx=0,my=0;
 (function(){
   if(!window.THREE)return;
@@ -22,7 +22,7 @@ let cam,renderer,scene,objs=[],mx=0,my=0;
     x.fillStyle=gr;x.fillRect(0,0,256,256);return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.45})}
   const mats=[orb('rgba(94,234,212,.65)'),orb('rgba(167,139,250,.65)')];
   const wf=c=>new THREE.MeshBasicMaterial({color:c,wireframe:true,transparent:true,opacity:.38});
-  const geos=[new THREE.TorusKnotGeometry(5.5,1.4,140,16,2,3),new THREE.IcosahedronGeometry(5.5,1),new THREE.OctahedronGeometry(6.5,1),new THREE.TorusGeometry(4.8,1.1,14,48),new THREE.DodecahedronGeometry(5.5,0),new THREE.TorusKnotGeometry(4.8,1.1,120,14,3,5),new THREE.IcosahedronGeometry(5.5,0),new THREE.TorusKnotGeometry(4.8,1.2,120,14,3,2)];
+  const geos=[new THREE.TorusKnotGeometry(5.5,1.4,140,16,2,3),new THREE.IcosahedronGeometry(5.5,1),new THREE.OctahedronGeometry(6.5,1),new THREE.TorusGeometry(4.8,1.1,14,48),new THREE.DodecahedronGeometry(5.5,0),new THREE.TorusKnotGeometry(4.8,1.1,120,14,3,5),new THREE.TorusKnotGeometry(4.6,1.1,120,14,2,5),new THREE.IcosahedronGeometry(5.5,0),new THREE.TorusKnotGeometry(4.8,1.2,120,14,3,2)];
   const wide=innerWidth>900;
   st.forEach((s,i)=>{
     const m=new THREE.Mesh(geos[i],wf(i%2?0xa78bfa:0x5eead4));
@@ -55,7 +55,7 @@ function go(i){
 let scatterData=null,scatterStarted=false;
 function render(){
   secs.forEach((s,i)=>{s.classList.toggle('active',i===cur);s.classList.toggle('run',i===cur)});
-  const navSection=cur>=3&&cur<=5?3:cur===6?1:cur;
+  const navSection=cur>=3&&cur<=5?3:cur===6?2:cur===7?1:cur;
   [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',+a.dataset.go===navSection));
   document.getElementById('count').textContent=`0${cur+1} / 0${MAIN}`;
@@ -92,9 +92,8 @@ function label(svg,x,y,text,anchor='middle'){
   return node;
 }
 function drawLine(data){
-  const values=data.global,firstYear=values[0]?.year??2000,lastYear=values[values.length-1]?.year??2026;
-  const svg=chartSvg('line-chart',`Annual mathematics research works from ${firstYear} to ${lastYear}`,760,310);
-  const left=92,right=28,top=18,bottom=44,max=Math.max(...values.map(d=>d.works));
+  const values=data.global,svg=chartSvg('line-chart','Annual mathematics research works from 2000 to 2025',760,310);
+  const left=92,right=24,top=18,bottom=44,max=Math.max(...values.map(d=>d.works));
   const x=i=>left+i*(760-left-right)/(values.length-1),y=v=>top+(1-v/max)*(310-top-bottom);
   for(let tick=0;tick<=4;tick++){
     const value=max*tick/4,py=y(value);
@@ -106,25 +105,23 @@ function drawLine(data){
   values.forEach((d,i)=>{
     const dot=svgEl('circle',{cx:x(i),cy:y(d.works),r:3.5,class:'series-dot'});
     dot.append(svgEl('title',{},`${d.year}: ${d.works.toLocaleString('en')} works`));svg.append(dot);
-    if((i%5===0&&values.length-1-i>=3)||i===values.length-1)label(svg,x(i),296,String(d.year));
+    if(i%5===0||i===values.length-1)label(svg,x(i),296,String(d.year));
   });
   label(svg,18,150,'Works').setAttribute('transform','rotate(-90 18 150)');
 }
 function drawRidge(data){
-  const allYears=data.universities.flatMap(u=>u.years.map(d=>d.year));
-  const minYear=Math.min(...allYears),maxYear=Math.max(...allYears);
-  const svg=chartSvg('ridge-chart',`Ridgeline comparison of annual university publication counts, ${minYear} to ${maxYear}`,760,330);
-  const left=182,right=30,plot=760-left-right,max=Math.max(...data.universities.flatMap(u=>u.years.map(d=>d.works)));
-  const x=year=>left+(year-minYear)/Math.max(1,maxYear-minYear)*plot,baseline=index=>68+index*92;
+  const svg=chartSvg('ridge-chart','Ridgeline comparison of annual university publication counts, 2019 to 2025',760,330);
+  const left=182,right=28,plot=760-left-right,max=Math.max(...data.universities.flatMap(u=>u.years.map(d=>d.works)));
+  const x=year=>left+(year-2019)/6*plot,baseline=index=>68+index*92;
   const legend=document.getElementById('ridge-legend');legend.replaceChildren();
   data.universities.forEach((uni,index)=>{
     const color=COLORS[index%COLORS.length],base=baseline(index),smoothed=[];
-    for(let year=minYear;year<=maxYear+.001;year+=.1){
+    for(let year=2019;year<=2025;year+=.1){
       const value=uni.years.reduce((sum,d)=>sum+d.works*Math.exp(-.5*((year-d.year)/.68)**2),0);
-      smoothed.push({year:Math.min(year,maxYear),value});
+      smoothed.push({year,value});
     }
     const path=smoothed.map((d,i)=>`${i?'L':'M'}${x(d.year)} ${base-d.value/max*58}`).join(' ');
-    const area=`${path} L${x(maxYear)} ${base} L${x(minYear)} ${base} Z`;
+    const area=`${path} L${x(2025)} ${base} L${x(2019)} ${base} Z`;
     svg.append(svgEl('line',{x1:left,x2:760-right,y1:base,y2:base,class:'axis'}));
     svg.append(svgEl('path',{d:area,fill:color,class:'ridge-area'}),svgEl('path',{d:path,stroke:color,class:'ridge-line'}));
     label(svg,left-12,base-5,uni.name,'end');
@@ -136,7 +133,7 @@ function drawRidge(data){
     const swatch=document.createElement('i');swatch.className='legend-swatch';swatch.style.backgroundColor=color;
     item.append(swatch,document.createTextNode(uni.name));legend.append(item);
   });
-  for(let year=minYear;year<=maxYear;year++)label(svg,x(year),316,String(year));
+  for(let year=2019;year<=2025;year++)label(svg,x(year),316,String(year));
 }
 function drawScatter(data){
   if(scatterStarted)return;
@@ -159,7 +156,7 @@ function drawScatter(data){
     label(svg,left-10,py+5,String(authors),'end');
   }
   for(let year=minYear;year<=maxYear;year+=yearStep){
-    if(year!==maxYear&&maxYear-year<3)continue;
+    if(year!==maxYear&&maxYear-year<2)continue;
     label(svg,x(year),300,String(year));
   }
   if((maxYear-minYear)%yearStep!==0)label(svg,x(maxYear),300,String(maxYear));
@@ -200,9 +197,7 @@ function quantile(values,fraction){
   return values[lower]+(values[upper]-values[lower])*(position-lower);
 }
 function drawBoxplot(data){
-  const allYears=data.universities.flatMap(u=>u.years.map(d=>d.year));
-  const minYear=Math.min(...allYears),maxYear=Math.max(...allYears);
-  const svg=chartSvg('box-chart',`Boxplot of annual publication counts by university, ${minYear} to ${maxYear}`,760,320);
+  const svg=chartSvg('box-chart','Boxplot of annual publication counts by university, 2019 to 2025',760,320);
   const left=76,right=24,top=18,bottom=54,group=(760-left-right)/data.universities.length;
   const max=Math.max(...data.universities.flatMap(u=>u.years.map(d=>d.works)));
   const y=value=>top+(1-value/max)*(320-top-bottom);
@@ -226,6 +221,104 @@ function drawBoxplot(data){
     name.append(svgEl('title',{},`${uni.name} annual works — ${years}`));svg.append(name);
   });
 }
+function decYear(iso){
+  const d=new Date(iso+'T00:00:00Z'),y=d.getUTCFullYear(),start=Date.UTC(y,0,1);
+  return y+(d-start)/(Date.UTC(y+1,0,1)-start);
+}
+function formatDate(iso){
+  return new Date(iso+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+}
+function drawMillennium(data){
+  const W=760,H=340,left=78,right=28,top=24,plotBottom=250,stripY=278,x0=2000,x1=2027;
+  const svg=chartSvg('millennium-chart','Timeline of Millennium Prize Problem resolutions and the years between them',W,H);
+  const host=document.getElementById('millennium-chart');
+  const origin=decYear(data.announcement.date);
+  const events=data.events.map(e=>({...e,t:decYear(e.date)})).sort((a,b)=>a.t-b.t);
+  let prev=origin;
+  events.forEach((e,i)=>{
+    e.gap=e.t-prev;
+    e.since=i?events[i-1].title:'the announcement of the problems (24 May 2000)';
+    prev=e.t;
+  });
+  const yMax=Math.max(5,Math.ceil(Math.max(...events.map(e=>e.gap))/5)*5);
+  const x=t=>left+(t-x0)/(x1-x0)*(W-left-right),y=v=>top+(1-v/yMax)*(plotBottom-top);
+  for(let v=0;v<=yMax;v+=5){
+    svg.append(svgEl('line',{x1:left,x2:W-right,y1:y(v),y2:y(v),class:'axis'}));
+    label(svg,left-10,y(v)+5,String(v),'end');
+  }
+  const mid=(top+plotBottom)/2;
+  label(svg,18,mid,'Years since previous resolution').setAttribute('transform',`rotate(-90 18 ${mid})`);
+  svg.append(svgEl('line',{x1:left,x2:W-right,y1:stripY,y2:stripY,class:'axis'}));
+  label(svg,left-10,stripY+5,'Resolved','end');
+  for(let yr=x0;yr<=2025;yr+=5)label(svg,x(yr),stripY+34,String(yr));
+
+  const tip=document.createElement('div');
+  tip.className='mil-tip';tip.setAttribute('role','tooltip');tip.hidden=true;host.append(tip);
+  function show(anchor,title,lines){
+    tip.replaceChildren();
+    const b=document.createElement('b');b.textContent=title;tip.append(b);
+    lines.forEach(l=>{const s=document.createElement('span');s.textContent=l;tip.append(s)});
+    tip.hidden=false;
+    const h=host.getBoundingClientRect(),r=anchor.getBoundingClientRect(),w=tip.offsetWidth;
+    tip.style.left=Math.min(Math.max(r.left+r.width/2-h.left,w/2),h.width-w/2)+'px';
+    tip.style.top=(r.top-h.top)+'px';
+  }
+  const hide=()=>{tip.hidden=true};
+  function bind(el,anchor,title,lines){
+    el.setAttribute('tabindex','0');
+    el.setAttribute('aria-label',`${title}. ${lines.join('. ')}`);
+    ['mouseenter','focus','click'].forEach(type=>el.addEventListener(type,()=>show(anchor,title,lines)));
+    ['mouseleave','blur'].forEach(type=>el.addEventListener(type,hide));
+  }
+  const info=e=>[
+    `Announced ${formatDate(e.date)} · ${e.solver}`,
+    e.status==='official'?'Officially solved':'Claimed · under evaluation, no prize awarded',
+    `${e.gap.toFixed(1)} years since ${e.since}`,
+    e.note
+  ];
+
+  events.forEach(e=>svg.append(svgEl('line',{x1:x(e.t),x2:x(e.t),y1:y(e.gap),y2:stripY-9,class:'mil-drop'})));
+  svg.append(svgEl('path',{d:events.map((e,i)=>`${i?'L':'M'}${x(e.t)} ${y(e.gap)}`).join(' '),class:'series gap-line'}));
+  events.forEach(e=>{
+    const dot=svgEl('circle',{cx:x(e.t),cy:y(e.gap),r:5,class:'series-dot mil-pt'});
+    svg.append(dot);bind(dot,dot,e.title,info(e));
+  });
+  const originDot=svgEl('circle',{cx:x(origin),cy:stripY,r:4.5,class:'mil-origin mil-pt'});
+  svg.append(originDot);
+  bind(originDot,originDot,'Millennium Prize Problems announced',[formatDate(data.announcement.date),data.announcement.label]);
+  events.forEach((e,i)=>{
+    const tick=svgEl('rect',{x:x(e.t)-2,y:stripY-9,width:4,height:18,rx:1,class:`mil-tick ${e.status}`});
+    svg.append(tick);
+    const near=Math.min(...events.filter((_,j)=>j!==i).map(o=>Math.abs(x(o.t)-x(e.t))),24);
+    const width=Math.max(4,Math.min(12,near-.5));
+    const hit=svgEl('rect',{x:x(e.t)-width/2,y:stripY-14,width,height:28,class:'mil-hit'});
+    svg.append(hit);bind(hit,tick,e.title,info(e));
+  });
+
+  const legend=document.getElementById('millennium-legend');legend.replaceChildren();
+  [
+    ['width:4px;height:14px;border-radius:1px;background:var(--a)','Officially solved'],
+    ['width:4px;height:14px;border-radius:1px;border:2px solid var(--a);box-sizing:border-box','Claimed, under evaluation'],
+    ['width:18px;height:3px;border-radius:2px;background:var(--b)','Years since previous resolution']
+  ].forEach(([style,text])=>{
+    const item=document.createElement('span');item.className='legend-item';
+    const swatch=document.createElement('i');swatch.setAttribute('style',style);
+    item.append(swatch,document.createTextNode(text));legend.append(item);
+  });
+}
+async function loadMillennium(){
+  try{
+    const response=await fetch('data/millennium.json');
+    if(!response.ok)throw new Error(`Millennium dataset request failed (${response.status}).`);
+    const data=await response.json();
+    if(!data.announcement||!Array.isArray(data.events)||!data.events.length)throw new Error('The Millennium dataset is incomplete.');
+    drawMillennium(data);
+  }catch(error){
+    const host=document.getElementById('millennium-chart');
+    const p=document.createElement('p');p.className='note';p.textContent=error.message;
+    host.replaceChildren(p);
+  }
+}
 async function loadData(){
   const status=document.getElementById('data-status');
   try{
@@ -247,3 +340,4 @@ async function loadData(){
 }
 render();
 loadData();
+loadMillennium();
