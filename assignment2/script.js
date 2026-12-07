@@ -4,43 +4,29 @@ let cur=0,lock=false;
 /* ---------- 3D scene ---------- */
 const st=[[0,0,30],[-26,-16,8],[8,-38,-12],[38,-28,-34],[28,2,-56],[0,16,-78],[-44,-44,-30],[62,-46,-56]];
 const rolls=[0,.08,-.06,.1,-.08,0,.12,-.1];
-let cam,renderer,scene,objs=[],mx=0,my=0;
+let cam,renderer,scene,mx=0,my=0;
 (function(){
   if(!window.THREE)return;
   const canvas=document.getElementById('bg');
   if(!canvas.getContext('webgl2')&&!canvas.getContext('webgl'))return;
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  scene=new THREE.Scene();scene.fog=new THREE.Fog(0x04102b,40,140);
+  scene=new THREE.Scene();scene.fog=new THREE.Fog(0x070b1a,40,140);
   cam=new THREE.PerspectiveCamera(60,1,.1,300);cam.position.set(...st[0]);
-  const P=3400,pos=new Float32Array(P*3);
+  const P=2400,pos=new Float32Array(P*3);
   for(let i=0;i<P;i++){pos[i*3]=(Math.random()-.4)*190-10;pos[i*3+1]=(Math.random()-.7)*120;pos[i*3+2]=40-Math.random()*150}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.25,color:0x5eead4,transparent:true,opacity:.75})));
-  function orb(c1){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
-    const gr=x.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,c1);gr.addColorStop(1,'rgba(0,0,0,0)');
-    x.fillStyle=gr;x.fillRect(0,0,256,256);return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.5})}
-  const mats=[orb('rgba(94,234,212,.42)'),orb('rgba(244,218,64,.42)')];
-  const wf=c=>new THREE.MeshBasicMaterial({color:c,wireframe:true,transparent:true,opacity:.24});
-  const geos=[new THREE.TorusKnotGeometry(6,1.5,140,16,2,3),new THREE.IcosahedronGeometry(6,1),new THREE.OctahedronGeometry(7,1),new THREE.TorusGeometry(5,1.2,14,48),new THREE.DodecahedronGeometry(6,0),new THREE.TorusKnotGeometry(5,1.2,120,14,3,5),new THREE.IcosahedronGeometry(6,0),new THREE.TorusKnotGeometry(5,1.3,120,14,3,2)];
-  const wide=innerWidth>800;
-  st.forEach((s,i)=>{
-    const m=new THREE.Mesh(geos[i],wf(i%2?0xF4DA40:0x5eead4));
-    m.position.set(s[0]+(wide?10:0),s[1]+(wide?0:10),s[2]-26);scene.add(m);objs.push(m);
-    const sp=new THREE.Sprite(mats[i%2]);sp.scale.setScalar(36);sp.position.copy(m.position);scene.add(sp);
-  });
+  scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.22,color:0x5eead4,transparent:true,opacity:.55})));
   function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
   addEventListener('resize',resize);resize();
   addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
   const tgt=new THREE.Vector3();
-  (function loop(t){
-    t*=.001;
-    objs.forEach((o,i)=>{o.rotation.x=t*.15*(i%2?-1:1)+i;o.rotation.y=t*.22});
+  (function loop(){
     const s=st[cur];tgt.set(s[0]+mx*6,s[1]-my*4,s[2]);
     cam.position.lerp(tgt,.035);
     cam.rotation.z+=(rolls[cur]-cam.rotation.z)*.03;
     renderer.render(scene,cam);requestAnimationFrame(loop);
-  })(0);
+  })();
 })();
 
 /* ---------- Page-by-page storytelling ---------- */
@@ -72,7 +58,7 @@ addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
 addEventListener('touchend',e=>{if(matchMedia('(max-width:1024px),(max-height:740px)').matches)return;const d=ty-e.changedTouches[0].clientY;if(Math.abs(d)>50)step(d>0?1:-1)},{passive:true});
 
 /* ---------- Data-driven charts ---------- */
-const NS='http://www.w3.org/2000/svg',COLORS=['#5eead4','#F4DA40','#93c5fd'];
+const NS='http://www.w3.org/2000/svg',COLORS=['#5eead4','#a78bfa','#f0c878'];
 function svgEl(tag,attrs={},text=''){
   const node=document.createElementNS(NS,tag);
   Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,value));
@@ -170,7 +156,7 @@ function drawScatter(data){
   const context=canvas.getContext('2d');
   if(!context)throw new Error('Could not render the paper-level scatter plot.');
   context.setTransform(pixelRatio,0,0,pixelRatio,0,0);
-  context.fillStyle='rgba(244,218,64,.32)';
+  context.fillStyle='rgba(167,139,250,.32)';
   const jitterStep=.618033988749895;
   let groupIndex=0;
   function drawChunk(){
