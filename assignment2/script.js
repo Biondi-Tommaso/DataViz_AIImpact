@@ -4,7 +4,7 @@ let cur=0,lock=false;
 /* ---------- 3D scene ---------- */
 const st=[[0,0,30],[-26,-16,8],[8,-38,-12],[38,-28,-34],[28,2,-56],[0,16,-78],[-44,-44,-30],[62,-46,-56]];
 const rolls=[0,.08,-.06,.1,-.08,0,.12,-.1];
-let cam,renderer,scene,objs=[],mx=0,my=0;
+let cam,renderer,scene,objs=[],sprites=[],mx=0,my=0;
 (function(){
   if(!window.THREE)return;
   const canvas=document.getElementById('bg');
@@ -29,7 +29,7 @@ let cam,renderer,scene,objs=[],mx=0,my=0;
     m.position.set(s[0]+(wide?16:9),s[1]+(wide?0:-8),s[2]-26);
     if(!wide)m.scale.setScalar(.72);
     scene.add(m);objs.push(m);
-    const sp=new THREE.Sprite(mats[i%2]);sp.scale.setScalar(wide?32:22);sp.position.copy(m.position);scene.add(sp);
+    const sp=new THREE.Sprite(mats[i%2]);sp.scale.setScalar(wide?32:22);sp.position.copy(m.position);scene.add(sp);sprites.push(sp);
   });
   function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
   addEventListener('resize',resize);resize();
@@ -38,8 +38,9 @@ let cam,renderer,scene,objs=[],mx=0,my=0;
   (function loop(t){
     t*=.001;
     objs.forEach((o,i)=>{o.rotation.x=t*.15*(i%2?-1:1)+i;o.rotation.y=t*.22});
+    const hideSmall=cur===2;if(objs[6])objs[6].visible=!hideSmall;if(sprites[6])sprites[6].visible=!hideSmall;
     const s=st[cur];tgt.set(s[0]+mx*4,s[1]-my*3,s[2]);
-    cam.position.lerp(tgt,.045);
+    cam.position.lerp(tgt,.03);
     cam.rotation.z+=(rolls[cur]-cam.rotation.z)*.04;
     renderer.render(scene,cam);requestAnimationFrame(loop);
   })(0);
@@ -50,7 +51,7 @@ const dots=document.getElementById('dots');
 for(let i=0;i<MAIN;i++){const b=document.createElement('b');b.onclick=()=>go(i);b.setAttribute('aria-label',`Go to section ${i+1}`);dots.appendChild(b)}
 function go(i){
   if(i<0||i>=secs.length||i===cur||lock)return;
-  lock=true;cur=i;render();setTimeout(()=>lock=false,500);
+  lock=true;cur=i;render();setTimeout(()=>lock=false,900);
 }
 let scatterData=null,scatterStarted=false;
 function render(){

@@ -36,7 +36,7 @@ nav a:hover,nav a.on{color:var(--a)}
   padding:clamp(76px,10vh,104px) clamp(20px,5vw,64px) clamp(64px,9vh,84px);
   max-width:1480px;margin:auto;
   opacity:0;pointer-events:none;transform:translateY(22px);
-  transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1);
+  transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1);
 }
 .sec.active{opacity:1;pointer-events:auto;transform:none;overflow-y:auto;overscroll-behavior:contain}
 .sec>*{max-width:640px}.sec>.wide{max-width:780px}
