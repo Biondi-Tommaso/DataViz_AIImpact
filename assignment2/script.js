@@ -92,8 +92,9 @@ function label(svg,x,y,text,anchor='middle'){
   return node;
 }
 function drawLine(data){
-  const values=data.global,svg=chartSvg('line-chart','Annual mathematics research works from 2000 to 2025',760,310);
-  const left=92,right=24,top=18,bottom=44,max=Math.max(...values.map(d=>d.works));
+  const values=data.global,firstYear=values[0]?.year??2000,lastYear=values[values.length-1]?.year??2026;
+  const svg=chartSvg('line-chart',`Annual mathematics research works from ${firstYear} to ${lastYear}`,760,310);
+  const left=92,right=28,top=18,bottom=44,max=Math.max(...values.map(d=>d.works));
   const x=i=>left+i*(760-left-right)/(values.length-1),y=v=>top+(1-v/max)*(310-top-bottom);
   for(let tick=0;tick<=4;tick++){
     const value=max*tick/4,py=y(value);
@@ -105,23 +106,25 @@ function drawLine(data){
   values.forEach((d,i)=>{
     const dot=svgEl('circle',{cx:x(i),cy:y(d.works),r:3.5,class:'series-dot'});
     dot.append(svgEl('title',{},`${d.year}: ${d.works.toLocaleString('en')} works`));svg.append(dot);
-    if(i%5===0||i===values.length-1)label(svg,x(i),296,String(d.year));
+    if((i%5===0&&values.length-1-i>=3)||i===values.length-1)label(svg,x(i),296,String(d.year));
   });
   label(svg,18,150,'Works').setAttribute('transform','rotate(-90 18 150)');
 }
 function drawRidge(data){
-  const svg=chartSvg('ridge-chart','Ridgeline comparison of annual university publication counts, 2019 to 2025',760,330);
-  const left=182,right=28,plot=760-left-right,max=Math.max(...data.universities.flatMap(u=>u.years.map(d=>d.works)));
-  const x=year=>left+(year-2019)/6*plot,baseline=index=>68+index*92;
+  const allYears=data.universities.flatMap(u=>u.years.map(d=>d.year));
+  const minYear=Math.min(...allYears),maxYear=Math.max(...allYears);
+  const svg=chartSvg('ridge-chart',`Ridgeline comparison of annual university publication counts, ${minYear} to ${maxYear}`,760,330);
+  const left=182,right=30,plot=760-left-right,max=Math.max(...data.universities.flatMap(u=>u.years.map(d=>d.works)));
+  const x=year=>left+(year-minYear)/Math.max(1,maxYear-minYear)*plot,baseline=index=>68+index*92;
   const legend=document.getElementById('ridge-legend');legend.replaceChildren();
   data.universities.forEach((uni,index)=>{
     const color=COLORS[index%COLORS.length],base=baseline(index),smoothed=[];
-    for(let year=2019;year<=2025;year+=.1){
+    for(let year=minYear;year<=maxYear+.001;year+=.1){
       const value=uni.years.reduce((sum,d)=>sum+d.works*Math.exp(-.5*((year-d.year)/.68)**2),0);
-      smoothed.push({year,value});
+      smoothed.push({year:Math.min(year,maxYear),value});
     }
     const path=smoothed.map((d,i)=>`${i?'L':'M'}${x(d.year)} ${base-d.value/max*58}`).join(' ');
-    const area=`${path} L${x(2025)} ${base} L${x(2019)} ${base} Z`;
+    const area=`${path} L${x(maxYear)} ${base} L${x(minYear)} ${base} Z`;
     svg.append(svgEl('line',{x1:left,x2:760-right,y1:base,y2:base,class:'axis'}));
     svg.append(svgEl('path',{d:area,fill:color,class:'ridge-area'}),svgEl('path',{d:path,stroke:color,class:'ridge-line'}));
     label(svg,left-12,base-5,uni.name,'end');
@@ -133,7 +136,7 @@ function drawRidge(data){
     const swatch=document.createElement('i');swatch.className='legend-swatch';swatch.style.backgroundColor=color;
     item.append(swatch,document.createTextNode(uni.name));legend.append(item);
   });
-  for(let year=2019;year<=2025;year++)label(svg,x(year),316,String(year));
+  for(let year=minYear;year<=maxYear;year++)label(svg,x(year),316,String(year));
 }
 function drawScatter(data){
   if(scatterStarted)return;
@@ -156,7 +159,7 @@ function drawScatter(data){
     label(svg,left-10,py+5,String(authors),'end');
   }
   for(let year=minYear;year<=maxYear;year+=yearStep){
-    if(year!==maxYear&&maxYear-year<2)continue;
+    if(year!==maxYear&&maxYear-year<3)continue;
     label(svg,x(year),300,String(year));
   }
   if((maxYear-minYear)%yearStep!==0)label(svg,x(maxYear),300,String(maxYear));
@@ -197,7 +200,9 @@ function quantile(values,fraction){
   return values[lower]+(values[upper]-values[lower])*(position-lower);
 }
 function drawBoxplot(data){
-  const svg=chartSvg('box-chart','Boxplot of annual publication counts by university, 2019 to 2025',760,320);
+  const allYears=data.universities.flatMap(u=>u.years.map(d=>d.year));
+  const minYear=Math.min(...allYears),maxYear=Math.max(...allYears);
+  const svg=chartSvg('box-chart',`Boxplot of annual publication counts by university, ${minYear} to ${maxYear}`,760,320);
   const left=76,right=24,top=18,bottom=54,group=(760-left-right)/data.universities.length;
   const max=Math.max(...data.universities.flatMap(u=>u.years.map(d=>d.works)));
   const y=value=>top+(1-value/max)*(320-top-bottom);
