@@ -11,7 +11,7 @@ let cam,renderer,scene,objs=[],mx=0,my=0;
   if(!canvas.getContext('webgl2')&&!canvas.getContext('webgl'))return;
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  scene=new THREE.Scene();scene.fog=new THREE.Fog(0x070b1a,40,140);
+  scene=new THREE.Scene();scene.fog=new THREE.Fog(0x04102b,40,140);
   cam=new THREE.PerspectiveCamera(60,1,.1,300);cam.position.set(...st[0]);
   const P=3400,pos=new Float32Array(P*3);
   for(let i=0;i<P;i++){pos[i*3]=(Math.random()-.4)*190-10;pos[i*3+1]=(Math.random()-.7)*120;pos[i*3+2]=40-Math.random()*150}
@@ -20,12 +20,12 @@ let cam,renderer,scene,objs=[],mx=0,my=0;
   function orb(c1){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
     const gr=x.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,c1);gr.addColorStop(1,'rgba(0,0,0,0)');
     x.fillStyle=gr;x.fillRect(0,0,256,256);return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.5})}
-  const mats=[orb('rgba(94,234,212,.7)'),orb('rgba(167,139,250,.7)')];
-  const wf=c=>new THREE.MeshBasicMaterial({color:c,wireframe:true,transparent:true,opacity:.4});
+  const mats=[orb('rgba(94,234,212,.65)'),orb('rgba(244,218,64,.65)')];
+  const wf=c=>new THREE.MeshBasicMaterial({color:c,wireframe:true,transparent:true,opacity:.35});
   const geos=[new THREE.TorusKnotGeometry(6,1.5,140,16,2,3),new THREE.IcosahedronGeometry(6,1),new THREE.OctahedronGeometry(7,1),new THREE.TorusGeometry(5,1.2,14,48),new THREE.DodecahedronGeometry(6,0),new THREE.TorusKnotGeometry(5,1.2,120,14,3,5),new THREE.IcosahedronGeometry(6,0),new THREE.TorusKnotGeometry(5,1.3,120,14,3,2)];
   const wide=innerWidth>800;
   st.forEach((s,i)=>{
-    const m=new THREE.Mesh(geos[i],wf(i%2?0xa78bfa:0x5eead4));
+    const m=new THREE.Mesh(geos[i],wf(i%2?0xF4DA40:0x5eead4));
     m.position.set(s[0]+(wide?10:0),s[1]+(wide?0:10),s[2]-26);scene.add(m);objs.push(m);
     const sp=new THREE.Sprite(mats[i%2]);sp.scale.setScalar(36);sp.position.copy(m.position);scene.add(sp);
   });
@@ -48,7 +48,7 @@ const dots=document.getElementById('dots');
 for(let i=0;i<MAIN;i++){const b=document.createElement('b');b.onclick=()=>go(i);b.setAttribute('aria-label',`Go to section ${i+1}`);dots.appendChild(b)}
 function go(i){
   if(i<0||i>=secs.length||i===cur||lock)return;
-  lock=true;cur=i;render();setTimeout(()=>lock=false,1100);
+  lock=true;cur=i;render();setTimeout(()=>lock=false,500);
 }
 function render(){
   secs.forEach((s,i)=>{s.classList.toggle('active',i===cur);s.classList.toggle('run',i===cur)});
@@ -60,17 +60,17 @@ function render(){
 }
 function step(d){if(cur+d>=0&&cur+d<MAIN)go(cur+d)}
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(+a.dataset.go)}));
-addEventListener('wheel',e=>{if(matchMedia('(max-width:800px),(max-height:700px)').matches)return;if(Math.abs(e.deltaY)>12)step(e.deltaY>0?1:-1)},{passive:true});
+addEventListener('wheel',e=>{if(matchMedia('(max-width:1024px),(max-height:740px)').matches)return;if(Math.abs(e.deltaY)>12)step(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('keydown',e=>{
   if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();step(1)}
   if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();step(-1)}
 });
 let ty=0;
 addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
-addEventListener('touchend',e=>{if(matchMedia('(max-width:800px),(max-height:700px)').matches)return;const d=ty-e.changedTouches[0].clientY;if(Math.abs(d)>50)step(d>0?1:-1)},{passive:true});
+addEventListener('touchend',e=>{if(matchMedia('(max-width:1024px),(max-height:740px)').matches)return;const d=ty-e.changedTouches[0].clientY;if(Math.abs(d)>50)step(d>0?1:-1)},{passive:true});
 
 /* ---------- Data-driven charts ---------- */
-const NS='http://www.w3.org/2000/svg',COLORS=['#5eead4','#a78bfa','#f0c878'];
+const NS='http://www.w3.org/2000/svg',COLORS=['#5eead4','#F4DA40','#93c5fd'];
 function svgEl(tag,attrs={},text=''){
   const node=document.createElementNS(NS,tag);
   Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,value));
@@ -88,27 +88,27 @@ function label(svg,x,y,text,anchor='middle'){
   return node;
 }
 function drawLine(data){
-  const values=data.global,svg=chartSvg('line-chart','Annual mathematics research works from 2000 to 2025');
-  const left=64,right=18,top=16,bottom=38,max=Math.max(...values.map(d=>d.works));
-  const x=i=>left+i*(760-left-right)/(values.length-1),y=v=>top+(1-v/max)*(300-top-bottom);
+  const values=data.global,svg=chartSvg('line-chart','Annual mathematics research works from 2000 to 2025',760,310);
+  const left=92,right=24,top=18,bottom=44,max=Math.max(...values.map(d=>d.works));
+  const x=i=>left+i*(760-left-right)/(values.length-1),y=v=>top+(1-v/max)*(310-top-bottom);
   for(let tick=0;tick<=4;tick++){
     const value=max*tick/4,py=y(value);
     svg.append(svgEl('line',{x1:left,x2:760-right,y1:py,y2:py,class:'axis'}));
-    label(svg,left-9,py+4,Math.round(value).toLocaleString('en'),'end');
+    label(svg,left-10,py+5,Math.round(value).toLocaleString('en'),'end');
   }
   const points=values.map((d,i)=>`${i?'L':'M'}${x(i)} ${y(d.works)}`).join(' ');
   svg.append(svgEl('path',{d:points,class:'series'}));
   values.forEach((d,i)=>{
     const dot=svgEl('circle',{cx:x(i),cy:y(d.works),r:3.5,class:'series-dot'});
     dot.append(svgEl('title',{},`${d.year}: ${d.works.toLocaleString('en')} works`));svg.append(dot);
-    if(i%5===0||i===values.length-1)label(svg,x(i),286,String(d.year));
+    if(i%5===0||i===values.length-1)label(svg,x(i),296,String(d.year));
   });
-  label(svg,16,150,'Works').setAttribute('transform','rotate(-90 16 150)');
+  label(svg,18,150,'Works').setAttribute('transform','rotate(-90 18 150)');
 }
 function drawRidge(data){
-  const svg=chartSvg('ridge-chart','Ridgeline comparison of annual university publication counts, 2019 to 2025',760,320);
-  const left=132,right=18,plot=760-left-right,max=Math.max(...data.universities.flatMap(u=>u.years.map(d=>d.works)));
-  const x=year=>left+(year-2019)/6*plot,baseline=index=>65+index*92;
+  const svg=chartSvg('ridge-chart','Ridgeline comparison of annual university publication counts, 2019 to 2025',760,330);
+  const left=182,right=28,plot=760-left-right,max=Math.max(...data.universities.flatMap(u=>u.years.map(d=>d.works)));
+  const x=year=>left+(year-2019)/6*plot,baseline=index=>68+index*92;
   const legend=document.getElementById('ridge-legend');legend.replaceChildren();
   data.universities.forEach((uni,index)=>{
     const color=COLORS[index%COLORS.length],base=baseline(index),smoothed=[];
@@ -129,17 +129,17 @@ function drawRidge(data){
     const swatch=document.createElement('i');swatch.className='legend-swatch';swatch.style.backgroundColor=color;
     item.append(swatch,document.createTextNode(uni.name));legend.append(item);
   });
-  for(let year=2019;year<=2025;year++)label(svg,x(year),310,String(year));
+  for(let year=2019;year<=2025;year++)label(svg,x(year),316,String(year));
 }
 function drawScatter(data){
-  const svg=chartSvg('scatter-chart','Scatter plot of mathematics papers by year and number of authors',760,320);
-  const left=64,right=22,top=20,bottom=48;
+  const svg=chartSvg('scatter-chart','Scatter plot of mathematics papers by year and number of authors',760,330);
+  const left=78,right=28,top=20,bottom=54;
   const groups=data.paper_author_counts;
   const years=groups.map(group=>group.year);
   const minYear=Math.min(...years),maxYear=Math.max(...years);
   const maxAuthors=Math.max(1,...groups.map(group=>group.authors));
   const x=year=>left+(year-minYear+.5)/(maxYear-minYear+1)*(760-left-right);
-  const y=authors=>top+(1-Math.log1p(authors)/Math.log1p(maxAuthors))*(320-top-bottom);
+  const y=authors=>top+(1-Math.log1p(authors)/Math.log1p(maxAuthors))*(330-top-bottom);
   const yearStep=Math.max(1,Math.ceil((maxYear-minYear)/8));
   const authorTicks=[0];
   for(let authors=1;authors<maxAuthors;authors*=10)authorTicks.push(authors);
@@ -147,19 +147,19 @@ function drawScatter(data){
   for(const authors of [...new Set(authorTicks)]){
     const py=y(authors);
     svg.append(svgEl('line',{x1:left,x2:760-right,y1:py,y2:py,class:'axis'}));
-    label(svg,left-9,py+4,String(authors),'end');
+    label(svg,left-10,py+5,String(authors),'end');
   }
   const canvas=document.createElement('canvas');
   canvas.className='scatter-points';
   canvas.setAttribute('aria-hidden','true');
   const pixelRatio=Math.min(window.devicePixelRatio||1,2);
   canvas.width=760*pixelRatio;
-  canvas.height=320*pixelRatio;
+  canvas.height=330*pixelRatio;
   document.getElementById('scatter-chart').append(canvas);
   const context=canvas.getContext('2d');
   if(!context)throw new Error('Could not render the paper-level scatter plot.');
   context.setTransform(pixelRatio,0,0,pixelRatio,0,0);
-  context.fillStyle='rgba(167,139,250,.32)';
+  context.fillStyle='rgba(244,218,64,.32)';
   const jitterStep=.618033988749895;
   groups.forEach(group=>{
     const seed=(group.year*31+group.authors*17)%997;
@@ -168,10 +168,13 @@ function drawScatter(data){
       context.fillRect(x(group.year+jitter*.8)-.65,y(group.authors)-.65,1.3,1.3);
     }
   });
-  for(let year=minYear;year<=maxYear;year+=yearStep)label(svg,x(year),296,String(year));
-  if((maxYear-minYear)%yearStep!==0)label(svg,x(maxYear),296,String(maxYear));
-  label(svg,15,150,'Authors per paper').setAttribute('transform','rotate(-90 15 150)');
-  label(svg,380,312,'Publication year');
+  for(let year=minYear;year<=maxYear;year+=yearStep){
+    if(year!==maxYear&&maxYear-year<2)continue;
+    label(svg,x(year),300,String(year));
+  }
+  if((maxYear-minYear)%yearStep!==0)label(svg,x(maxYear),300,String(maxYear));
+  label(svg,18,150,'Authors per paper').setAttribute('transform','rotate(-90 18 150)');
+  label(svg,380,322,'Publication year');
 }
 function quantile(values,fraction){
   const position=(values.length-1)*fraction,lower=Math.floor(position),upper=Math.ceil(position);
@@ -179,7 +182,7 @@ function quantile(values,fraction){
 }
 function drawBoxplot(data){
   const svg=chartSvg('box-chart','Boxplot of annual publication counts by university, 2019 to 2025',760,320);
-  const left=60,right=20,top=18,bottom=54,group=(760-left-right)/data.universities.length;
+  const left=76,right=24,top=18,bottom=54,group=(760-left-right)/data.universities.length;
   const max=Math.max(...data.universities.flatMap(u=>u.years.map(d=>d.works)));
   const y=value=>top+(1-value/max)*(320-top-bottom);
   for(let tick=0;tick<=4;tick++){
