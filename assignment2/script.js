@@ -20,8 +20,8 @@ let cam,renderer,scene,objs=[],mx=0,my=0;
   function orb(c1){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
     const gr=x.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,c1);gr.addColorStop(1,'rgba(0,0,0,0)');
     x.fillStyle=gr;x.fillRect(0,0,256,256);return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.5})}
-  const mats=[orb('rgba(94,234,212,.65)'),orb('rgba(244,218,64,.65)')];
-  const wf=c=>new THREE.MeshBasicMaterial({color:c,wireframe:true,transparent:true,opacity:.35});
+  const mats=[orb('rgba(94,234,212,.42)'),orb('rgba(244,218,64,.42)')];
+  const wf=c=>new THREE.MeshBasicMaterial({color:c,wireframe:true,transparent:true,opacity:.24});
   const geos=[new THREE.TorusKnotGeometry(6,1.5,140,16,2,3),new THREE.IcosahedronGeometry(6,1),new THREE.OctahedronGeometry(7,1),new THREE.TorusGeometry(5,1.2,14,48),new THREE.DodecahedronGeometry(6,0),new THREE.TorusKnotGeometry(5,1.2,120,14,3,5),new THREE.IcosahedronGeometry(6,0),new THREE.TorusKnotGeometry(5,1.3,120,14,3,2)];
   const wide=innerWidth>800;
   st.forEach((s,i)=>{
@@ -50,6 +50,7 @@ function go(i){
   if(i<0||i>=secs.length||i===cur||lock)return;
   lock=true;cur=i;render();setTimeout(()=>lock=false,500);
 }
+let scatterData=null,scatterStarted=false;
 function render(){
   secs.forEach((s,i)=>{s.classList.toggle('active',i===cur);s.classList.toggle('run',i===cur)});
   const navSection=cur>=3&&cur<=5?3:cur===6?1:cur;
@@ -57,6 +58,7 @@ function render(){
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',+a.dataset.go===navSection));
   document.getElementById('count').textContent=`0${cur+1} / 0${MAIN}`;
   document.getElementById('hint').style.opacity=cur===MAIN-1?0:1;
+  if(cur===4&&scatterData&&!scatterStarted)drawScatter(scatterData);
 }
 function step(d){if(cur+d>=0&&cur+d<MAIN)go(cur+d)}
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(+a.dataset.go)}));
@@ -132,6 +134,8 @@ function drawRidge(data){
   for(let year=2019;year<=2025;year++)label(svg,x(year),316,String(year));
 }
 function drawScatter(data){
+  if(scatterStarted)return;
+  scatterStarted=true;
   const svg=chartSvg('scatter-chart','Scatter plot of mathematics papers by year and number of authors',760,330);
   const left=78,right=28,top=20,bottom=54;
   const groups=data.paper_author_counts;
@@ -149,6 +153,13 @@ function drawScatter(data){
     svg.append(svgEl('line',{x1:left,x2:760-right,y1:py,y2:py,class:'axis'}));
     label(svg,left-10,py+5,String(authors),'end');
   }
+  for(let year=minYear;year<=maxYear;year+=yearStep){
+    if(year!==maxYear&&maxYear-year<2)continue;
+    label(svg,x(year),300,String(year));
+  }
+  if((maxYear-minYear)%yearStep!==0)label(svg,x(maxYear),300,String(maxYear));
+  label(svg,18,150,'Authors per paper').setAttribute('transform','rotate(-90 18 150)');
+  label(svg,380,322,'Publication year');
   const canvas=document.createElement('canvas');
   canvas.className='scatter-points';
   canvas.setAttribute('aria-hidden','true');
@@ -161,20 +172,23 @@ function drawScatter(data){
   context.setTransform(pixelRatio,0,0,pixelRatio,0,0);
   context.fillStyle='rgba(244,218,64,.32)';
   const jitterStep=.618033988749895;
-  groups.forEach(group=>{
-    const seed=(group.year*31+group.authors*17)%997;
-    for(let index=0;index<group.papers;index++){
-      const jitter=((index*jitterStep+seed/997)%1)-.5;
-      context.fillRect(x(group.year+jitter*.8)-.65,y(group.authors)-.65,1.3,1.3);
+  let groupIndex=0;
+  function drawChunk(){
+    const start=performance.now();
+    while(groupIndex<groups.length){
+      const group=groups[groupIndex++];
+      const seed=(group.year*31+group.authors*17)%997;
+      const draws=Math.min(group.papers,250);
+      const py=y(group.authors)-.65;
+      for(let index=0;index<draws;index++){
+        const jitter=((index*jitterStep+seed/997)%1)-.5;
+        context.fillRect(x(group.year+jitter*.8)-.65,py,1.3,1.3);
+      }
+      if(performance.now()-start>8)break;
     }
-  });
-  for(let year=minYear;year<=maxYear;year+=yearStep){
-    if(year!==maxYear&&maxYear-year<2)continue;
-    label(svg,x(year),300,String(year));
+    if(groupIndex<groups.length)requestAnimationFrame(drawChunk);
   }
-  if((maxYear-minYear)%yearStep!==0)label(svg,x(maxYear),300,String(maxYear));
-  label(svg,18,150,'Authors per paper').setAttribute('transform','rotate(-90 18 150)');
-  label(svg,380,322,'Publication year');
+  requestAnimationFrame(drawChunk);
 }
 function quantile(values,fraction){
   const position=(values.length-1)*fraction,lower=Math.floor(position),upper=Math.ceil(position);
@@ -212,7 +226,11 @@ async function loadData(){
     if(!response.ok)throw new Error(`Dataset request failed (${response.status}).`);
     const data=await response.json();
     if(!Array.isArray(data.global)||!Array.isArray(data.paper_author_counts)||!data.paper_author_counts.length||!Array.isArray(data.universities)||data.universities.length!==3)throw new Error('The dataset is missing its global, paper-level, or university series.');
-    drawLine(data);drawRidge(data);drawScatter(data);drawBoxplot(data);
+    drawLine(data);drawRidge(data);drawBoxplot(data);
+    scatterData=data;
+    if(cur===4)drawScatter(data);
+    else if('requestIdleCallback'in window)requestIdleCallback(()=>drawScatter(data),{timeout:1500});
+    else setTimeout(()=>drawScatter(data),400);
     status.textContent=`OpenAlex data loaded · ${data.metadata.first_year}–${data.metadata.last_complete_year}`;
     status.classList.add('ready');
   }catch(error){
