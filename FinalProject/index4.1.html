@@ -796,16 +796,16 @@
       const at = (d,y) => d.find(q=>q[0]===y)[1];
 
       /* GRAFICO: problemi di Erdős risolti (capitolo 04).
-         Dati reali: crea data/erdos_problems.js con
-           window.ERDOS_PROBLEMS = [{number, title, year, tags:["..."], source:"curated"|"estimated"}, ...];
+         Dati reali: data/erdos_problems.js, prodotto da fetch_total_works.py, che definisce
+           window.ERDOS_DATA = { metadata:{undated}, problems:[{number, title, year, tags:[...], source:"curated"|"estimated"}] };
          Senza quel file vengono usati dati FITTIZI (e la fonte lo dichiara a schermo). */
       const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
       const ENODE = "#f4a09a"; // --accent-node
       const ERDOS = (function () {
-        const real = Array.isArray(window.ERDOS_PROBLEMS) && window.ERDOS_PROBLEMS.length > 0;
-        let problems = [];
-        if (real) problems = window.ERDOS_PROBLEMS.filter(p => Number.isFinite(p.year));
-        else {
+        const raw = window.ERDOS_DATA && Array.isArray(window.ERDOS_DATA.problems) ? window.ERDOS_DATA.problems.filter(p => Number.isFinite(p.year)) : [];
+        const real = raw.length > 0, undated = real ? (window.ERDOS_DATA.metadata && window.ERDOS_DATA.metadata.undated) || 0 : 0;
+        let problems = real ? raw : [];
+        if (!real) {
           let seed = 42; const rnd = () => (seed = (seed*1664525 + 1013904223) % 4294967296) / 4294967296;
           const tags = ["number theory","graph theory","combinatorics","additive combinatorics","geometry","analysis"];
           for (let n=1; n<=320; n++) {
@@ -820,7 +820,7 @@
         problems.forEach(p => { counts[p.year-y0]++; by[p.year-y0].push(p); });
         let run = 0; const avg = counts.map((c,i) => (run += c)/(i+1));
         const peak = Math.max(...counts), pi = counts.indexOf(peak);
-        return { real, problems, y0, y1, n, counts, by, avg, peak, pi, ymax:Math.max(4, Math.ceil(peak/4)*4) };
+        return { real, undated, problems, y0, y1, n, counts, by, avg, peak, pi, ymax:Math.max(4, Math.ceil(peak/4)*4) };
       })();
       const EX = i => 70 + (i+.5)*780/ERDOS.n, EY = v => 380 - v/ERDOS.ymax*340;
       const E_STEP = 340/ERDOS.ymax, E_R = Math.min(3.6, E_STEP*.42, 780/ERDOS.n*.42);
@@ -885,8 +885,8 @@
           ["Who leads in 2026", `The same two countries hold ${top2(2)}% of the top-10 total.`, () => countries(1)]
         ]},
         results: { src: ERDOS.real
-            ? "Source: Erdős Problems database (erdosproblems.com). Hover over a dot to see which problem it is."
-            : "Illustrative placeholder data, not the real Erdős Problems database. Add data/erdos_problems.js to show real problems.", steps:[
+            ? "Source: Erdős Problems database (erdosproblems.com, teorth/erdosproblems). Solution years are estimated from cited references" + (ERDOS.undated ? "; " + fmt(ERDOS.undated) + " solved problems have no identifiable year and are not shown." : ".")
+            : "Illustrative placeholder data, not the real Erdős Problems database. Run fetch_total_works.py to create data/erdos_problems.js with the real problems.", steps:[
           ["One dot per solved problem", `${fmt(ERDOS.problems.length)} problems recorded as solved between ${ERDOS.y0} and ${ERDOS.y1}, each stacked in the year it was solved. Hover over a dot to see which one.`, q => erdos(0,q)],
           ["Counting the dots", `The line follows the height of each column: problems solved per year. The busiest year is ${ERDOS.y0+ERDOS.pi}, with ${ERDOS.peak}.`, q => erdos(1,q)],
           ["The running average", `Total solved up to each year divided by the years elapsed since ${ERDOS.y0}: it reaches ${ERDOS.avg[ERDOS.n-1].toFixed(1)} per year by ${ERDOS.y1}.`, q => erdos(2,q)]
