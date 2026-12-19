@@ -4,7 +4,7 @@
 Uso:  python fetch_total_works.py        (opzionale: OPENALEX_API_KEY, OPENALEX_MAILTO)
 Per la parte Erdős serve PyYAML:  pip install pyyaml
 Ogni parte è indipendente: se una fallisce, l'altra viene comunque scritta."""
-import html, json, os, pathlib, re, time, urllib.parse, urllib.request
+import collections, html, json, os, pathlib, re, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 DATA = pathlib.Path(__file__).parent / "data"
@@ -41,6 +41,7 @@ def fetch_total_works():
 ERDOS_YAML = "https://raw.githubusercontent.com/teorth/erdosproblems/main/data/problems.yaml"
 ERDOS_PAGE = "https://www.erdosproblems.com/{number}"
 ERDOS_SOLVED = {"proved", "disproved", "solved"}
+ERDOS_BASELINE = "2025-08-31"                     # data dell'importazione iniziale del database: gli aggiornamenti successivi sono cambi di stato reali
 ERDOS_WORKERS = 8                                  # pagine scaricate in parallelo
 ERDOS_CACHE = DATA / "erdos_cache.json"            # {numero: anno|null}, evita di rileggere le pagine
 ERDOS_OVERRIDES = DATA / "erdos_overrides.json"    # correzioni manuali: {"728": {"year": 2025, "title": "..."}}
@@ -117,24 +118,33 @@ def fetch_erdos():
         number = str(entry.get("number", "")).strip()
         status = entry.get("status")
         state = status.get("state") if isinstance(status, dict) else status
+        updated = status.get("last_update") if isinstance(status, dict) else entry.get("last_update")
+        updated = updated.isoformat()[:10] if hasattr(updated, "isoformat") else (str(updated)[:10] if updated else None)
         if number.isdigit() and str(state or "").split("(")[0].strip().lower() in ERDOS_SOLVED:
-            solved.append((number, entry))
+            solved.append((number, entry, updated))
 
-    needed = [n for n, _ in solved if not overrides.get(n, {}).get("year")]
+    # Problemi il cui stato è cambiato DOPO l'importazione iniziale: l'anno dell'aggiornamento è affidabile
+    # (e corregge sia i problemi senza anno sia quelli datati col vecchio articolo citato nella pagina).
+    recent = {n: int(u[:4]) for n, _, u in solved if u and u > ERDOS_BASELINE}
+    dates = collections.Counter(u for _, _, u in solved)
+    print(f"Date di aggiornamento più frequenti: {dates.most_common(3)}")
+    print(f"{len(recent)} problemi aggiornati dopo il {ERDOS_BASELINE}: uso l'anno dell'aggiornamento.")
+
+    needed = [n for n, _, _ in solved if not overrides.get(n, {}).get("year") and n not in recent]
     print(f"Stimo l'anno di risoluzione da {len(needed)} pagine (poi in cache)…")
     guessed = estimated_years(needed)
 
     problems, undated = [], 0
-    for number, entry in solved:
+    for number, entry, updated in solved:
         override = overrides.get(number, {})
         curated = override.get("year")
-        year = int(curated) if curated else guessed.get(number)
+        year = int(curated) if curated else (recent.get(number) or guessed.get(number))
         if year is None:
             undated += 1
             continue
         problems.append({"number": int(number), "title": override.get("title") or f"Erdős Problem #{number}",
                          "year": year, "tags": [str(t) for t in (entry.get("tags") or [])],
-                         "source": "curated" if curated else "estimated"})
+                         "source": "curated" if curated else ("database" if number in recent else "estimated")})
     if not problems:
         raise RuntimeError("Nessun problema risolto trovato: il formato del database potrebbe essere cambiato.")
     problems.sort(key=lambda p: (p["year"], p["number"]))
