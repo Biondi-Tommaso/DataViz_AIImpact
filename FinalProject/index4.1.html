@@ -885,7 +885,7 @@
           ["Who leads in 2026", `The same two countries hold ${top2(2)}% of the top-10 total.`, () => countries(1)]
         ]},
         results: { src: ERDOS.real
-            ? "Source: Erdős Problems database (erdosproblems.com, teorth/erdosproblems). " + (ERDOS.fromDb ? "Years come from the database update date for " + fmt(ERDOS.fromDb) + " problems changed after 31 Aug 2025, and are estimated from cited references for the rest" : "Solution years are estimated from cited references") + (ERDOS.undated ? "; " + fmt(ERDOS.undated) + " solved problems have no identifiable year and are not shown." : ".")
+            ? "Source: Erdős Problems database (erdosproblems.com, teorth/erdosproblems). " + (ERDOS.fromDb ? "Years come from the date of the last status change in the database for " + fmt(ERDOS.fromDb) + " problems changed after 31 Aug 2025, and are estimated from cited references for the rest" : "Solution years are estimated from cited references") + (ERDOS.undated ? "; " + fmt(ERDOS.undated) + " solved problems have no identifiable year and are not shown." : ".")
             : "Illustrative placeholder data, not the real Erdős Problems database. Run fetch_total_works.py to create data/erdos_problems.js with the real problems.", steps:[
           ["One dot per solved problem", `${fmt(ERDOS.problems.length)} problems recorded as solved between ${ERDOS.y0} and ${ERDOS.y1}, each stacked in the year it was solved. Hover over a dot to see which one.`, q => erdos(0,q)],
           ["Counting the dots", `The line follows the height of each column: problems solved per year. The busiest year is ${ERDOS.y0+ERDOS.pi}, with ${ERDOS.peak}.`, q => erdos(1,q)],

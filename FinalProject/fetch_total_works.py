@@ -116,7 +116,9 @@ def fetch_erdos():
     solved = []
     for entry in entries:
         number = str(entry.get("number", "")).strip()
-        status = entry.get("status")
+        # informal_status = stato matematico del problema. "status" cambia anche quando viene aggiunta o
+        # aggiornata la formalizzazione in Lean: con quello centinaia di problemi finivano nel 2026.
+        status = entry.get("informal_status") or entry.get("status")
         state = status.get("state") if isinstance(status, dict) else status
         updated = status.get("last_update") if isinstance(status, dict) else entry.get("last_update")
         updated = updated.isoformat()[:10] if hasattr(updated, "isoformat") else (str(updated)[:10] if updated else None)
