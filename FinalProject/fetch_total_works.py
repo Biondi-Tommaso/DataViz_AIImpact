@@ -41,7 +41,8 @@ def fetch_total_works():
 ERDOS_YAML = "https://raw.githubusercontent.com/teorth/erdosproblems/main/data/problems.yaml"
 ERDOS_PAGE = "https://www.erdosproblems.com/{number}"
 ERDOS_SOLVED = {"proved", "disproved", "solved"}
-ERDOS_BASELINE = "2025-08-31"                     # data dell'importazione iniziale del database: gli aggiornamenti successivi sono cambi di stato reali
+ERDOS_BASELINE = "2025-08-31"                     # data dell'importazione iniziale del database
+ERDOS_BULK_MAX = 5                                # una data condivisa da più problemi è un aggiornamento di massa, non una soluzione
 ERDOS_WORKERS = 8                                  # pagine scaricate in parallelo
 ERDOS_CACHE = DATA / "erdos_cache.json"            # {numero: anno|null}, evita di rileggere le pagine
 ERDOS_OVERRIDES = DATA / "erdos_overrides.json"    # correzioni manuali: {"728": {"year": 2025, "title": "..."}}
@@ -116,23 +117,22 @@ def fetch_erdos():
     solved = []
     for entry in entries:
         number = str(entry.get("number", "")).strip()
-        # informal_status = stato matematico del problema. "status" cambia anche quando viene aggiunta o
-        # aggiornata la formalizzazione in Lean: con quello centinaia di problemi finivano nel 2026.
-        status = entry.get("informal_status") or entry.get("status")
+        status = entry.get("status")
         state = status.get("state") if isinstance(status, dict) else status
         updated = status.get("last_update") if isinstance(status, dict) else entry.get("last_update")
         updated = updated.isoformat()[:10] if hasattr(updated, "isoformat") else (str(updated)[:10] if updated else None)
         if number.isdigit() and str(state or "").split("(")[0].strip().lower() in ERDOS_SOLVED:
             solved.append((number, entry, updated))
 
-    # Problemi il cui stato è cambiato DOPO l'importazione iniziale: l'anno dell'aggiornamento è affidabile
-    # (e corregge sia i problemi senza anno sia quelli datati col vecchio articolo citato nella pagina).
-    recent = {n: int(u[:4]) for n, _, u in solved if u and u > ERDOS_BASELINE}
+    # La data di aggiornamento del database serve SOLO come ripiego, e solo se è una data "isolata":
+    # dopo l'importazione iniziale e condivisa da pochi problemi (le date condivise da molti sono aggiornamenti di massa).
     dates = collections.Counter(u for _, _, u in solved)
-    print(f"Date di aggiornamento più frequenti: {dates.most_common(3)}")
-    print(f"{len(recent)} problemi aggiornati dopo il {ERDOS_BASELINE}: uso l'anno dell'aggiornamento.")
+    print(f"Date di aggiornamento più frequenti: {dates.most_common(5)}")
+    recent = {n: int(u[:4]) for n, _, u in solved if u and u > ERDOS_BASELINE and dates[u] <= ERDOS_BULK_MAX}
+    bulk = sum(1 for _, _, u in solved if u and u > ERDOS_BASELINE and dates[u] > ERDOS_BULK_MAX)
+    print(f"{len(recent)} problemi con data di aggiornamento isolata (ripiego); {bulk} ignorati perché in date di massa.")
 
-    needed = [n for n, _, _ in solved if not overrides.get(n, {}).get("year") and n not in recent]
+    needed = [n for n, _, _ in solved if not overrides.get(n, {}).get("year")]
     print(f"Stimo l'anno di risoluzione da {len(needed)} pagine (poi in cache)…")
     guessed = estimated_years(needed)
 
@@ -140,13 +140,13 @@ def fetch_erdos():
     for number, entry, updated in solved:
         override = overrides.get(number, {})
         curated = override.get("year")
-        year = int(curated) if curated else (recent.get(number) or guessed.get(number))
+        year = int(curated) if curated else (guessed.get(number) or recent.get(number))
         if year is None:
             undated += 1
             continue
         problems.append({"number": int(number), "title": override.get("title") or f"Erdős Problem #{number}",
                          "year": year, "tags": [str(t) for t in (entry.get("tags") or [])],
-                         "source": "curated" if curated else ("database" if number in recent else "estimated")})
+                         "source": "curated" if curated else ("estimated" if guessed.get(number) else "database")})
     if not problems:
         raise RuntimeError("Nessun problema risolto trovato: il formato del database potrebbe essere cambiato.")
     problems.sort(key=lambda p: (p["year"], p["number"]))
