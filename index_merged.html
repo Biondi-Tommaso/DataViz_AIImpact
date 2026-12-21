@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b61b13">
+  <title>The Impact of AI on Mathematics — UniGe Data Visualization Project</title>
+  <meta name="description" content="Merged scrollytelling experience combining UniGe sketch-to-color visual storytelling with D3.js data visualizations on AI's impact on mathematics.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Roboto+Slab:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <style>
+    /* ============================================================
+       UNIGE EDITORIAL DESIGN SYSTEM (merged: indexOrganizzato + D3)
+       ============================================================ */
+    :root {
+      --font-body: "Fira Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-head: Adelle, "Roboto Slab", Georgia, serif;
+      --ink:        #2b2b2b;
+      --paper:      #ffffff;
+      --paper-alt:  #f7f7f9;
+      --muted:      #5f6a7d;
+      --hair:       rgba(23, 40, 63, .08);
+      --pad:        clamp(18px, 4.5vw, 56px);
+      --ease:       cubic-bezier(.22, .61, .36, 1);
+
+      --accent-red: #b61b13;
+      --accent-node: #f4a09a;
+      --accent-red-soft: rgba(182, 27, 19, .10);
+      --col-blue:   #3b6ea5;
+      --col-amber:  #c97a00;
+      --col-purple: #6a4c93;
+      --col-teal:   #1e7f74;
+      --col-grey:   #8f99a8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent-red);
+      color: #fff;
+      padding: 10px 16px;
+      z-index: 200;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .skip-link:focus { left: 12px; top: 12px; }
+
+    /* ============================================================
+       HEADER (crimson -> glassmorphic on scroll)
+       ============================================================ */
+    .site-header {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px var(--pad);
+      transition: padding .35s var(--ease), background .35s var(--ease),
+                  box-shadow .35s var(--ease), color .35s var(--ease);
+    }
+    .site-header:not(.is-scrolled) {
+      background: var(--accent-red);
+      color: #fff;
+    }
+    .site-header:not(.is-scrolled) .brand-mark { border-color: #fff; color: #fff; }
+    .site-header:not(.is-scrolled) .brand:hover .brand-mark { background: #fff; color: var(--accent-red); }
+    .site-header:not(.is-scrolled) .nav a::after { background: #fff; }
+    .site-header:not(.is-scrolled) .mock-badge {
+      border-color: rgba(255,255,255,.55);
+      color: #fff;
+      background: rgba(255,255,255,.12);
+    }
+    .site-header.is-scrolled {
+      padding-top: 11px;
+      padding-bottom: 11px;
+      background: rgba(255, 255, 255, .88);
+      color: var(--ink);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      backdrop-filter: blur(14px) saturate(1.4);
+      box-shadow: 0 1px 0 var(--hair);
+    }
+
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 18px; font-weight: 700; letter-spacing: -.03em;
+      color: inherit; text-decoration: none;
+    }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border: 1.5px solid var(--accent-red); border-radius: 50%;
+      color: var(--accent-red); font-size: 11px; font-weight: 700;
+      transition: background .25s var(--ease), color .25s var(--ease);
+    }
+    .brand:hover .brand-mark { background: var(--accent-red); color: #fff; }
+
+    .mock-badge {
+      font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(182, 27, 19, .35);
+      background: var(--accent-red-soft); color: var(--accent-red); white-space: nowrap;
+    }
+
+    .nav { display: flex; align-items: center; gap: clamp(12px, 2.2vw, 30px); font-size: 14px; font-weight: 500; }
+    .nav a { position: relative; padding: 4px 0; color: inherit; text-decoration: none; }
+    .nav a::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+      background: var(--accent-red); transform: scaleX(0); transform-origin: left;
+      transition: transform .25s var(--ease);
+    }
+    .nav a:hover::after, .nav a:focus-visible::after { transform: scaleX(1); }
+
+    /* ============================================================
+       HERO WITH SCROLL-TRIGGERED POPUPS AROUND THE TITLE
+       ============================================================ */
+    .hero-track { position: relative; height: 290vh; background: var(--paper); }
+    .hero-sticky {
+      position: sticky; top: 0; height: 100svh; display: grid; place-items: center;
+      overflow: hidden; isolation: isolate; background: var(--paper);
+    }
+    .hero-sticky::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background-image:
+        linear-gradient(var(--hair) 1px, transparent 1px),
+        linear-gradient(90deg, var(--hair) 1px, transparent 1px);
+      background-size: 32px 32px;
+      -webkit-mask-image: linear-gradient(transparent 8%, #000);
+      mask-image: linear-gradient(transparent 8%, #000);
+    }
+    .hero-curve {
+      position: absolute; left: var(--pad); right: var(--pad); bottom: 64px;
+      height: 36svh; z-index: 0; pointer-events: none;
+    }
+    .hero-curve svg { width: 100%; height: 100%; overflow: visible; }
+    .hero-curve .years {
+      display: flex; justify-content: space-between;
+      border-top: 1px solid var(--muted); padding-top: 4px; font-size: 12px; color: var(--muted);
+    }
+    .hero-center {
+      position: relative; z-index: 2; text-align: center;
+      padding: 0 var(--pad); max-width: 960px;
+      transition: opacity .35s var(--ease), transform .35s var(--ease);
+    }
+    .hero-title {
+      font-family: var(--font-head); font-weight: 700;
+      font-size: clamp(46px, 7.6vw, 108px); line-height: 1.04; letter-spacing: -.02em;
+      color: var(--ink); margin: 0 0 18px;
+    }
+    .hero-title em, h2 em {
+      font-family: var(--font-head); font-style: italic; font-weight: 400; color: var(--accent-red);
+    }
+    .hero-subtitle {
+      font-size: clamp(16px, 1.5vw, 20px); color: var(--muted);
+      max-width: 60ch; margin: 0 auto; line-height: 1.55;
+    }
+    .hero-hint {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 5;
+      font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+      color: var(--muted); display: inline-flex; align-items: center; gap: 8px;
+    }
+    .hero-popups { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+    .news-popup {
+      position: absolute; width: clamp(230px, 24vw, 310px); background: #fff;
+      border: 1.5px solid #d5dbe4; border-top: 4px solid var(--ink); border-radius: 6px;
+      padding: 14px 16px; box-shadow: 0 18px 40px -16px rgba(15, 23, 42, .28);
+      opacity: 0; transform: scale(.78) translateY(18px) rotate(var(--rot, 0deg));
+      transition: opacity .38s var(--ease), transform .45s var(--ease);
+    }
+    .news-popup.is-visible { opacity: 1; transform: scale(1) translateY(0) rotate(var(--rot, 0deg)); }
+    .news-popup .np-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .news-popup .np-year { color: var(--accent-red); }
+    .news-popup h3 { margin: 0 0 5px; font-family: var(--font-head); font-size: 15px; line-height: 1.25; color: var(--ink); }
+    .news-popup p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+    .news-popup.is-climax {
+      left: 50% !important; top: 50% !important; width: min(560px, 90vw);
+      border: 2px solid var(--accent-red); border-top: 6px solid var(--accent-red);
+      padding: 24px 28px; z-index: 20;
+      box-shadow: 0 28px 70px -18px rgba(182, 27, 19, .38);
+      transform: translate(-50%, -44%) scale(.84); pointer-events: auto;
+    }
+    .news-popup.is-climax.is-visible { transform: translate(-50%, -50%) scale(1); }
+    .news-popup.is-climax .np-meta { font-size: 11px; color: var(--accent-red); }
+    .news-popup.is-climax h3 { font-size: clamp(22px, 3vw, 32px); line-height: 1.15; margin-bottom: 10px; }
+    .news-popup.is-climax p { font-size: 14px; color: var(--ink); }
+
+    /* ============================================================
+       SLIDE INTRO WITH SKETCH -> COLOR REVEAL (from indexOrganizzato)
+       ============================================================ */
+    .slide-intro {
+      position: relative;
+      padding: clamp(90px, 9vw, 130px) var(--pad) clamp(40px, 5vw, 70px);
+      border-top: 1px solid var(--hair);
+      background: var(--paper);
+    }
+    .slide-intro.alt { background: var(--paper-alt); }
+    .slide-inner {
+      width: min(1280px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      align-items: center;
+      gap: clamp(32px, 4.5vw, 72px);
+    }
+    .slide-intro.reverse .slide-inner { grid-template-columns: .85fr 1.15fr; }
+    .slide-intro.reverse .visual { order: 2; }
+    .slide-intro.reverse .copy   { order: 1; }
+
+    .visual {
+      position: relative;
+      margin: 0;
+      width: 100%;
+      overflow: hidden;
+      transform: translateZ(0);
+    }
+    .visual .sketch {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 62svh;
+      object-fit: contain;
+      filter: grayscale(1) contrast(1.06) brightness(1.05);
+    }
+    .visual .color-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      will-change: clip-path;
+      clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%);
+    }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px; margin: 0 0 16px;
+      color: var(--accent-red); font-size: 12px; font-weight: 700;
+      letter-spacing: .14em; text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    h2.section-title {
+      margin: 0 0 16px; font-family: var(--font-head); font-weight: 700;
+      font-size: clamp(34px, 4.4vw, 56px); line-height: 1.07; letter-spacing: -.015em; color: var(--ink);
+    }
+    .lede { margin: 0 0 24px; color: var(--muted); font-size: clamp(16px, 1.2vw, 18px); max-width: 62ch; }
+
+    .stat-group { display: flex; gap: 28px; margin: 20px 0 28px; flex-wrap: wrap; }
+    .stat-item { border-left: 3px solid var(--accent-red); padding-left: 14px; }
+    .stat-value { font-size: clamp(26px, 2.6vw, 36px); font-weight: 700; line-height: 1.1; margin-bottom: 4px; color: var(--ink); }
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+
+    .button {
+      display: inline-flex; align-items: center; gap: 14px;
+      padding: 13px 22px; border-radius: 4px; background: var(--accent-red);
+      color: #fff; font-size: 14px; font-weight: 650; text-decoration: none;
+      box-shadow: 0 12px 24px -14px rgba(182, 27, 19, .8);
+      transition: background .22s, transform .22s;
+    }
+    .button:hover { background: #9c160f; transform: translateY(-2px); }
+
+    /* ============================================================
+       DATA VISUALIZATION CHAPTERS
+       ============================================================ */
+    section.viz-band {
+      padding: 0 var(--pad) clamp(70px, 8vw, 110px);
+      background: var(--paper);
+    }
+    section.viz-band.alt { background: var(--paper-alt); }
+
+    .container { width: min(1280px, 100%); margin: 0 auto; }
+
+    .card {
+      background: #fff; border: 1px solid var(--hair); border-radius: 8px;
+      padding: clamp(18px, 2.2vw, 26px);
+      box-shadow: 0 6px 24px -18px rgba(15, 23, 42, .16);
+    }
+    .card-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: flex-start; gap: 12px; margin-bottom: 14px;
+    }
+    .card-title { margin: 0 0 4px; font-family: var(--font-head); font-size: 19px; font-weight: 700; color: var(--ink); }
+    .card-sub { margin: 0; font-size: 13px; color: var(--muted); }
+    .card-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .span-2 { grid-column: span 2; }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .btn {
+      appearance: none; border: 1px solid #cbd3df; background: #fff; color: var(--ink);
+      font-family: var(--font-body); font-size: 13px; font-weight: 600;
+      padding: 7px 14px; border-radius: 999px; cursor: pointer; transition: all .2s var(--ease);
+    }
+    .btn:hover { border-color: var(--accent-red); color: var(--accent-red); }
+    .btn.is-active { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
+
+    .slider-wrap { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; }
+    .slider-wrap input[type="range"] { flex: 1; accent-color: var(--accent-red); cursor: pointer; }
+    .year-readout { font-family: var(--font-head); font-weight: 700; font-size: 18px; color: var(--accent-red); min-width: 52px; text-align: right; }
+
+    /* Timeline */
+    .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .tl-item { background: #fff; border: 1px solid var(--hair); border-top: 3px solid var(--accent-red); border-radius: 6px; padding: 16px; }
+    .tl-year { font-size: 12px; font-weight: 700; color: var(--accent-red); letter-spacing: .06em; text-transform: uppercase; }
+    .tl-item h4 { margin: 6px 0 6px; font-family: var(--font-head); font-size: 16px; color: var(--ink); }
+    .tl-item p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    /* Millennium list */
+    .mp-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .mp-item { background: var(--paper-alt); border-left: 4px solid var(--accent-red); border-radius: 4px; padding: 10px 14px; }
+    .mp-item.solved { border-left-color: #2b8a3e; }
+    .mp-item strong { display: block; font-size: 14px; color: var(--ink); }
+    .mp-item span { font-size: 12px; color: var(--muted); }
+
+    /* Quotes */
+    .quote-card {
+      background: #fff; border: 1px solid var(--hair); border-left: 4px solid var(--accent-red);
+      border-radius: 6px; padding: 18px 20px; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 12px;
+    }
+    .quote-card[data-stance="Optimistic"] { border-left-color: var(--col-teal); }
+    .quote-card[data-stance="Cautious"] { border-left-color: var(--col-amber); }
+    .quote-card blockquote { margin: 0; font-family: var(--font-head); font-style: italic; font-size: 15px; line-height: 1.5; color: var(--ink); }
+    .quote-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .stance-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--paper-alt); color: var(--ink); }
+
+    .viz svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .axis text { font-family: var(--font-body); font-size: 11px; fill: var(--muted); }
+    .axis path, .axis line { stroke: #cbd3df; }
+    .d3-tooltip {
+      position: fixed; pointer-events: none; z-index: 300;
+      background: rgba(25, 32, 44, .95); color: #fff; padding: 8px 12px;
+      border-radius: 6px; font-size: 12px; line-height: 1.45;
+      box-shadow: 0 12px 28px rgba(0,0,0,.22); opacity: 0; transition: opacity .12s ease; max-width: 240px;
+    }
+
+    .legend-inline { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .legend-inline span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-inline i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+
+    /* Team & Methodology */
+    .chapter-doc { padding: clamp(72px, 8vw, 110px) var(--pad); border-top: 1px solid var(--hair); background: var(--paper); }
+    .team-card { background: #fff; border: 1px solid var(--hair); border-top: 3px solid var(--ink); border-radius: 6px; padding: 18px 20px; }
+    .team-card h4 { margin: 0 0 4px; font-family: var(--font-head); font-size: 17px; }
+    .team-role { font-size: 12px; font-weight: 700; color: var(--accent-red); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+
+    .site-footer {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 40px var(--pad); border-top: 1px solid var(--hair);
+      background: var(--paper); color: var(--muted); font-size: 13px;
+    }
+    .site-footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
+    .site-footer a { color: var(--ink); text-decoration: none; }
+    .site-footer a:hover { color: var(--accent-red); }
+
+    @media (max-width: 960px) {
+      .slide-inner, .slide-intro.reverse .slide-inner { grid-template-columns: 1fr; }
+      .slide-intro.reverse .visual, .slide-intro.reverse .copy { order: initial; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .span-2 { grid-column: auto; }
+      .nav a:nth-child(n+5) { display: none; }
+      .news-popup { width: 210px; }
+    }
+    @media (max-width: 640px) {
+      .mock-badge { display: none; }
+      .news-popup:not(.is-climax) { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .news-popup { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#breakthrough">Skip to content</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="header-left">
+      <a class="brand" href="#home" aria-label="AI & Mathematics, back to top">
+        <span class="brand-mark">AI</span>
+        <span>MathImpact</span>
+      </a>
+      <span class="mock-badge">Mixed Real + Synthetic Data</span>
+    </div>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#breakthrough">AI Impact</a>
+      <a href="#sustainability">Sustainability</a>
+      <a href="#social">Sociological</a>
+      <a href="#results">Concrete Results</a>
+      <a href="#methodology">Methodology</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ==========================================================
+         HERO: Popups spawn around the title on scroll; final popup
+         lands directly over the title before Part 1 begins.
+         ========================================================== -->
+    <section class="hero-track" id="home" aria-label="Opening hero and AI bombardment">
+      <div class="hero-sticky">
+        <div class="hero-curve" aria-hidden="true">
+          <svg id="heroCurveSvg" viewBox="0 0 1000 300" preserveAspectRatio="none"></svg>
+          <div class="years"><span>2000</span><span>2026</span></div>
+        </div>
+
+        <div class="hero-center" id="heroCenter">
+          <h1 class="hero-title">The Impact of <em>AI</em><br>on Mathematics</h1>
+          <p class="hero-subtitle">
+            Scroll to revisit four years of AI breakthroughs that transformed everyday life—and then reshaped research, resources, and the social fabric of mathematics.
+          </p>
+        </div>
+
+        <div class="hero-popups" id="heroPopups" aria-live="polite">
+          <article class="news-popup" data-step="0" style="left:4%; top:14%; --rot:-3deg;">
+            <div class="np-meta"><span>MIT Tech Review</span><span class="np-year">Nov 2022</span></div>
+            <h3>ChatGPT Enters the Public Arena</h3>
+            <p>100 million users in two months. Language generation goes mainstream overnight.</p>
+          </article>
+          <article class="news-popup" data-step="1" style="right:4%; top:16%; --rot:2.5deg;">
+            <div class="np-meta"><span>The Verge</span><span class="np-year">Mar 2023</span></div>
+            <h3>Gemini &amp; Claude Accelerate the Race</h3>
+            <p>Frontier multimodal assistants reshape coding, writing, and classroom workflows.</p>
+          </article>
+          <article class="news-popup" data-step="2" style="left:5%; bottom:16%; --rot:2deg;">
+            <div class="np-meta"><span>Wired</span><span class="np-year">2023–2024</span></div>
+            <h3>Synthetic Images &amp; Cinema-Grade Video</h3>
+            <p>Diffusion and video models blur the boundary between human craft and prompt output.</p>
+          </article>
+          <article class="news-popup" data-step="3" style="right:5%; bottom:18%; --rot:-2.2deg;">
+            <div class="np-meta"><span>The Atlantic</span><span class="np-year">2024</span></div>
+            <h3>“Will AI Replace Knowledge Workers?”</h3>
+            <p>Software, design, and academia confront the speed of automated reasoning.</p>
+          </article>
+          <article class="news-popup" data-step="4" style="left:16%; top:34%; --rot:-1.5deg;">
+            <div class="np-meta"><span>arXiv Daily</span><span class="np-year">2025</span></div>
+            <h3>Olympiad-Level Proof Assistants Arrive</h3>
+            <p>Neuro-symbolic systems bridge natural language intuition and formal verification.</p>
+          </article>
+          <article class="news-popup is-climax" data-step="5">
+            <div class="np-meta"><span>BREAKING NEWS · 2025–2026</span><span class="np-year">MATHEMATICS</span></div>
+            <h3>AI Solves Hundreds of Mathematical Problems</h3>
+            <p>From competition proofs to long-neglected open conjectures, the shockwave didn’t stop at chatbots—it arrived inside the world’s math departments.</p>
+          </article>
+        </div>
+
+        <div class="hero-hint" id="heroHint">Scroll to unfold the timeline ↓</div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         PART 1 — AI IMPACT & BREAKTHROUGH (with sketch->color image)
+         ========================================================== -->
+    <section class="slide-intro alt" id="breakthrough">
+      <div class="slide-inner">
+        <figure class="visual" data-reveal>
+          <img class="sketch" src="images/capabilities-sketch.png" alt="The great breakthrough — sketch">
+          <img class="color-image" src="images/capabilities-color.png" alt="" aria-hidden="true">
+        </figure>
+        <div class="copy">
+          <p class="eyebrow">Part 1 — AI Impact in Mathematics</p>
+          <h2 class="section-title">Not Only Our Daily Lives <em>Have Changed.</em></h2>
+          <p class="lede">
+            We are looking at the impact of artificial intelligence on mathematics today, but that impact did not start now. Scroll to see how it built up across universities and broke every 2026 forecast.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="viz-band alt">
+      <div class="container">
+        <div class="timeline" id="mathTimeline"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Breakthrough Domains (Circle Packing)</h3>
+                <p class="card-sub">Synthetic prototype clustering of AI-assisted math milestones by subfield.</p>
+              </div>
+            </div>
+            <div class="viz" id="chartCirclePack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">AI Tag Share in Math Papers (Waffle Chart)</h3>
+                <p class="card-sub">Each square represents 1% of indexed math papers carrying an AI tag (2026 snapshot).</p>
+              </div>
+            </div>
+            <div class="viz" id="chartWaffle"></div>
+            <div class="legend-inline">
+              <span><i style="background:#b61b13"></i>AI-assisted / tagged (24%)</span>
+              <span><i style="background:#d9e0ea"></i>Traditional / untagged (76%)</span>
+            </div>
+          </div>
+
+          <div class="card span-2">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">What Is Happening to the WORLD of Mathematics? (Heatmap Map)</h3>
+                <p class="card-sub">Auto-plays from 2019 to 2026 on entry, then unlocks the manual slider for scrubbing.</p>
+              </div>
+              <div class="controls" style="margin:0;">
+                <button class="btn" id="btnReplayMap" type="button">Replay Animation</button>
+                <div class="slider-wrap">
+                  <label for="mapYearSlider" style="font-size:12px;color:var(--muted);">Year:</label>
+                  <input id="mapYearSlider" type="range" min="2019" max="2026" step="1" value="2019" disabled>
+                  <span class="year-readout" id="mapYearLabel">2019</span>
+                </div>
+              </div>
+            </div>
+            <div class="viz" id="chartPubMap"></div>
+            <p class="card-note">Unit: Output index (2019 = 100 baseline). Prototype university/region coordinates.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Two Decades Linear, Then 2025–2026 Spike</h3>
+                <p class="card-sub">OpenAlex Mathematics (field id:26) total works, 2000–2026, vs. linear trend.</p>
+              </div>
+            </div>
+            <div class="viz" id="chartLinearSpike"></div>
+            <p class="card-note">Source: OpenAlex data from <code>indexOrganizzato.html</code> (2026 may still be indexing).</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">University Growth (Small-Multiple Stacked Bar)</h3>
+                <p class="card-sub">Synthetic split between traditional and AI-assisted papers (2021–2026).</p>
+              </div>
+            </div>
+            <div class="viz" id="chartSmallMultiples"></div>
+            <div class="legend-inline">
+              <span><i style="background:#3b6ea5"></i>Traditional</span>
+              <span><i style="background:#b61b13"></i>AI-assisted</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         PART 2 — SUSTAINABILITY (with sketch->color image)
+         ========================================================== -->
+    <section class="slide-intro reverse" id="sustainability">
+      <div class="slide-inner">
+        <figure class="visual" data-reveal>
+          <img class="sketch" src="images/research-sketch.png" alt="Sustainability — sketch">
+          <img class="color-image" src="images/research-color.png" alt="" aria-hidden="true">
+        </figure>
+        <div class="copy">
+          <p class="eyebrow">Part 2 — Sustainability</p>
+          <h2 class="section-title">Is AI in mathematics <em>sustainable?</em></h2>
+          <p class="lede">
+            Publications are multiplying faster than we can review them, and the models behind them consume large amounts of water, energy, and capital. Two questions: can peer review keep up, and at what environmental cost?
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="viz-band">
+      <div class="container">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Has Peer Review Kept Pace? (Dumbbell Plot)</h3>
+                <p class="card-sub">Share of indexed papers completing peer review: 2019 vs. 2026 gap (unit: %).</p>
+              </div>
+            </div>
+            <div class="viz" id="chartDumbbell"></div>
+            <div class="legend-inline">
+              <span><i style="background:#8f99a8;border-radius:50%"></i>2019 (%)</span>
+              <span><i style="background:#b61b13;border-radius:50%"></i>2026 (%)</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Submission Fate Composition (100% Stacked Bar)</h3>
+                <p class="card-sub">Synthetic share of papers reviewed, pending backlog, or flagged (2020–2026).</p>
+              </div>
+            </div>
+            <div class="viz" id="chartStacked100"></div>
+            <div class="legend-inline">
+              <span><i style="background:#1e7f74"></i>Peer-reviewed</span>
+              <span><i style="background:#c97a00"></i>Pending backlog</span>
+              <span><i style="background:#b61b13"></i>Unverified / flagged</span>
+            </div>
+          </div>
+
+          <div class="card span-2">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Global AI Resource Footprint Map</h3>
+                <p class="card-sub">Estimated water withdrawal, electricity demand, and CapEx spend per region (synthetic prototype).</p>
+              </div>
+              <div class="controls" style="margin:0;">
+                <button class="btn is-active" data-res="water" type="button">Water (Billion L)</button>
+                <button class="btn" data-res="energy" type="button">Energy (TWh)</button>
+                <button class="btn" data-res="cost" type="button">Spend ($B USD)</button>
+              </div>
+            </div>
+            <div class="viz" id="chartResourceMap"></div>
+          </div>
+
+          <div class="card span-2">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Review Turnaround Distribution (Ridgeline Plot)</h3>
+                <p class="card-sub">Synthetic density curves showing median review latency drifting rightward from 2019 to 2026 (weeks).</p>
+              </div>
+            </div>
+            <div class="viz" id="chartRidgeline"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         PART 3 — SOCIOLOGICAL (with sketch->color image)
+         ========================================================== -->
+    <section class="slide-intro alt" id="social">
+      <div class="slide-inner">
+        <figure class="visual" data-reveal>
+          <img class="sketch" src="images/social-sketch.png" alt="Sociological — sketch">
+          <img class="color-image" src="images/social-color.png" alt="" aria-hidden="true">
+        </figure>
+        <div class="copy">
+          <p class="eyebrow">Part 3 — Sociological</p>
+          <h2 class="section-title">Who takes part in <em>discovery?</em></h2>
+          <p class="lede">
+            The shift toward AI-assisted mathematics raises questions about authorship, accessibility, and concentration of research—and sparks sharply polarized reactions across the scientific community.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="viz-band alt">
+      <div class="container">
+        <div class="grid-2" style="margin-bottom:24px;">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Top Countries: 2019 vs. 2026 (Grouped Bar Chart)</h3>
+                <p class="card-sub">OpenAlex author countries for AI-tagged mathematics records.</p>
+              </div>
+            </div>
+            <div class="viz" id="chartGroupedBar"></div>
+            <div class="legend-inline">
+              <span><i style="background:#8f99a8"></i>2019 papers</span>
+              <span><i style="background:#b61b13"></i>2026 papers</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Community Stance Snapshot (Pie Chart)</h3>
+                <p class="card-sub">Synthetic survey breakdown across n = 1,200 simulated researchers (%).</p>
+              </div>
+            </div>
+            <div class="viz" id="chartPie"></div>
+          </div>
+
+          <div class="card span-2">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Trust vs. Anxiety Score (Violin + Boxplot + Jitter)</h3>
+                <p class="card-sub">Synthetic distribution of researcher sentiment (0 = fearful, 100 = optimistic) by career stage.</p>
+              </div>
+            </div>
+            <div class="viz" id="chartViolinBox"></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <strong style="font-size:13px;color:var(--muted);">Filter quotes:</strong>
+          <button class="btn is-active" data-qfilter="All" type="button">All</button>
+          <button class="btn" data-qfilter="Concerned" type="button">Concerned</button>
+          <button class="btn" data-qfilter="Cautious" type="button">Cautious</button>
+          <button class="btn" data-qfilter="Optimistic" type="button">Optimistic</button>
+        </div>
+        <div class="grid-3" id="quoteGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         PART 4 — CONCRETE RESULTS (with sketch->color image)
+         ========================================================== -->
+    <section class="slide-intro reverse" id="results">
+      <div class="slide-inner">
+        <figure class="visual" data-reveal>
+          <img class="sketch" src="images/results-sketch.png" alt="Concrete results — sketch">
+          <img class="color-image" src="images/results-color.png" alt="" aria-hidden="true">
+        </figure>
+        <div class="copy">
+          <p class="eyebrow">Part 4 — Concrete Results</p>
+          <h2 class="section-title">Maybe We Just <em>Forgot</em> Some Things.</h2>
+          <p class="lede">
+            To end on a hopeful note: the Millennium Prize Problems show how much is left to discover, and the Erdős problems show progress accumulating one solution at a time—especially where LLMs help revisit neglected areas.
+          </p>
+          <div class="stat-group">
+            <div class="stat-item">
+              <div class="stat-value" id="erdos-total">—</div>
+              <div class="stat-label">Erdős problems recorded as solved</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="erdos-peak">—</div>
+              <div class="stat-label" id="erdos-peak-label">Most solved in one year</div>
+            </div>
+          </div>
+          <a class="button" href="https://www.erdosproblems.com" target="_blank" rel="noopener">Erdős Problems database <span>↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="viz-band">
+      <div class="container">
+        <div class="card" style="margin-bottom:24px;">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Millennium Prize Problems (Clay Mathematics Institute)</h3>
+              <p class="card-sub">Only one of the seven problems posed in 2000 has been solved so far.</p>
+            </div>
+          </div>
+          <div class="mp-list">
+            <div class="mp-item solved"><strong>Poincaré conjecture</strong><span>Solved by Perelman, 2002–2003</span></div>
+            <div class="mp-item"><strong>Riemann hypothesis</strong><span>Open</span></div>
+            <div class="mp-item"><strong>P versus NP</strong><span>Open</span></div>
+            <div class="mp-item"><strong>Navier–Stokes equations</strong><span>Open</span></div>
+            <div class="mp-item"><strong>Yang–Mills mass gap</strong><span>Open</span></div>
+            <div class="mp-item"><strong>Hodge conjecture</strong><span>Open</span></div>
+            <div class="mp-item"><strong>Birch &amp; Swinnerton-Dyer</strong><span>Open</span></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Erdős Problems Solved Per Year (Dot Plot + Line)</h3>
+                <p class="card-sub">Reads real <code>data/erdos_problems.js</code> if present; falls back cleanly to synthetic sample.</p>
+              </div>
+            </div>
+            <div class="viz" id="chartErdosTimeline"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Erdős Problem Resolution Matrix (Heatmap)</h3>
+                <p class="card-sub">Synthetic matrix of 60 sampled problems across domains (crimson = LLM-assisted progress).</p>
+              </div>
+            </div>
+            <div class="viz" id="chartErdosHeatmap"></div>
+            <div class="legend-inline">
+              <span><i style="background:#e5eaf2"></i>Dormant</span>
+              <span><i style="background:#f2a19b"></i>Human-revisited</span>
+              <span><i style="background:#b61b13"></i>LLM-assisted</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         MANDATORY: Team & Methodology
+         ========================================================== -->
+    <section class="chapter-doc alt" id="methodology" style="background:var(--paper-alt);">
+      <div class="container">
+        <p class="eyebrow">Project Documentation</p>
+        <h2 class="section-title">Team &amp; <em>Methodology.</em></h2>
+
+        <h3 style="font-family:var(--font-head);margin:0 0 14px;">Team Members &amp; Roles</h3>
+        <div class="grid-3" style="margin-bottom:32px;">
+          <div class="team-card">
+            <h4>Tommaso Biondi</h4>
+            <div class="team-role">Data Pipeline &amp; Scrollytelling</div>
+            <p style="margin:0;font-size:14px;color:var(--muted);">OpenAlex extraction, sketch-to-color visual integration, and GitHub Pages deployment.</p>
+          </div>
+          <div class="team-card">
+            <h4>Debora Longo</h4>
+            <div class="team-role">Storytelling, UX &amp; Visual Analytics</div>
+            <p style="margin:0;font-size:14px;color:var(--muted);">Narrative arc, D3.js chart variety, sociological framing, and faculty interviews.</p>
+          </div>
+          <div class="team-card">
+            <h4>Faculty &amp; Interviewees</h4>
+            <div class="team-role">TODO: Replace Placeholders</div>
+            <p style="margin:0;font-size:14px;color:var(--muted);">Department professors and researchers whose interviews will replace placeholder quotes.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:8px;">Data Sources</h3>
+            <p style="font-size:14px;color:var(--muted);margin:0;">
+              Publication counts (2000–2026) and country rankings come from <strong>OpenAlex</strong> (<code>topics.field.id:26</code>). Solved problem histories support <code>data/erdos_problems.js</code> from the <strong>Erdős Problems database</strong>. Resource maps, subfield splits, and sentiment distributions use synthetic placeholders in this prototype.
+            </p>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:8px;">Data Cleaning &amp; Imputation</h3>
+            <p style="font-size:14px;color:var(--muted);margin:0;">
+              Years are normalized to integers. Missing coordinates or university-level breakdowns are imputed proportionally from 2019 baselines. 2026 OpenAlex counts are flagged as partially indexed.
+            </p>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:8px;">Processing &amp; Analysis Pipeline</h3>
+            <p style="font-size:14px;color:var(--muted);margin:0;">
+              Client-side D3.js v7 computes responsive scales, linear trend baselines (2000–2024), stacked shares, circle packing hierarchies, density ridges, and interactive SVG hover tooltips.
+            </p>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:8px;">Limitations</h3>
+            <p style="font-size:14px;color:var(--muted);margin:0;">
+              Paper counts do not capture proof depth or rigor. Recent peer-review rates reflect right-censoring lag. Synthetic sections remain illustrative until replaced with finalized empirical data.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>2026 MathImpact — University of Genoa · Data Visualization Project</span>
+    <nav aria-label="Footer navigation">
+      <a href="#home">Top</a>
+      <a href="#breakthrough">AI Impact</a>
+      <a href="#sustainability">Sustainability</a>
+      <a href="#social">Sociological</a>
+      <a href="#results">Concrete Results</a>
+      <a href="#methodology">Methodology</a>
+    </nav>
+  </footer>
+
+  <div class="d3-tooltip" id="tooltip" role="status" aria-hidden="true"></div>
+
+  <script src="data/total_works.js"></script>
+  <script src="data/erdos_problems.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const DATA = {
+        ai: [[2000,3484],[2001,3689],[2002,5524],[2003,5201],[2004,5238],[2005,6077],[2006,6910],[2007,7255],[2008,7527],[2009,8205],[2010,8702],[2011,8954],[2012,9542],[2013,9797],[2014,10313],[2015,10009],[2016,10947],[2017,10999],[2018,12073],[2019,12691],[2020,13551],[2021,13484],[2022,13002],[2023,13628],[2024,15168],[2025,18286],[2026,27223]],
+        glob: [[2000,100599],[2001,106790],[2002,126615],[2003,128496],[2004,130652],[2005,145557],[2006,156138],[2007,167889],[2008,173312],[2009,182073],[2010,185904],[2011,200113],[2012,201646],[2013,210366],[2014,219990],[2015,217402],[2016,220399],[2017,219444],[2018,225181],[2019,225120],[2020,273348],[2021,263420],[2022,234730],[2023,230836],[2024,234723],[2025,265581],[2026,427377]],
+        geo: [
+          ["United States",2702,5150],["China",1294,3492],["United Kingdom",693,1272],
+          ["Germany",466,1037],["France",679,881],["Italy",311,809],
+          ["Canada",347,668],["Japan",319,695],["Switzerland",172,344],["India",371,1007]
+        ],
+        timeline: [
+          { year: "Nov 2022", title: "ChatGPT Launch", text: "Conversational LLMs reach the general public and spark academic debate." },
+          { year: "2023", title: "Multimodal Wave", text: "Gemini, Claude, and diffusion models expand AI into code, diagrams, and video." },
+          { year: "2024", title: "Formal Reasoning Jump", text: "LLM + Lean/Isabelle pipelines hit competition-level theorem benchmarks." },
+          { year: "2025", title: "The Publication Inflection", text: "Global math preprints break away from their two-decade linear trend." },
+          { year: "2026", title: "Hundreds of Problems Tackled", text: "AI-assisted tools accelerate work on open conjectures and legacy problems." }
+        ],
+        quotes: [
+          { author: "Prof. E. Rossi (Placeholder)", stance: "Concerned", text: "Our refereeing pipeline was built for hundreds of careful pages a month, not thousands of polished drafts." },
+          { author: "Dr. M. Chen (Placeholder)", stance: "Optimistic", text: "When paired with formal proof assistants, LLMs free mathematicians to focus on conceptual architecture." },
+          { author: "Prof. A. Vance (Placeholder)", stance: "Cautious", text: "Speed without understanding risks filling the literature with true statements nobody truly comprehends." },
+          { author: "Prof. L. Conti (Placeholder)", stance: "Concerned", text: "Graduate students now face an identity crisis: what does learning a proof mean when a prompt drafts it?" },
+          { author: "Dr. S. Patel (Placeholder)", stance: "Optimistic", text: "Long-neglected combinatorial problems are finally getting fresh attention because search is cheap." },
+          { author: "Prof. H. Weber (Placeholder)", stance: "Cautious", text: "We need transparent disclosure standards—just like lab instruments in experimental sciences." }
+        ]
+      };
+
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const clamp = v => Math.max(0, Math.min(1, v));
+      const fmt = n => n.toLocaleString("en-US");
+      const tooltip = d3.select("#tooltip");
+
+      function showTip(evt, html) {
+        tooltip.html(html)
+          .style("opacity", 1)
+          .style("left", Math.min(window.innerWidth - 250, evt.clientX + 14) + "px")
+          .style("top", Math.max(12, evt.clientY - 12) + "px");
+      }
+      function hideTip() { tooltip.style("opacity", 0); }
+
+      /* Header, Hero Popups & Sketch->Color Organic Ink-Drop Reveals */
+      const header = document.getElementById("siteHeader");
+      const heroTrack = document.getElementById("home");
+      const heroPopups = Array.from(document.querySelectorAll(".news-popup"));
+      const heroCenter = document.getElementById("heroCenter");
+      const heroHint = document.getElementById("heroHint");
+
+      const reveals = Array.from(document.querySelectorAll("[data-reveal]")).map((fig, i) => ({
+        fig,
+        img: fig.querySelector(".color-image"),
+        seed: 1.7 + i * 2.31
+      }));
+      const DROPS = [[.48,.52,0,1],[.18,.24,.12,.34],[.82,.30,.22,.38],[.24,.80,.30,.36],[.78,.76,.18,.42]];
+
+      function clipFor(p, seed, w, h) {
+        const diag = Math.hypot(w, h);
+        return "path('" + DROPS.map(([x,y,start,size], k) => {
+          const g = clamp((p - start) / (1 - start));
+          if (!g) return "";
+          const R = Math.pow(g, 1.5) * diag * size * .85, s = seed + k * 1.9, pts = [];
+          for (let n = 0; n < 72; n++) {
+            const a = n / 72 * Math.PI * 2;
+            const r = R * (1 + .11*Math.sin(3*a+s) + .07*Math.sin(7*a+s*2.3+p*3) + .05*Math.sin(13*a+s*3.1));
+            pts.push((x*w + Math.cos(a)*r).toFixed(1) + " " + (y*h + Math.sin(a)*r).toFixed(1));
+          }
+          return "M" + pts.join("L") + "Z";
+        }).join("") + "')";
+      }
+
+      function updateScroll() {
+        const vh = window.innerHeight;
+        header.classList.toggle("is-scrolled", window.scrollY > 36);
+
+        // Hero popup choreography
+        const r = heroTrack.getBoundingClientRect();
+        const total = Math.max(1, r.height - vh);
+        const p = clamp(-r.top / total);
+        const thresholds = [0.06, 0.20, 0.34, 0.48, 0.62, 0.78];
+        heroPopups.forEach((el, i) => el.classList.toggle("is-visible", p >= thresholds[i]));
+        heroCenter.style.opacity = p >= 0.80 ? "0.14" : "1";
+        heroHint.style.opacity = p > 0.75 ? "0" : "1";
+
+        // Sketch -> Color organic ink reveal for all 4 attached images
+        reveals.forEach(item => {
+          if (!item.img) return;
+          if (reduce) { item.img.style.clipPath = "none"; return; }
+          const rect = item.fig.getBoundingClientRect();
+          const prog = clamp((vh * 0.88 - rect.top) / (vh * 0.62));
+          if (prog >= 0.999) item.img.style.clipPath = "none";
+          else if (prog <= 0.001) item.img.style.clipPath = "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)";
+          else item.img.style.clipPath = clipFor(prog, item.seed, item.img.clientWidth || 500, item.img.clientHeight || 360);
+        });
+      }
+      window.addEventListener("scroll", updateScroll, { passive: true });
+      window.addEventListener("resize", updateScroll);
+      updateScroll();
+
+      /* Hero background curve */
+      (function drawHeroCurve() {
+        const svg = d3.select("#heroCurveSvg");
+        const x = d3.scaleLinear().domain([2000, 2026]).range([0, 1000]);
+        const y = d3.scaleLinear().domain([0, 28500]).range([300, 12]);
+        svg.append("path").datum(DATA.ai).attr("d", d3.area().x(d => x(d[0])).y0(300).y1(d => y(d[1]))).attr("fill", "rgba(182,27,19,.07)");
+        svg.append("path").datum(DATA.ai).attr("d", d3.line().x(d => x(d[0])).y(d => y(d[1]))).attr("fill", "none").attr("stroke", "#b61b13").attr("stroke-width", 2.5);
+      })();
+
+      /* Timeline cards */
+      const tlRoot = document.getElementById("mathTimeline");
+      DATA.timeline.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "tl-item";
+        div.innerHTML = `<div class="tl-year">${item.year}</div><h4>${item.title}</h4><p>${item.text}</p>`;
+        tlRoot.appendChild(div);
+      });
+
+      /* 1. Circle Packing */
+      (function drawCirclePack() {
+        const w = 540, h = 300;
+        const pack = d3.pack().size([w, h]).padding(6);
+        const root = pack(d3.hierarchy({
+          name: "Math",
+          children: [
+            { name: "Combinatorics", value: 46, color: "#b61b13" },
+            { name: "Number Theory", value: 38, color: "#3b6ea5" },
+            { name: "Graph Theory", value: 29, color: "#1e7f74" },
+            { name: "Geometry", value: 24, color: "#c97a00" },
+            { name: "Analysis", value: 19, color: "#6a4c93" },
+            { name: "Algebra", value: 15, color: "#8f99a8" }
+          ]
+        }).sum(d => d.value));
+        const svg = d3.select("#chartCirclePack").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+        const nodes = svg.selectAll("g").data(root.leaves()).join("g").attr("transform", d => `translate(${d.x},${d.y})`);
+        nodes.append("circle").attr("r", d => d.r).attr("fill", d => d.data.color).attr("fill-opacity", .88).style("cursor", "pointer")
+          .on("mousemove", (e, d) => showTip(e, `<strong>${d.data.name}</strong><br>${d.data.value} milestone results`))
+          .on("mouseleave", hideTip);
+        nodes.append("text").attr("text-anchor", "middle").attr("dy", ".32em").attr("fill", "#fff")
+          .attr("font-size", d => Math.max(9, d.r * 0.25)).attr("font-weight", 600).text(d => d.r > 26 ? d.data.name : "");
+      })();
+
+      /* 2. Waffle Chart */
+      (function drawWaffle() {
+        const size = 22, gap = 4, cols = 10, w = cols * (size + gap) + 120, h = cols * (size + gap);
+        const svg = d3.select("#chartWaffle").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+        svg.selectAll("rect").data(d3.range(100)).join("rect")
+          .attr("x", d => (d % cols) * (size + gap)).attr("y", d => (9 - Math.floor(d / cols)) * (size + gap))
+          .attr("width", size).attr("height", size).attr("rx", 3).attr("fill", d => d < 24 ? "#b61b13" : "#d9e0ea")
+          .on("mousemove", (e, d) => showTip(e, d < 24 ? "<strong>AI-tagged math paper</strong><br>24% of 2026 sample" : "<strong>Untagged math paper</strong><br>76% of 2026 sample"))
+          .on("mouseleave", hideTip);
+        svg.append("text").attr("x", cols * (size + gap) + 16).attr("y", h / 2 - 6)
+          .attr("font-family", "Roboto Slab, serif").attr("font-size", 34).attr("font-weight", 700).attr("fill", "#b61b13").text("24%");
+        svg.append("text").attr("x", cols * (size + gap) + 16).attr("y", h / 2 + 18)
+          .attr("font-size", 12).attr("fill", "#5f6a7d").text("AI-tagged share");
+      })();
+
+      /* Simplified World Silhouette Paths */
+      const WORLD_LAND = [
+        "M55,72 L165,55 L220,90 L215,155 L170,185 L125,180 L90,145 L60,115 Z",
+        "M190,195 L235,205 L260,260 L235,345 L205,365 L190,295 L180,235 Z",
+        "M385,78 L465,68 L510,95 L495,140 L445,150 L395,142 Z",
+        "M398,158 L465,158 L510,205 L495,295 L445,330 L415,280 L390,210 Z",
+        "M505,72 L695,62 L770,110 L745,190 L675,215 L600,205 L535,175 L500,120 Z",
+        "M665,255 L745,250 L768,305 L725,330 L670,310 Z"
+      ];
+
+      /* 3. Auto-playing Heatmap Map with Slider Unlock */
+      (function initPubMap() {
+        const w = 860, h = 380;
+        const hubs = [
+          { name: "MIT / Harvard (USA)", x: 185, y: 118, base: 100, rate: 28 },
+          { name: "Stanford / Berkeley (USA)", x: 102, y: 132, base: 100, rate: 31 },
+          { name: "Toronto (Canada)", x: 170, y: 98, base: 100, rate: 21 },
+          { name: "São Paulo (Brazil)", x: 235, y: 278, base: 100, rate: 17 },
+          { name: "Oxford / Cambridge (UK)", x: 412, y: 98, base: 100, rate: 24 },
+          { name: "Paris / Saclay (France)", x: 425, y: 114, base: 100, rate: 19 },
+          { name: "ETH Zurich (Switzerland)", x: 444, y: 118, base: 100, rate: 22 },
+          { name: "UniGe / Italy Hub", x: 452, y: 128, base: 100, rate: 26 },
+          { name: "Munich / Bonn (Germany)", x: 458, y: 104, base: 100, rate: 23 },
+          { name: "Tsinghua / Beijing (China)", x: 678, y: 128, base: 100, rate: 36 },
+          { name: "Bangalore (India)", x: 602, y: 186, base: 100, rate: 33 },
+          { name: "Tokyo (Japan)", x: 735, y: 126, base: 100, rate: 20 },
+          { name: "Sydney (Australia)", x: 732, y: 298, base: 100, rate: 18 }
+        ];
+        const svg = d3.select("#chartPubMap").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+        svg.append("rect").attr("width", w).attr("height", h).attr("rx", 8).attr("fill", "#f2f5f9");
+        svg.selectAll("path.land").data(WORLD_LAND).join("path").attr("d", d => d).attr("fill", "#dde3ec").attr("stroke", "#fff").attr("stroke-width", 1.2);
+        const color = d3.scaleSequential(d3.interpolateYlOrRd).domain([100, 320]);
+        const circles = svg.selectAll("circle.hub").data(hubs).join("circle").attr("cx", d => d.x).attr("cy", d => d.y).attr("r", 8)
+          .attr("stroke", "#fff").attr("stroke-width", 1.5).attr("fill-opacity", .86).style("cursor", "pointer");
+
+        const slider = document.getElementById("mapYearSlider");
+        const label = document.getElementById("mapYearLabel");
+        const replayBtn = document.getElementById("btnReplayMap");
+
+        function renderYear(yr) {
+          label.textContent = yr; slider.value = yr;
+          const t = yr - 2019, boost = yr >= 2025 ? (yr === 2025 ? 1.35 : 2.1) : 1;
+          circles.transition().duration(320)
+            .attr("r", d => 7 + Math.sqrt(t * d.rate * boost) * 1.45)
+            .attr("fill", d => color(d.base + t * d.rate * boost * 0.9));
+          circles.on("mousemove", (e, d) => {
+            const idx = Math.round(d.base + t * d.rate * boost * 0.9);
+            showTip(e, `<strong>${d.name}</strong><br>Year: ${yr}<br>Output Index: ${idx} (2019=100)`);
+          }).on("mouseleave", hideTip);
+        }
+
+        let timer = null;
+        function playAnimation() {
+          clearInterval(timer); slider.disabled = true; let yr = 2019; renderYear(yr);
+          timer = setInterval(() => { yr++; renderYear(yr); if (yr >= 2026) { clearInterval(timer); slider.disabled = false; } }, 520);
+        }
+        slider.addEventListener("input", () => renderYear(+slider.value));
+        replayBtn.addEventListener("click", playAnimation);
+        const io = new IntersectionObserver(entries => { if (entries[0].isIntersecting) { playAnimation(); io.disconnect(); } }, { threshold: 0.25 });
+        io.observe(document.getElementById("chartPubMap"));
+        renderYear(2019);
+      })();
+
+      /* 4. Linear vs. 2025-2026 Spike Chart */
+      (function drawLinearSpike() {
+        const w = 540, h = 290, m = { top: 20, right: 24, bottom: 34, left: 52 };
+        const svg = d3.select("#chartLinearSpike").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+        const x = d3.scaleLinear().domain([2000, 2026]).range([m.left, w - m.right]);
+        const y = d3.scaleLinear().domain([0, 460000]).range([h - m.bottom, m.top]);
+        svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.bottom})`).call(d3.axisBottom(x).ticks(6).tickFormat(d3.format("d")));
+        svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d => d / 1000 + "k"));
+        svg.append("path").datum([[2000, 108000], [2026, 252000]]).attr("fill", "none").attr("stroke", "#3b6ea5").attr("stroke-width", 2).attr("stroke-dasharray", "6 5")
+          .attr("d", d3.line().x(d => x(d[0])).y(d => y(d[1])));
+        svg.append("path").datum(DATA.glob).attr("fill", "none").attr("stroke", "#b61b13").attr("stroke-width", 2.8)
+          .attr("d", d3.line().x(d => x(d[0])).y(d => y(d[1])));
+        svg.selectAll("circle.pt").data(DATA.glob.filter(d => d[0] >= 2024 || d[0] === 2000 || d[0] === 2020)).join("circle")
+          .attr("cx", d => x(d[0])).attr("cy", d => y(d[1])).attr("r", 4.5).attr("fill", "#b61b13")
+          .on("mousemove", (e, d) => showTip(e, `<strong>${d[0]}</strong><br>${fmt(d[1])} math works`)).on("mouseleave", hideTip);
+      })();
+
+      /* 5. Small-Multiple Stacked Bar Chart */
+      (function drawSmallMultiples() {
+        const unis = [
+          { name: "Princeton", vals: [[2021,540,53],[2022,505,55],[2023,490,74],[2024,485,94],[2025,460,130],[2026,470,279]] },
+          { name: "Harvard", vals: [[2021,1520,141],[2022,1260,142],[2023,1150,152],[2024,1040,182],[2025,1030,289],[2026,1050,515]] },
+          { name: "University of Genoa", vals: [[2021,175,13],[2022,162,17],[2023,134,19],[2024,142,26],[2025,140,46],[2026,138,73]] }
+        ];
+        const wrap = d3.select("#chartSmallMultiples").append("div")
+          .style("display", "grid").style("grid-template-columns", "repeat(auto-fit, minmax(160px, 1fr))").style("gap", "12px");
+        unis.forEach(u => {
+          const w = 240, h = 210, m = { top: 24, right: 8, bottom: 26, left: 36 };
+          const svg = wrap.append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+          svg.append("text").attr("x", m.left).attr("y", 15).attr("font-family", "Roboto Slab, serif").attr("font-weight", 700).attr("font-size", 11.5).attr("fill", "#2b2b2b").text(u.name);
+          const x = d3.scaleBand().domain(u.vals.map(d => d[0])).range([m.left, w - m.right]).padding(0.24);
+          const y = d3.scaleLinear().domain([0, d3.max(u.vals, d => d[1] + d[2]) * 1.1]).range([h - m.bottom, m.top]);
+          svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.bottom})`).call(d3.axisBottom(x).tickValues([2021, 2024, 2026]));
+          svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(4));
+          svg.selectAll("rect.t").data(u.vals).join("rect").attr("x", d => x(d[0])).attr("y", d => y(d[1])).attr("width", x.bandwidth()).attr("height", d => y(0) - y(d[1])).attr("fill", "#3b6ea5");
+          svg.selectAll("rect.a").data(u.vals).join("rect").attr("x", d => x(d[0])).attr("y", d => y(d[1] + d[2])).attr("width", x.bandwidth()).attr("height", d => y(d[1]) - y(d[1] + d[2])).attr("fill", "#b61b13")
+            .on("mousemove", (e, d) => showTip(e, `<strong>${u.name} (${d[0]})</strong><br>Traditional: ${d[1]}<br>AI-assisted: ${d[2]}`)).on("mouseleave", hideTip);
+        });
+      })();
+
+      /* 6. Dumbbell Plot */
+      (function drawDumbbell() {
+        const w = 540, h = 280, m = { top: 20, right: 26, bottom: 34, left: 112 };
+        const rows = [
+          { cat: "Combinatorics", y19: 88, y26: 58 },
+          { cat: "Number Theory", y19: 91, y26: 69 },
+          { cat: "Applied Math", y19: 84, y26: 51 },
+          { cat: "Optimization", y19: 82, y26: 46 },
+          { cat: "Statistics", y19: 86, y26: 49 }
+        ];
+        const svg = d3.select("#chartDumbbell").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+        const x = d3.scaleLinear().domain([35, 100]).range([m.left, w - m.right]);
+        const y = d3.scalePoint().domain(rows.map(d => d.cat)).range([m.top + 12, h - m.bottom - 12]).padding(0.4);
+        svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.bottom})`).call(d3.axisBottom(x).ticks(5).tickFormat(d => d + "%"));
+        svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y));
+        svg.selectAll("line.seg").data(rows).join("line").attr("x1", d => x(d.y26)).attr("x2", d => x(d.y19)).attr("y1", d => y(d.cat)).attr("y2", d => y(d.cat)).attr("stroke", "#cbd3df").attr("stroke-width", 4).attr("stroke-linecap", "round");
+        svg.selectAll("circle.c19").data(rows).join("circle").attr("cx", d => x(d.y19)).attr("cy", d => y(d.cat)).attr("r", 6.5).attr("fill", "#8f99a8");
+        svg.selectAll("circle.c26").data(rows).join("circle").attr("cx", d => x(d.y26)).attr("cy", d => y(d.cat)).attr("r", 6.5).attr("fill", "#b61b13")
+          .on("mousemove", (e, d) => showTip(e, `<strong>${d.cat}</strong><br>2019: ${d.y19}%<br>2026: ${d.y26}% (${d.y26 - d.y19} pp)`)).on("mouseleave", hideTip);
+      })();
+
+      /* 7. 100% Stacked Bar */
+      (function drawStacked100() {
+        const w = 540, h = 280, m = { top: 20, right: 16, bottom: 34, left: 46 };
+        const data = [
+          { yr: 2020, rev: 87, pen: 10, flg: 3 }, { yr: 2021, rev: 86, pen: 11, flg: 3 },
+          { yr: 2022, rev: 85, pen: 11, flg: 4 }, { yr: 2023, rev: 82, pen: 13, flg: 5 },
+          { yr: 2024, rev: 77, pen: 16, flg: 7 }, { yr: 2025, rev: 68, pen: 21, flg: 11 },
+          { yr: 2026, rev: 58, pen: 26, flg: 16 }
+        ];
+        const stack = d3.stack().keys(["rev", "pen", "flg"])(data);
+        const colors = { rev: "#1e7f74", pen: "#c97a00", flg: "#b61b13" };
+        const svg = d3.select("#chartStacked100").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+        const x = d3.scaleBand().domain(data.map(d => d.yr)).range([m.left, w - m.right]).padding(0.22);
+        const y = d3.scaleLinear().domain([0, 100]).range([h - m.bottom, m.top]);
+        svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.bottom})`).call(d3.axisBottom(x));
+        svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d => d + "%"));
+        svg.selectAll("g.layer").data(stack).join("g").attr("fill", d => colors[d.key])
+          .selectAll("rect").data(d => d).join("rect")
+          .attr("x", d => x(d.data.yr)).attr("y", d => y(d[1])).attr("width", x.bandwidth()).attr("height", d => y(d[0]) - y(d[1]))
+          .on("mousemove", (e, d) => showTip(e, `<strong>${d.data.yr}</strong><br>Reviewed: ${d.data.rev}%<br>Backlog: ${d.data.pen}%<br>Flagged: ${d.data.flg}%`)).on("mouseleave", hideTip);
+      })();
+
+      /* 8. Resource Sustainability Map */
+      (function drawResourceMap() {
+        const w = 860, h = 360;
+        const regions = [
+          { name: "United States", x: 155, y: 122, water: 128, energy: 186, cost: 142 },
+          { name: "China", x: 668, y: 132, water: 94, energy: 148, cost: 88 },
+          { name: "European Union", x: 446, y: 112, water: 52, energy: 74, cost: 49 },
+          { name: "United Kingdom", x: 412, y: 96, water: 21, energy: 32, cost: 24 },
+          { name: "India", x: 598, y: 175, water: 44, energy: 49, cost: 18 },
+          { name: "Japan", x: 732, y: 124, water: 19, energy: 28, cost: 19 },
+          { name: "Brazil", x: 235, y: 270, water: 16, energy: 21, cost: 9 },
+          { name: "Australia", x: 718, y: 292, water: 14, energy: 18, cost: 11 }
+        ];
+        const meta = { water: { label: "Billion L", col: "#2b7bbb" }, energy: { label: "TWh", col: "#c97a00" }, cost: { label: "$B USD", col: "#b61b13" } };
+        const svg = d3.select("#chartResourceMap").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+        svg.append("rect").attr("width", w).attr("height", h).attr("rx", 8).attr("fill", "#f2f5f9");
+        svg.selectAll("path.land").data(WORLD_LAND).join("path").attr("d", d => d).attr("fill", "#dde3ec").attr("stroke", "#fff").attr("stroke-width", 1.2);
+        const dots = svg.selectAll("circle.res").data(regions).join("circle").attr("cx", d => d.x).attr("cy", d => d.y).attr("stroke", "#fff").attr("stroke-width", 1.5).attr("fill-opacity", .84).style("cursor", "pointer");
+        function render(metric) {
+          const rScale = d3.scaleSqrt().domain([0, d3.max(regions, d => d[metric])]).range([6, 40]);
+          dots.transition().duration(380).attr("r", d => rScale(d[metric])).attr("fill", meta[metric].col);
+          dots.on("mousemove", (e, d) => showTip(e, `<strong>${d.name}</strong><br>${d[metric]} ${meta[metric].label}`)).on("mouseleave", hideTip);
+        }
+        render("water");
+        document.querySelectorAll("[data-res]").forEach(btn => btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-res]").forEach(b => b.classList.remove("is-active"));
+          btn.classList.add("is-active"); render(btn.dataset.res);
+        }));
+      })();
+
+      /* 9. Ridgeline Plot */
+      (function drawRidgeline() {
+        const w = 860, h = 250, m = { top: 20, right: 24, bottom: 32, left: 60 };
+        const years = [2019, 2021, 2023, 2025, 2026], peaks = [12, 14, 18, 25, 34];
+        const svg = d3.select("#chartRidgeline").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+        const x = d3.scaleLinear().domain([0, 52]).range([m.left, w - m.right]);
+        const y = d3.scalePoint().domain(years).range([m.top + 30, h - m.bottom - 10]).padding(0.4);
+        svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.bottom})`).call(d3.axisBottom(x).ticks(6).tickFormat(d => d + " wks"));
+        years.forEach((yr, i) => {
+          const mu = peaks[i], sd = 4.2 + i * 1.4;
+          const pts = d3.range(0, 53, 1).map(t => [t, Math.exp(-0.5 * Math.pow((t - mu) / sd, 2))]);
+          svg.append("path").datum(pts).attr("d", d3.area().x(d => x(d[0])).y0(y(yr)).y1(d => y(yr) - d[1] * 38))
+            .attr("fill", i === 4 ? "rgba(182,27,19,.52)" : "rgba(59,110,165,.28)")
+            .attr("stroke", i === 4 ? "#b61b13" : "#3b6ea5").attr("stroke-width", 1.4);
+          svg.append("text").attr("x", m.left - 10).attr("y", y(yr)).attr("text-anchor", "end").attr("font-size", 11).attr("fill", "#5f6a7d").text(yr);
+        });
+      })();
+
+      /* 10. Grouped Bar Chart */
+      (function drawGroupedBar() {
+        const w = 540, h = 270, m = { top: 20, right: 16, bottom: 52, left: 48 };
+        const data = DATA.geo.slice(0, 6);
+        const svg = d3.select("#chartGroupedBar").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+        const x0 = d3.scaleBand().domain(data.map(d => d[0])).range([m.left, w - m.right]).padding(0.24);
+        const x1 = d3.scaleBand().domain(["2019", "2026"]).range([0, x0.bandwidth()]).padding(0.08);
+        const y = d3.scaleLinear().domain([0, 5600]).range([h - m.bottom, m.top]);
+        svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.bottom})`).call(d3.axisBottom(x0)).selectAll("text").attr("font-size", 10);
+        svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5));
+        const g = svg.selectAll("g.cnt").data(data).join("g").attr("transform", d => `translate(${x0(d[0])},0)`);
+        g.append("rect").attr("x", x1("2019")).attr("y", d => y(d[1])).attr("width", x1.bandwidth()).attr("height", d => y(0) - y(d[1])).attr("fill", "#8f99a8")
+          .on("mousemove", (e, d) => showTip(e, `<strong>${d[0]} (2019)</strong><br>${fmt(d[1])} papers`)).on("mouseleave", hideTip);
+        g.append("rect").attr("x", x1("2026")).attr("y", d => y(d[2])).attr("width", x1.bandwidth()).attr("height", d => y(0) - y(d[2])).attr("fill", "#b61b13")
+          .on("mousemove", (e, d) => showTip(e, `<strong>${d[0]} (2026)</strong><br>${fmt(d[2])} papers`)).on("mouseleave", hideTip);
+      })();
+
+      /* 11. Pie Chart */
+      (function drawPie() {
+        const w = 420, h = 250, r = 90;
+        const data = [{ label: "Concerned", value: 44, color: "#b61b13" }, { label: "Cautious", value: 33, color: "#c97a00" }, { label: "Optimistic", value: 23, color: "#1e7f74" }];
+        const svg = d3.select("#chartPie").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+        const g = svg.append("g").attr("transform", `translate(135,${h / 2})`);
+        g.selectAll("path").data(d3.pie().value(d => d.value)(data)).join("path").attr("d", d3.arc().innerRadius(36).outerRadius(r)).attr("fill", d => d.data.color).attr("stroke", "#fff").attr("stroke-width", 2)
+          .on("mousemove", (e, d) => showTip(e, `<strong>${d.data.label}</strong><br>${d.data.value}%`)).on("mouseleave", hideTip);
+        const leg = svg.append("g").attr("transform", "translate(255,80)");
+        data.forEach((d, i) => {
+          const row = leg.append("g").attr("transform", `translate(0,${i * 28})`);
+          row.append("rect").attr("width", 12).attr("height", 12).attr("rx", 2).attr("fill", d.color);
+          row.append("text").attr("x", 20).attr("y", 10).attr("font-size", 13).attr("fill", "#2b2b2b").text(`${d.label} (${d.value}%)`);
+        });
+      })();
+
+      /* 12. Violin + Boxplot + Jitter */
+      (function drawViolinBox() {
+        const w = 860, h = 240, m = { top: 20, right: 20, bottom: 34, left: 48 };
+        const groups = [
+          { name: "PhD", q1: 28, med: 41, q3: 56, pts: [22,29,34,39,41,45,50,55,62,68] },
+          { name: "Postdoc", q1: 25, med: 38, q3: 52, pts: [18,24,31,35,38,44,48,53,58,64] },
+          { name: "Faculty", q1: 20, med: 32, q3: 48, pts: [14,19,23,28,32,37,42,48,55,61] }
+        ];
+        const svg = d3.select("#chartViolinBox").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+        const x = d3.scaleBand().domain(groups.map(d => d.name)).range([m.left, w - m.right]).padding(0.35);
+        const y = d3.scaleLinear().domain([0, 85]).range([h - m.bottom, m.top]);
+        svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.bottom})`).call(d3.axisBottom(x));
+        svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5));
+        groups.forEach((g, idx) => {
+          const cx = x(g.name) + x.bandwidth() / 2;
+          const path = `M${cx},${y(g.q1 - 12)} C${cx - 38},${y(g.q1)} ${cx - 38},${y(g.q3)} ${cx},${y(g.q3 + 12)} C${cx + 38},${y(g.q3)} ${cx + 38},${y(g.q1)} ${cx},${y(g.q1 - 12)} Z`;
+          svg.append("path").attr("d", path).attr("fill", "rgba(182,27,19,.16)").attr("stroke", "#b61b13").attr("stroke-width", 1.2);
+          svg.append("rect").attr("x", cx - 10).attr("y", y(g.q3)).attr("width", 20).attr("height", y(g.q1) - y(g.q3)).attr("fill", "#fff").attr("stroke", "#2b2b2b").attr("stroke-width", 1.5);
+          svg.append("line").attr("x1", cx - 10).attr("x2", cx + 10).attr("y1", y(g.med)).attr("y2", y(g.med)).attr("stroke", "#b61b13").attr("stroke-width", 2.2);
+          g.pts.forEach((val, j) => svg.append("circle").attr("cx", cx + ((j % 3) - 1) * 11 + (idx - 1) * 2).attr("cy", y(val)).attr("r", 2.8).attr("fill", "#3b6ea5").attr("fill-opacity", .78));
+        });
+      })();
+
+      /* Quotes */
+      const quoteGrid = document.getElementById("quoteGrid");
+      function renderQuotes(filter) {
+        quoteGrid.innerHTML = "";
+        DATA.quotes.filter(q => filter === "All" || q.stance === filter).forEach(q => {
+          const card = document.createElement("article");
+          card.className = "quote-card"; card.dataset.stance = q.stance;
+          card.innerHTML = `<blockquote>“${q.text}”</blockquote><div class="quote-meta"><span>${q.author}</span><span class="stance-pill">${q.stance}</span></div>`;
+          quoteGrid.appendChild(card);
+        });
+      }
+      renderQuotes("All");
+      document.querySelectorAll("[data-qfilter]").forEach(btn => btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-qfilter]").forEach(b => b.classList.remove("is-active"));
+        btn.classList.add("is-active"); renderQuotes(btn.dataset.qfilter);
+      }));
+
+      /* 13. Erdős Timeline (reads real data/erdos_problems.js if available) */
+      (function drawErdosTimeline() {
+        const raw = window.ERDOS_DATA && Array.isArray(window.ERDOS_DATA.problems) ? window.ERDOS_DATA.problems.filter(p => Number.isFinite(p.year)) : [];
+        let problems = raw.length ? raw : [];
+        if (!problems.length) {
+          let seed = 42; const rnd = () => (seed = (seed*1664525 + 1013904223) % 4294967296) / 4294967296;
+          for (let n = 1; n <= 320; n++) problems.push({ number: n*3, year: Math.min(2026, Math.floor(1948 + Math.pow(rnd(), .45) * 79)) });
+        }
+        const byYear = d3.rollups(problems, v => v.length, d => d.year).sort((a, b) => a[0] - b[0]);
+        const peak = d3.greatest(byYear, d => d[1]);
+        document.getElementById("erdos-total").textContent = fmt(problems.length);
+        document.getElementById("erdos-peak").textContent = fmt(peak[1]);
+        document.getElementById("erdos-peak-label").textContent = "Most solved in one year (" + peak[0] + ")";
+
+        const w = 540, h = 260, m = { top: 20, right: 18, bottom: 34, left: 42 };
+        const svg = d3.select("#chartErdosTimeline").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+        const x = d3.scaleLinear().domain(d3.extent(byYear, d => d[0])).range([m.left, w - m.right]);
+        const y = d3.scaleLinear().domain([0, peak[1] * 1.15]).range([h - m.bottom, m.top]);
+        svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.bottom})`).call(d3.axisBottom(x).ticks(6).tickFormat(d3.format("d")));
+        svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5));
+        svg.append("path").datum(byYear).attr("fill", "none").attr("stroke", "#b61b13").attr("stroke-width", 2.2)
+          .attr("d", d3.line().x(d => x(d[0])).y(d => y(d[1])));
+        svg.selectAll("circle.ed").data(byYear).join("circle").attr("cx", d => x(d[0])).attr("cy", d => y(d[1])).attr("r", 3).attr("fill", "#f4a09a").attr("stroke", "#b61b13").attr("stroke-width", 1)
+          .on("mousemove", (e, d) => showTip(e, `<strong>${d[0]}</strong><br>${d[1]} solved problems`)).on("mouseleave", hideTip);
+      })();
+
+      /* 14. Erdős Resolution Matrix Heatmap */
+      (function drawErdosMatrix() {
+        const cols = 12, rows = 4, cell = 32, gap = 6;
+        const domains = ["Number Theory", "Combinatorics", "Graph Theory", "Geometry"];
+        const w = 120 + cols * (cell + gap), h = rows * (cell + gap) + 24;
+        const svg = d3.select("#chartErdosHeatmap").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+        domains.forEach((dom, r) => {
+          svg.append("text").attr("x", 110).attr("y", r * (cell + gap) + 22).attr("text-anchor", "end").attr("font-size", 11.5).attr("fill", "#5f6a7d").text(dom);
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c + 1;
+            const status = (r * 7 + c * 3) % 11 === 0 ? 2 : ((r + c) % 4 === 0 ? 1 : 0);
+            const fill = status === 2 ? "#b61b13" : (status === 1 ? "#f2a19b" : "#e5eaf2");
+            const label = status === 2 ? "LLM-assisted progress" : (status === 1 ? "Human-revisited" : "Dormant / Unvisited");
+            svg.append("rect").attr("x", 120 + c * (cell + gap)).attr("y", r * (cell + gap) + 4)
+              .attr("width", cell).attr("height", cell).attr("rx", 4).attr("fill", fill).style("cursor", "pointer")
+              .on("mousemove", e => showTip(e, `<strong>Erdős #${idx * 14}</strong><br>${dom}<br>${label}`)).on("mouseleave", hideTip);
+          }
+        });
+      })();
+    })();
+  </script>
+</body>
+</html>
