@@ -11,9 +11,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Roboto+Slab:wght@400;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
   <style>
-    /* ============================================================
-       UNIGE EDITORIAL DESIGN SYSTEM — SCROLLYTELLING v2
-       ============================================================ */
     :root {
       --font-body: "Fira Sans", "Helvetica Neue", Arial, sans-serif;
       --font-head: Adelle, "Roboto Slab", Georgia, serif;
@@ -56,7 +53,6 @@
     }
     .skip-link:focus { left: 12px; top: 12px; }
 
-    /* HEADER */
     .site-header {
       position: fixed; inset: 0 0 auto 0; z-index: 90;
       display: flex; align-items: center; justify-content: space-between;
@@ -109,7 +105,6 @@
     }
     .nav a:hover::after, .nav a:focus-visible::after { transform: scaleX(1); }
 
-    /* SIDE RAIL */
     .rail {
       position: fixed; right: clamp(12px, 1.8vw, 26px); top: 50%;
       transform: translateY(-50%); z-index: 85;
@@ -123,7 +118,6 @@
     .rail a:hover { background: rgba(23, 40, 63, .45); }
     .rail a.is-active { background: var(--accent-red); transform: scale(1.55); }
 
-    /* HERO */
     .hero-track { position: relative; height: 280vh; background: var(--paper); }
     .hero-sticky {
       position: sticky; top: 0; height: 100svh; display: grid; place-items: center;
@@ -198,9 +192,6 @@
     .news-popup.is-climax h3 { font-size: clamp(22px, 3vw, 32px); line-height: 1.15; margin-bottom: 10px; }
     .news-popup.is-climax p { font-size: 14px; color: var(--ink); }
 
-    /* ============================================================
-       CHAPTER SCROLLYTELLING STAGE (sticky focus + sub-chapters)
-       ============================================================ */
     .chapter-scrolly {
       position: relative;
       height: var(--h, 520vh);
@@ -220,7 +211,6 @@
     }
     .stage > * { grid-area: 1 / 1; }
 
-    /* Cover Slide (Sketch -> Color + Copy that parts sideways) */
     .cover-inner {
       width: min(1320px, 100%);
       display: grid;
@@ -245,8 +235,9 @@
     }
     .visual .color-image {
       position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: contain; will-change: clip-path;
+      object-fit: contain; will-change: clip-path, filter;
       clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%);
+      transition: clip-path .32s var(--ease), filter .32s var(--ease);
     }
     .copy { will-change: transform, opacity; }
 
@@ -276,7 +267,6 @@
     }
     .button:hover { background: #9c160f; transform: translateY(-2px); }
 
-    /* Sub-chapter Focus Deck (opens in center after cover parts sideways) */
     .subdeck {
       position: relative;
       width: min(1160px, 100%);
@@ -292,7 +282,6 @@
     }
     .subdeck.is-on { pointer-events: auto; }
 
-    /* Sub-chapter breadcrumb bar */
     .sub-progress {
       display: flex; align-items: center; justify-content: space-between;
       gap: 12px; margin-bottom: 12px; padding: 0 4px;
@@ -375,7 +364,6 @@
     .legend-inline span { display: inline-flex; align-items: center; gap: 6px; }
     .legend-inline i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 
-    /* Cards inside sub-chapters */
     .timeline-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
     .tl-item { background: var(--paper-alt); border-top: 3px solid var(--accent-red); border-radius: 6px; padding: 12px; }
     .tl-year { font-size: 11px; font-weight: 700; color: var(--accent-red); text-transform: uppercase; letter-spacing: .06em; }
@@ -410,7 +398,6 @@
       box-shadow: 0 12px 28px rgba(0,0,0,.22); opacity: 0; transition: opacity .12s ease; max-width: 240px;
     }
 
-    /* Team & Methodology */
     .chapter-doc { padding: clamp(72px, 8vw, 110px) var(--pad); border-top: 1px solid var(--hair); background: var(--paper-alt); }
     .container { width: min(1240px, 100%); margin: 0 auto; }
     .card { background: #fff; border: 1px solid var(--hair); border-radius: 8px; padding: clamp(18px, 2vw, 24px); }
@@ -481,9 +468,6 @@
   </aside>
 
   <main>
-    <!-- ==========================================================
-         HERO — News popups spawn around the title on scroll
-         ========================================================== -->
     <section class="hero-track" id="home" aria-label="Opening hero">
       <div class="hero-sticky">
         <div class="hero-curve" aria-hidden="true">
@@ -530,10 +514,7 @@
       </div>
     </section>
 
-    <!-- ==========================================================
-         PART 1 — AI IMPACT & BREAKTHROUGH
-         ========================================================== -->
-    <section class="chapter-scrolly alt" id="breakthrough" style="--h:560vh;">
+    <section class="chapter-scrolly alt" id="breakthrough" style="--h:760vh;">
       <div class="stage">
         <div class="cover-inner">
           <figure class="visual">
@@ -623,10 +604,7 @@
       </div>
     </section>
 
-    <!-- ==========================================================
-         PART 2 — SUSTAINABILITY
-         ========================================================== -->
-    <section class="chapter-scrolly reverse" id="sustainability" style="--h:490vh;">
+    <section class="chapter-scrolly reverse" id="sustainability" style="--h:680vh;">
       <div class="stage">
         <div class="cover-inner">
           <figure class="visual">
@@ -701,10 +679,7 @@
       </div>
     </section>
 
-    <!-- ==========================================================
-         PART 3 — SOCIOLOGICAL
-         ========================================================== -->
-    <section class="chapter-scrolly alt" id="social" style="--h:490vh;">
+    <section class="chapter-scrolly alt" id="social" style="--h:680vh;">
       <div class="stage">
         <div class="cover-inner">
           <figure class="visual">
@@ -773,10 +748,7 @@
       </div>
     </section>
 
-    <!-- ==========================================================
-         PART 4 — CONCRETE RESULTS
-         ========================================================== -->
-    <section class="chapter-scrolly reverse" id="results" style="--h:490vh;">
+    <section class="chapter-scrolly reverse" id="results" style="--h:680vh;">
       <div class="stage">
         <div class="cover-inner">
           <figure class="visual">
@@ -850,9 +822,6 @@
       </div>
     </section>
 
-    <!-- ==========================================================
-         TEAM & METHODOLOGY
-         ========================================================== -->
     <section class="chapter-doc" id="methodology">
       <div class="container">
         <p class="eyebrow">Project Documentation</p>
@@ -947,7 +916,6 @@
       }
       function hideTip() { tooltip.style("opacity", 0); }
 
-      /* Scrollytelling Engine: Sketch->Color + Parting Cover + Sub-Chapter Focus Deck */
       const header = document.getElementById("siteHeader");
       const railLinks = Array.from(document.querySelectorAll(".rail a"));
       const heroTrack = document.getElementById("home");
@@ -993,7 +961,6 @@
         const vh = window.innerHeight;
         header.classList.toggle("is-scrolled", window.scrollY > 36);
 
-        // Hero popup choreography
         const hr = heroTrack.getBoundingClientRect();
         const hp = clamp(-hr.top / Math.max(1, hr.height - vh));
         [0.06, 0.20, 0.34, 0.48, 0.62, 0.78].forEach((th, idx) => heroPopups[idx].classList.toggle("is-visible", hp >= th));
@@ -1008,30 +975,28 @@
 
           const p = clamp(-r.top / Math.max(1, r.height - vh));
 
-          // 1) Colorization ink-drop reveal as the section enters & settles
-          const colorProg = clamp((vh * 0.72 - r.top) / (vh * 0.85));
+          const rawColor = clamp((p - 0.02) / 0.42);
+          const colorProg = Math.pow(ease(rawColor), 1.35);
           if (ch.img) {
             if (reduce || colorProg >= 0.999) ch.img.style.clipPath = "none";
             else if (colorProg <= 0.001) ch.img.style.clipPath = "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)";
             else ch.img.style.clipPath = clipFor(colorProg, ch.seed, ch.img.clientWidth || 520, ch.img.clientHeight || 380);
           }
 
-          // 2) Cover parts sideways while Sub-Chapter Focus Deck opens in center
-          const out = ease((p - 0.14) / 0.10) * (1 - ease((p - 0.90) / 0.09));
+          const out = ease((p - 0.28) / 0.12) * (1 - ease((p - 0.92) / 0.07));
           ch.fig.style.transform = `translateX(${ch.dir * out * 52}vw) scale(${1 - out * 0.12})`;
           ch.fig.style.opacity = 1 - out;
           ch.copy.style.transform = `translateX(${-ch.dir * out * 52}vw) scale(${1 - out * 0.12})`;
           ch.copy.style.opacity = 1 - out;
           ch.cover.style.visibility = out > 0.98 ? "hidden" : "visible";
 
-          const showDeck = ease((p - 0.21) / 0.08) * (1 - ease((p - 0.88) / 0.08));
+          const showDeck = ease((p - 0.35) / 0.09) * (1 - ease((p - 0.90) / 0.07));
           ch.deck.style.opacity = showDeck;
           ch.deck.style.visibility = showDeck > 0.01 ? "visible" : "hidden";
           ch.deck.classList.toggle("is-on", showDeck > 0.5);
 
-          // 3) Active sub-chapter card
           const N = ch.panels.length;
-          const sp = clamp((p - 0.24) / 0.62);
+          const sp = clamp((p - 0.38) / 0.50);
           const idx = Math.min(N - 1, Math.floor(sp * N));
           if (idx !== ch.lastActive) {
             ch.lastActive = idx;
@@ -1041,7 +1006,6 @@
             });
             ch.pills.forEach((pill, k) => pill.classList.toggle("is-active", k === idx));
             if (ch.counter) ch.counter.textContent = `${idx + 1} / ${N}`;
-            // Trigger world map auto-animation when Part 1 sub-chapter 1.3 opens
             if (ch.el.id === "breakthrough" && idx === 2 && !ch.mapTriggered) {
               ch.mapTriggered = true;
               startMapAnim();
@@ -1059,7 +1023,6 @@
       window.addEventListener("scroll", reqUpdate, { passive: true });
       window.addEventListener("resize", reqUpdate);
 
-      // Rail active observer
       const obs = new IntersectionObserver(entries => {
         entries.forEach(en => {
           if (!en.isIntersecting) return;
@@ -1069,9 +1032,6 @@
       }, { rootMargin: "-45% 0px -45% 0px", threshold: 0 });
       document.querySelectorAll("main > section").forEach(s => obs.observe(s));
 
-      /* ============================================================
-         D3.js VISUALIZATIONS
-         ============================================================ */
       (function drawHeroCurve() {
         const svg = d3.select("#heroCurveSvg");
         const x = d3.scaleLinear().domain([2000, 2026]).range([0, 1000]);
@@ -1080,7 +1040,6 @@
         svg.append("path").datum(DATA.ai).attr("d", d3.line().x(d => x(d[0])).y(d => y(d[1]))).attr("fill", "none").attr("stroke", "#b61b13").attr("stroke-width", 2.5);
       })();
 
-      // 1.1 Timeline
       const tlRoot = document.getElementById("mathTimeline");
       DATA.timeline.forEach(item => {
         const div = document.createElement("div");
@@ -1089,7 +1048,6 @@
         tlRoot.appendChild(div);
       });
 
-      // 1.2 Circle Packing
       (function drawCirclePack() {
         const w = 480, h = 270;
         const root = d3.pack().size([w, h]).padding(6)(d3.hierarchy({
@@ -1110,7 +1068,6 @@
           .attr("font-size", d => Math.max(9, d.r * 0.25)).attr("font-weight", 600).text(d => d.r > 24 ? d.data.name : "");
       })();
 
-      // 1.2 Waffle
       (function drawWaffle() {
         const size = 20, gap = 4, cols = 10, w = cols * (size + gap) + 115, h = cols * (size + gap);
         const svg = d3.select("#chartWaffle").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
@@ -1122,16 +1079,22 @@
         svg.append("text").attr("x", cols * (size + gap) + 14).attr("y", h / 2 + 18).attr("font-size", 12).attr("fill", "#5f6a7d").text("AI-tagged share");
       })();
 
-      const WORLD_LAND = [
-        "M55,72 L165,55 L220,90 L215,155 L170,185 L125,180 L90,145 L60,115 Z",
-        "M190,195 L235,205 L260,260 L235,345 L205,365 L190,295 L180,235 Z",
-        "M385,78 L465,68 L510,95 L495,140 L445,150 L395,142 Z",
-        "M398,158 L465,158 L510,205 L495,295 L445,330 L415,280 L390,210 Z",
-        "M505,72 L695,62 L770,110 L745,190 L675,215 L600,205 L535,175 L500,120 Z",
-        "M665,255 L745,250 L768,305 L725,330 L670,310 Z"
-      ];
+      const MAP_IMG_SRC = "mappa.jpg";
+      const MAP_FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360"><rect width="860" height="360" fill="#eef2f6"/><text x="430" y="185" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="14">Place mappa.jpg in the project root</text></svg>');
+      function attachWorldMapBase(svg, w, h) {
+        const img = svg.append("image")
+          .attr("href", MAP_IMG_SRC)
+          .attr("x", 0).attr("y", 0).attr("width", w).attr("height", h)
+          .attr("preserveAspectRatio", "xMidYMid meet")
+          .style("opacity", 0.92);
+        img.node().addEventListener("error", function () {
+          this.setAttribute("href", MAP_FALLBACK_SVG);
+        }, { once: true });
+        svg.append("rect")
+          .attr("width", w).attr("height", h).attr("rx", 8)
+          .attr("fill", "none").attr("stroke", "#d5dbe4").attr("stroke-width", 1);
+      }
 
-      // 1.3 World Map
       (function initPubMap() {
         const w = 860, h = 360;
         const hubs = [
@@ -1150,8 +1113,8 @@
           { name: "Sydney (Australia)", x: 732, y: 298, base: 100, rate: 18 }
         ];
         const svg = d3.select("#chartPubMap").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
-        svg.append("rect").attr("width", w).attr("height", h).attr("rx", 8).attr("fill", "#f2f5f9");
-        svg.selectAll("path.land").data(WORLD_LAND).join("path").attr("d", d => d).attr("fill", "#dde3ec").attr("stroke", "#fff").attr("stroke-width", 1.2);
+        svg.append("rect").attr("width", w).attr("height", h).attr("rx", 8).attr("fill", "#f7f9fc");
+        attachWorldMapBase(svg, w, h);
         const color = d3.scaleSequential(d3.interpolateYlOrRd).domain([100, 320]);
         const circles = svg.selectAll("circle.hub").data(hubs).join("circle").attr("cx", d => d.x).attr("cy", d => d.y).attr("r", 8).attr("stroke", "#fff").attr("stroke-width", 1.5).attr("fill-opacity", .86).style("cursor", "pointer");
 
@@ -1173,7 +1136,6 @@
         renderYear(2019);
       })();
 
-      // 1.4 Linear Spike
       (function drawLinearSpike() {
         const w = 500, h = 260, m = { top: 18, right: 20, bottom: 32, left: 48 };
         const svg = d3.select("#chartLinearSpike").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
@@ -1185,7 +1147,6 @@
         svg.append("path").datum(DATA.glob).attr("fill", "none").attr("stroke", "#b61b13").attr("stroke-width", 2.6).attr("d", d3.line().x(d => x(d[0])).y(d => y(d[1])));
       })();
 
-      // 1.4 Small Multiples
       (function drawSmallMultiples() {
         const unis = [
           { name: "Princeton", vals: [[2021,540,53],[2022,505,55],[2023,490,74],[2024,485,94],[2025,460,130],[2026,470,279]] },
@@ -1206,7 +1167,6 @@
         });
       })();
 
-      // 2.1 Dumbbell
       (function drawDumbbell() {
         const w = 500, h = 250, m = { top: 18, right: 20, bottom: 32, left: 108 };
         const rows = [
@@ -1225,7 +1185,6 @@
           .on("mousemove", (e, d) => showTip(e, `<strong>${d.cat}</strong><br>2019: ${d.y19}% → 2026: ${d.y26}%`)).on("mouseleave", hideTip);
       })();
 
-      // 2.1 Stacked 100%
       (function drawStacked100() {
         const w = 500, h = 250, m = { top: 18, right: 16, bottom: 32, left: 42 };
         const data = [
@@ -1245,7 +1204,6 @@
           .selectAll("rect").data(d => d).join("rect").attr("x", d => x(d.data.yr)).attr("y", d => y(d[1])).attr("width", x.bandwidth()).attr("height", d => y(d[0]) - y(d[1]));
       })();
 
-      // 2.2 Resource Map
       (function drawResourceMap() {
         const w = 860, h = 340;
         const regions = [
@@ -1260,8 +1218,8 @@
         ];
         const meta = { water: { label: "Billion L", col: "#2b7bbb" }, energy: { label: "TWh", col: "#c97a00" }, cost: { label: "$B USD", col: "#b61b13" } };
         const svg = d3.select("#chartResourceMap").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
-        svg.append("rect").attr("width", w).attr("height", h).attr("rx", 8).attr("fill", "#f2f5f9");
-        svg.selectAll("path.land").data(WORLD_LAND).join("path").attr("d", d => d).attr("fill", "#dde3ec").attr("stroke", "#fff").attr("stroke-width", 1.2);
+        svg.append("rect").attr("width", w).attr("height", h).attr("rx", 8).attr("fill", "#f7f9fc");
+        attachWorldMapBase(svg, w, h);
         const dots = svg.selectAll("circle.res").data(regions).join("circle").attr("cx", d => d.x).attr("cy", d => d.y).attr("stroke", "#fff").attr("stroke-width", 1.5).attr("fill-opacity", .84).style("cursor", "pointer");
         function render(metric) {
           const rScale = d3.scaleSqrt().domain([0, d3.max(regions, d => d[metric])]).range([6, 38]);
@@ -1275,7 +1233,6 @@
         }));
       })();
 
-      // 2.3 Ridgeline
       (function drawRidgeline() {
         const w = 860, h = 260, m = { top: 20, right: 24, bottom: 32, left: 60 };
         const years = [2019, 2021, 2023, 2025, 2026], peaks = [12, 14, 18, 25, 34];
@@ -1292,7 +1249,6 @@
         });
       })();
 
-      // 3.1 Grouped Bar
       (function drawGroupedBar() {
         const w = 500, h = 250, m = { top: 18, right: 16, bottom: 48, left: 46 };
         const svg = d3.select("#chartGroupedBar").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
@@ -1306,7 +1262,6 @@
         g.append("rect").attr("x", x1("2026")).attr("y", d => y(d[2])).attr("width", x1.bandwidth()).attr("height", d => y(0) - y(d[2])).attr("fill", "#b61b13");
       })();
 
-      // 3.1 Pie
       (function drawPie() {
         const w = 400, h = 240, r = 86;
         const data = [{ label: "Concerned", value: 44, color: "#b61b13" }, { label: "Cautious", value: 33, color: "#c97a00" }, { label: "Optimistic", value: 23, color: "#1e7f74" }];
@@ -1321,7 +1276,6 @@
         });
       })();
 
-      // 3.2 Violin + Box
       (function drawViolinBox() {
         const w = 860, h = 250, m = { top: 20, right: 20, bottom: 34, left: 48 };
         const groups = [
@@ -1344,7 +1298,6 @@
         });
       })();
 
-      // 3.3 Quotes
       const quoteGrid = document.getElementById("quoteGrid");
       function renderQuotes(filter) {
         quoteGrid.innerHTML = "";
@@ -1361,7 +1314,6 @@
         btn.classList.add("is-active"); renderQuotes(btn.dataset.qfilter);
       }));
 
-      // 4.2 Erdős Timeline
       (function drawErdosTimeline() {
         const raw = window.ERDOS_DATA && Array.isArray(window.ERDOS_DATA.problems) ? window.ERDOS_DATA.problems.filter(p => Number.isFinite(p.year)) : [];
         let problems = raw.length ? raw : [];
@@ -1386,7 +1338,6 @@
           .on("mousemove", (e, d) => showTip(e, `<strong>${d[0]}</strong><br>${d[1]} solved problems`)).on("mouseleave", hideTip);
       })();
 
-      // 4.3 Erdős Matrix
       (function drawErdosMatrix() {
         const cols = 12, rows = 4, cell = 34, gap = 6;
         const domains = ["Number Theory", "Combinatorics", "Graph Theory", "Geometry"];
