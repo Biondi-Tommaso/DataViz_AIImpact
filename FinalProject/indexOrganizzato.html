@@ -112,6 +112,30 @@ h2{margin:0 0 20px;font-family:var(--font-head);font-weight:700;line-height:1.05
 html{scroll-behavior:auto}.hero-logo,.hero-scroll .arrow,.curve *{animation:none!important}
 .slide.scrolly,.bigstory{height:auto}.stage{position:static;height:auto}.stage>*{grid-area:auto}
 .story{opacity:1;visibility:visible;margin-top:48px}}
+
+
+.hero-track{position:relative;height:280vh}
+.hero-sticky{position:sticky;top:0;height:100svh;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:var(--paper)}
+.hero-sticky::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:linear-gradient(transparent 8%,#000);mask-image:linear-gradient(transparent 8%,#000)}
+.hero-sticky .curve{bottom:64px}
+.hero-center{position:relative;z-index:2;text-align:center;padding:0 var(--pad);max-width:960px;transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.hero-center .hero-title{font-size:clamp(46px,7.6vw,108px);line-height:1.04;letter-spacing:-.02em;margin:0 0 18px}
+.hero-center .hero-subtitle{margin:0 auto;font-size:clamp(16px,1.5vw,20px);max-width:60ch;line-height:1.55}
+.hero-hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:5;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:opacity .3s var(--ease)}
+.hero-popups{position:absolute;inset:0;z-index:10;pointer-events:none}
+.news-popup{position:absolute;width:clamp(230px,24vw,310px);background:#fff;border:1.5px solid #d5dbe4;border-top:4px solid var(--ink);border-radius:6px;padding:14px 16px;box-shadow:0 18px 40px -16px rgba(15,23,42,.28);opacity:0;transform:scale(.78) translateY(18px) rotate(var(--rot,0deg));transition:opacity .38s var(--ease),transform .45s var(--ease)}
+.news-popup.is-visible{opacity:1;transform:scale(1) translateY(0) rotate(var(--rot,0deg))}
+.news-popup .np-meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:6px}
+.news-popup .np-year{color:var(--accent-red)}
+.news-popup h3{margin:0 0 5px;font:700 15px/1.25 var(--font-head);color:var(--ink)}
+.news-popup p{margin:0;font-size:12px;line-height:1.45;color:var(--muted)}
+.news-popup.is-climax{left:50%!important;top:50%!important;width:min(560px,90vw);border:2px solid var(--accent-red);border-top:6px solid var(--accent-red);padding:24px 28px;z-index:20;box-shadow:0 28px 70px -18px rgba(182,27,19,.38);transform:translate(-50%,-44%) scale(.84);pointer-events:auto}
+.news-popup.is-climax.is-visible{transform:translate(-50%,-50%) scale(1)}
+.news-popup.is-climax .np-meta{font-size:11px;color:var(--accent-red)}
+.news-popup.is-climax h3{font-size:clamp(22px,3vw,32px);line-height:1.15;margin-bottom:10px}
+.news-popup.is-climax p{font-size:14px;color:var(--ink)}
+@media (max-width:820px){.news-popup:not(.is-climax){display:none}}
+@media (prefers-reduced-motion:reduce),(max-height:560px){.hero-track{height:auto}.hero-popups{display:none}}
 </style>
 </head>
 <body>
@@ -137,13 +161,23 @@ html{scroll-behavior:auto}.hero-logo,.hero-scroll .arrow,.curve *{animation:none
 <main>
 
 <!-- HERO -->
-<section class="hero" id="home" aria-labelledby="hero-title">
+<section class="hero-track" id="home" aria-labelledby="hero-title">
+<div class="hero-sticky">
   <div class="curve" aria-hidden="true"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path class="area"/><path class="line"/></svg><span class="peak"></span><i class="dot"></i><div class="years"><span>2000</span><span>2026</span></div></div>
-  <div class="hero-logo">
+  <div class="hero-center" id="heroCenter">
     <h1 class="hero-title" id="hero-title">The Impact of <em>AI</em><br>on Mathematics</h1>
-    <p class="hero-subtitle">A data visualization project exploring how artificial intelligence is reshaping research, resources and the social fabric of mathematical discovery.</p>
+    <p class="hero-subtitle">Scroll to unfold four years of AI breakthroughs, then explore what they mean for mathematics.</p>
   </div>
-  <a class="hero-scroll" href="#breakthrough">Scroll to explore <span class="arrow" aria-hidden="true">↓</span></a>
+  <div class="hero-popups" id="heroPopups" aria-live="polite">
+    <article class="news-popup" style="left:4%;top:14%;--rot:-3deg"><div class="np-meta"><span>MIT Tech Review</span><span class="np-year">Nov 2022</span></div><h3>ChatGPT Enters the Public Arena</h3><p>100 million users in two months. Language generation goes mainstream overnight.</p></article>
+    <article class="news-popup" style="right:4%;top:16%;--rot:2.5deg"><div class="np-meta"><span>The Verge</span><span class="np-year">Mar 2023</span></div><h3>Gemini &amp; Claude Accelerate the Race</h3><p>Frontier multimodal assistants reshape coding, writing, and classroom workflows.</p></article>
+    <article class="news-popup" style="left:5%;bottom:16%;--rot:2deg"><div class="np-meta"><span>Wired</span><span class="np-year">2023–2024</span></div><h3>Synthetic Images &amp; Cinema-Grade Video</h3><p>Diffusion and video models blur the boundary between human craft and prompt output.</p></article>
+    <article class="news-popup" style="right:5%;bottom:18%;--rot:-2.2deg"><div class="np-meta"><span>The Atlantic</span><span class="np-year">2024</span></div><h3>“Will AI Replace Knowledge Workers?”</h3><p>Software, design, and academia confront the speed of automated reasoning.</p></article>
+    <article class="news-popup" style="left:16%;top:34%;--rot:-1.5deg"><div class="np-meta"><span>arXiv Daily</span><span class="np-year">2025</span></div><h3>Olympiad-Level Proof Assistants Arrive</h3><p>Neuro-symbolic systems bridge natural language intuition and formal verification.</p></article>
+    <article class="news-popup is-climax"><div class="np-meta"><span>BREAKING NEWS · 2025–2026</span><span class="np-year">MATHEMATICS</span></div><h3>AI Reaches Open Mathematical Problems</h3><p>From competition proofs to long-neglected open conjectures, the shockwave arrived inside the world’s math departments.</p></article>
+  </div>
+  <div class="hero-hint" id="heroHint">Scroll to unfold the timeline ↓</div>
+</div>
 </section>
 
 <!-- PART 1 -->
@@ -156,7 +190,7 @@ html{scroll-behavior:auto}.hero-logo,.hero-scroll .arrow,.curve *{animation:none
     <div class="copy">
       <p class="eyebrow">Part 1 — AI Impact in Mathematics</p>
       <h2>The Great <em>Breakthrough.</em></h2>
-      <p class="lede">We are looking at the impact of artificial intelligence on mathematics today, but that impact did not start now. Scroll to see how it built up, and how 2026 broke every forecast.</p>
+      <p class="lede">Scientific publishing has been growing across all disciplines for years, mathematics included. Then came the 2026 boom—confirming that AI had reached a true breakthrough.</p>
     </div>
   </div>
 </section>
@@ -459,21 +493,27 @@ html{scroll-behavior:auto}.hero-logo,.hero-scroll .arrow,.curve *{animation:none
         const f4 = y => MODEL.poly(4,y), gone = 1-ease(clamp(q*2.5)), sp = ease(clamp((q-.25)/.45)), top = lerp(v25, v26, sp);
         const best = Math.max(pLin, pExp, f4(2026)), op = clamp((q-.7)/.3);
         title = "The real 2026";
-        text = `None of the models saw it coming: ${fmt(v26)} papers, ${Math.round((v26/v25-1)*100)}% more than 2025, as large language models entered mathematical research.`;
+        text = `None of the models saw it coming: ${fmt(v26)} papers, ${Math.round((v26/v25-1)*100)}% more than 2025—a boom confirming that AI had achieved a true breakthrough in mathematics.`;
         g = mathLine(1) + pline(curve(f4, 2026, m, .5), COL.poly, 3, 1, gone)
           + `<polyline fill="none" stroke="${RED}" stroke-width="6" stroke-linecap="round" points="${BX(2025)},${BY(v25,m)} ${BX(2026)},${BY(top,m)}"/>` + pdot(2026, top, m, RED, 1, 9)
           + note(BX(2026)-80, BY(v26,m)+4, BX(2026), BY(top,m), `${fmt(v26)} papers in 2026|+${Math.round((v26/v25-1)*100)}% in a single year`, 1, "end", op)
           + `<g opacity="${op}"><path d="M${BX(2026)-14} ${BY(best,m)}H${BX(2026)+14}" stroke="${INK}" stroke-width="2" stroke-dasharray="4 3"/></g>`
-          + note(BX(2026)-90, BY(best,m)+50, BX(2026)-12, BY(best,m), `Best earlier forecast ≈ ${fmt(Math.round(best))}|the real value is ${Math.round((v26/best-1)*100)}% higher`, 0, "end", op)
-          + `<g opacity="${op}"><path d="M${BX(2022.9)} 500V440" stroke="${INK}" stroke-dasharray="4 3"/><text x="${BX(2022.9)-6}" y="455" text-anchor="end">ChatGPT, Nov 2022</text></g>`;
+          + note(
+    BX(2026) - 105, BY(best, m) - 35,
+    BX(2026) - 12,  BY(best, m),
+    `Best earlier forecast ≈ ${fmt(Math.round(best))}|the real value is ${Math.round((v26/best-1)*100)}% higher`,
+    0, "end", op
+  )          + `<g opacity="${op}"><path d="M${BX(2022.9)} 500V440" stroke="${INK}" stroke-dasharray="4 3"/><text x="${BX(2022.9)-6}" y="455" text-anchor="end">ChatGPT, Nov 2022</text></g>`;
       }
     }
     return [title, text, axes(m) + `<g clip-path="url(#pc)">${g}</g>`];
   }
 
   STORIES.breakthrough = { src:"Source: OpenAlex. Mathematics = topics.field.id:26. Models are fitted on 2000–2025.", steps:[
-    ["AI's impact is not new", "We are looking at the impact of AI today, but it was already there: computer algebra, automated theorem provers and proof assistants have shaped mathematics for years.", () => ""]
-  ].concat([0,1,2,3,4,5].map(k => ["", "", q => { const [t,x,svg] = bigDraw(k,q); return [t,x,svg,"0 0 1000 560"]; }])) };
+    ["A steady climb, then 2026", "Scientific publishing has been growing across all disciplines for years, mathematics included. Then came 2026—a sudden boom confirming that AI had reached a true breakthrough.", () => ""]
+  ].concat([0,1,2,3,4,5].map(k => ["", "", q => { const [t,x,svg] = bigDraw(k,q); return [t,x,svg,"0 0 1000 560"]; }]), [
+    ["But is this pace sustainable?", "More papers to review, more computing power to run. Can we keep up, and at what cost?", () => ""]
+  ]) };
   STORIES.sustainability = { src:"Source: OpenAlex, mathematics records also tagged AI (2026 may still be indexing). Energy map: placeholder, data to be added.", steps: STORIES.peer.steps.concat([
     ["How much does it consume?", "A map will show where the energy used to train and run these models is consumed.", () => ENERGY_PH]
   ]) };
@@ -568,8 +608,13 @@ html{scroll-behavior:auto}.hero-logo,.hero-scroll .arrow,.curve *{animation:none
       let [title, text, draw] = item.story.steps[k];
       let res = draw(q), vb = "0 0 900 420";
       if (Array.isArray(res)) [title, text, res, vb] = res;
-      item.box.querySelector("h3").textContent = title;
-      item.box.querySelector("p").textContent = text;
+      const stepFrac = t - k;
+      const stepFade = still ? 1 : ease(clamp(stepFrac / .14)) * (k < N - 1 ? 1 - ease(clamp((stepFrac - .86) / .14)) : 1);
+      const storyText = item.box.querySelector(".story-text");
+      storyText.style.opacity = stepFade;
+      item.box.querySelector("small").style.opacity = stepFade;
+      storyText.querySelector("h3").textContent = title;
+      storyText.querySelector("p").textContent = text;
       const svg = item.box.querySelector("svg");
       svg.setAttribute("viewBox", vb);
       svg.setAttribute("aria-label", title + ". " + text);
@@ -595,6 +640,22 @@ html{scroll-behavior:auto}.hero-logo,.hero-scroll .arrow,.curve *{animation:none
   window.addEventListener("scroll", requestUpdate, { passive: true });
   window.addEventListener("resize", requestUpdate);
   update();
+})();
+</script>
+
+<script>
+(function(){
+  const track=document.getElementById("home"), pops=document.querySelectorAll(".news-popup"),
+        center=document.getElementById("heroCenter"), hint=document.getElementById("heroHint");
+  function tick(){
+    const r=track.getBoundingClientRect(), p=-r.top/Math.max(1,r.height-innerHeight);
+    pops.forEach((el,i)=>el.classList.toggle("is-visible",p>=[.06,.2,.34,.48,.62,.78][i]));
+    center.style.opacity=p>=.8?".14":"1";
+    hint.style.opacity=p>.75?"0":"1";
+  }
+  addEventListener("scroll",tick,{passive:true});
+  addEventListener("resize",tick);
+  tick();
 })();
 </script>
 </body>
