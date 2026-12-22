@@ -9,12 +9,12 @@ Progetto di data visualization statica (ospitato su GitHub Pages) sull'impatto d
 |-- index.html                 # Scheletro HTML, header, rail, footer e slot [data-include]
 |-- styles.css                 # Stili globali, layout scrollytelling e responsive
 |-- data/
-|   -- total_works.js         # Serie storica globale (window.TOTAL_WORKS)
-|   '-- erdos_problems.js      # Database / export problemi di Erdős (window.ERDOS_DATA)
+   |-- total_works.js         # Serie storica globale (window.TOTAL_WORKS)
+   '-- erdos_problems.js      # Database / export problemi di Erdős (window.ERDOS_DATA)
 |-- js/
-|-- loader.js              # Carica i partial HTML via fetch() e avvia gli script
-|-- hero.js                # Logica di scroll e visibilità dei popup nell'hero
-|-- main.js                # Dataset inline, calcolo curve, SVG e storie scrollytelling
+    |-- loader.js              # Carica i partial HTML via fetch() e avvia gli script
+    |-- hero.js                # Logica di scroll e visibilità dei popup nell'hero
+    |-- main.js                # Dataset inline, calcolo curve, SVG e storie scrollytelling
 '-- sections/
     |-- hero.html              # Sezione iniziale (#home)
     |-- breakthrough.html      # Sezione AI Impact / breakthrough
