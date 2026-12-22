@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Math Data — Mathematical Research Publications (2000–2026)</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--paper:#F5F6FB;--ink:#0E1630;--blue:#2447C8;--sky:#8EA2E0;--mid:#4F7CAC;--gold:#D9A93A;--goldD:#8A650C;--sand:#E8D9A6;--mist:#6B7390;--line:#DDE1EE;--serif:"Fraunces",Georgia,serif;--sans:"Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;max-width:100%;overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.65 var(--sans);-webkit-font-smoothing:antialiased;max-width:100%;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+::selection{background:var(--sand)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.02em;line-height:1.1}
+code{font-size:.88em;background:rgba(0,0,0,.06);padding:1px 5px;border-radius:4px}
+.wrap{max-width:1240px;width:100%;margin:0 auto;padding:0 24px}
+.wrap>*,.stack>*,.split>*,.hero>*{min-width:0}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--gold));z-index:60}
+#err{display:none;background:#FFF4D6;border-bottom:1px solid #E7C766;padding:12px 24px;font-size:14px;text-align:center}
+
+/* White sticky navbar with responsive UniGe logo */
+nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:66px;gap:16px}
+.nav-left{display:flex;align-items:center;gap:14px;min-width:0}
+.nav-logo{display:flex;align-items:center}
+.nav-logo img{display:block;width:auto;object-fit:contain;object-position:left}
+.nav-logo .logo-long{height:38px;max-width:clamp(140px,18vw,220px)}
+.nav-logo .logo-medium{display:none;height:32px;max-width:130px}
+.nav-sep{width:1px;height:24px;background:var(--line)}
+.brand{font:700 17px var(--serif);letter-spacing:-.01em;white-space:nowrap}
+nav ul{display:flex;gap:24px;list-style:none;padding:0;font-size:14px;font-weight:500;color:var(--mist)}
+nav ul a:hover{color:var(--blue)}
+
+.rail{position:fixed;right:22px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:14px;z-index:40}
+.rail a{display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:12px;font-weight:600;color:var(--mist)}
+.rail span{opacity:0;transition:opacity .2s}.rail a:hover span,.rail a:focus-visible span{opacity:1}
+.rail i{width:8px;height:8px;border-radius:50%;background:#B9C0D8;transition:.2s}
+.rail a.on i{background:var(--blue);transform:scale(1.5)}
+
+/* Hero: prominent top narrative + 2-col KPIs & Curve below */
+header{background:var(--ink);color:#fff;padding:64px 0 72px;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px}
+.hero-top{max-width:900px;margin-bottom:44px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 12.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);background:rgba(217,169,58,.14);border:1px solid rgba(217,169,58,.32);padding:5px 12px;border-radius:99px;margin-bottom:18px}
+header h1{font-size:clamp(44px,6.2vw,84px);font-weight:700;line-height:.98;letter-spacing:-.035em;color:#fff}
+header .lead{margin-top:20px;font-size:clamp(17.5px,1.9vw,20.5px);line-height:1.58;color:#E2E7F7;max-width:820px}
+header .lead strong{color:#fff}
+.scope-box{max-width:820px;margin-top:22px;padding:17px 20px;border:1px solid rgba(217,169,58,.42);border-left:4px solid var(--gold);border-radius:14px;background:rgba(255,255,255,.075);color:#E2E7F7;font-size:15px;line-height:1.55}
+.scope-box strong{display:block;margin-bottom:5px;color:var(--gold);font-size:14px;letter-spacing:.02em}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hero-btn{display:inline-flex;align-items:center;gap:8px;font:600 14px var(--sans);padding:11px 20px;border-radius:99px;background:var(--gold);color:var(--ink);transition:.2s}
+.hero-btn:hover{background:#E8BC52;transform:translateY(-1px)}
+.hero-btn.ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.hero-btn.ghost:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4)}
+
+.hero-grid{display:grid;grid-template-columns:1fr 1.08fr;gap:44px;align-items:center}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kpis div{padding:20px 22px;background:rgba(255,255,255,.045);border:1px solid #2C3760;border-radius:18px}
+.kpis b{display:block;font:600 36px/1.1 var(--serif);letter-spacing:-.02em;color:#fff}
+.kpis b.g{color:var(--gold)}
+.kpis small{display:block;margin-top:8px;font-size:13.5px;color:#C2CBE6;line-height:1.45}
+.curve{background:rgba(255,255,255,.04);border:1px solid #2C3760;border-radius:22px;padding:24px 22px 16px;max-width:100%}
+.curve p{font-size:13px;color:#C2CBE6;margin-top:8px;display:flex;gap:18px;flex-wrap:wrap}
+.curve p i{display:inline-block;width:18px;height:0;border-top:3px solid #fff;margin-right:7px;vertical-align:3px}
+.curve p i.d{border-top:2px dashed var(--gold)}
+.curve .axis text{fill:#B9C2E0}.curve .axis path,.curve .axis line{stroke:#37426B}
+
+/* Sections */
+section{padding:104px 0;border-top:1px solid var(--line)}
+.sh{max-width:800px;margin-bottom:44px}
+.sh h2,.panel h2{font-size:clamp(32px,4.4vw,52px)}
+.sh p{margin-top:14px;color:#4A5272;font-size:17px}
+.k{font:600 14px var(--sans);color:var(--blue);margin-bottom:10px;display:block}
+.split{display:grid;grid-template-columns:4.5fr 7.5fr;gap:52px;align-items:start}
+.split.lean{grid-template-columns:7.4fr 4.6fr}.split.wf{grid-template-columns:1.08fr .92fr}
+.sticky{position:sticky;top:88px}
+.steps{display:grid;gap:40vh;padding:8vh 0 22vh}
+.step{padding:2px 0 2px 24px;border-left:3px solid var(--line);opacity:.32;transition:opacity .4s,border-color .4s}
+.step.on{opacity:1;border-color:var(--blue)}
+.step.gold.on{border-color:var(--gold)}
+.step h3{font-size:clamp(24px,2.5vw,32px);margin:4px 0 12px}
+.step p{color:#434B6B;max-width:480px}
+.tutorial-box{margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(36,71,200,.06);border:1px solid rgba(36,71,200,.18);font-size:13.5px;line-height:1.55;color:var(--ink)}
+.tutorial-box strong{color:var(--blue)}
+.tutorial-box ul{margin:8px 0 0 18px;padding:0}
+.tutorial-box li{margin-bottom:4px}
+.note-box{margin-top:14px;padding:14px 18px;border-radius:14px;background:rgba(217,169,58,.1);border:1px solid rgba(217,169,58,.32);font-size:14px;line-height:1.55;color:var(--ink)}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:32px;min-width:0;max-width:100%;box-shadow:0 1px 0 rgba(14,22,48,.03),0 24px 48px -28px rgba(14,22,48,.18)}
+.panel h3.t{font-size:23px;margin-bottom:6px}
+.panel .sub{font-size:14px;color:var(--mist)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start}
+.badge{font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(36,71,200,.1);color:var(--blue)}
+.lg{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;font-weight:500;margin:16px 0 8px}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.lg i.ln{height:0;width:20px;border-radius:0;border-top:3px solid var(--blue);vertical-align:3px}
+.lg i.dsh{height:0;width:20px;border-radius:0;border-top:2px dashed var(--goldD);vertical-align:3px}
+.lg div{display:flex;align-items:center}
+.inline-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:0}
+.ml{margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--paper);font-size:13px;color:#4A5272;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;font-variant-numeric:tabular-nums}
+.ml b{color:var(--ink)}
+.chart-src{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--mist)}
+.chart-src b{color:var(--ink);font-weight:600}
+.chart-src a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{font:600 14px var(--sans);padding:10px 18px;border-radius:99px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--blue);border-color:var(--blue)}
+.btn.alt{background:transparent;color:var(--ink)}.btn.alt:hover{background:var(--sand);border-color:var(--sand)}
+.btn.alt.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.btn.sm-nav{padding:6px 13px;font-size:16px;line-height:1}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pill{font:600 12.5px var(--sans);padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--mist);cursor:pointer;transition:.15s}
+.pill:hover{border-color:var(--blue);color:var(--blue)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pill-hint{font-size:12px;color:var(--blue);font-weight:600;margin-top:12px;display:block}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.sm{display:flex;flex-wrap:nowrap;gap:16px;width:100%;max-width:100%;min-width:0;margin-top:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--sky) var(--paper)}
+.sm::-webkit-scrollbar{height:8px}
+.sm::-webkit-scrollbar-track{background:var(--paper);border-radius:99px}
+.sm::-webkit-scrollbar-thumb{background:#B9C4E6;border-radius:99px}
+.sm::-webkit-scrollbar-thumb:hover{background:var(--blue)}
+.sm>div{flex:0 0 264px;scroll-snap-align:start;border:1px solid var(--line);border-radius:16px;padding:14px 14px 8px;background:var(--paper);box-shadow:0 8px 20px -14px rgba(14,22,48,.16)}
+.sm .h{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mist);margin-bottom:4px}
+.sm .h b{font:600 18px var(--serif);color:var(--ink)}
+.scr{width:100%;max-width:100%;min-width:0;overflow-x:auto}
+.chart{width:100%;height:auto;display:block}
+.axis text{fill:var(--mist);font:500 11px var(--sans)}
+.axis path,.axis line{stroke:var(--line)}
+.axis.big text{font-size:12px;font-weight:600;fill:var(--ink)}
+.grid line{stroke:#ECEEF6}.grid path{display:none}
+.hov{cursor:pointer}.hov:hover{stroke:var(--ink);stroke-width:1.5;opacity:1}
+.cells{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.cell{padding:12px 14px;border-radius:14px;border:1px solid var(--line)}
+.cell.pr{background:rgba(36,71,200,.06)}.cell.bo{background:rgba(79,124,172,.12)}.cell.pre{background:rgba(217,169,58,.14)}
+.cell em{font-style:normal;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.cell b{display:block;font:600 28px/1.15 var(--serif);margin-top:2px}
+.cell small{font-size:11.5px;color:var(--mist);display:block;margin-top:2px}
+#heat-lg{font-size:12px;font-weight:600}
+#heat-lg div{width:180px;height:11px;border-radius:9px;margin:6px 0 4px;border:1px solid var(--line)}
+#heat-lg p{display:flex;justify-content:space-between;color:var(--mist);font-weight:500}
+.foot{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px;color:var(--mist)}
+footer{background:var(--ink);color:#B9C2E0;padding:44px 0;font-size:14px}
+footer b{display:block;font:700 18px var(--serif);color:#fff;margin-bottom:4px}
+footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+#tt{position:fixed;pointer-events:none;opacity:0;transition:opacity .14s;z-index:9999;background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5;max-width:320px;box-shadow:0 16px 32px rgba(14,22,48,.28)}
+#tt .g{color:var(--sand)}#tt small{color:#A9B3D6}
+@media(max-width:980px){.hero-grid,.split,.split.lean,.split.wf{grid-template-columns:1fr;gap:36px}.sticky{position:static}.steps{gap:28px;padding:0}.step{opacity:1}nav ul{gap:14px;font-size:13px}nav ul li:nth-child(n+4){display:none}section{padding:72px 0}}
+@media(max-width:620px){nav ul{display:none}.nav-sep,.brand{display:none}.nav-logo .logo-long{display:none}.nav-logo .logo-medium{display:block}nav .wrap{height:60px}.panel{padding:16px}.panel h3.t{font-size:20px}.sh h2{font-size:clamp(28px,8vw,38px)}section{padding:56px 0}.scope-box{padding:14px 16px}.hero-actions{gap:8px}.hero-btn{max-width:100%;padding:10px 14px;white-space:normal}.cells{grid-template-columns:1fr}.sm>div{flex:0 0 230px}.kpis{grid-template-columns:1fr}.curve{padding:18px 16px 14px}}
+@media(min-width:1280px){.rail{display:flex}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div><div id="tt"></div>
+<div id="err">Unable to load <code>./data/openalex_ai_math.json</code>. Run <code>python fetch_openalex_data.py</code> and open the page from a local server (e.g., <code>python -m http.server 8000</code>).</div>
+
+<nav><div class="wrap">
+  <div class="nav-left">
+    <a href="#top" class="nav-logo" aria-label="University of Genoa — Math Data">
+      <img src="./logos/long.svg" alt="University of Genoa" class="logo-long" />
+      <img src="./logos/medium.svg" alt="University of Genoa" class="logo-medium" />
+    </a>
+    <span class="nav-sep" aria-hidden="true"></span>
+    <a href="#top" class="brand">Math Data</a>
+  </div>
+  <ul><li><a href="#rivoluzione">Trends &amp; Models</a></li><li><a href="#hub-globali">Universities</a></li><li><a href="#prove-formali">Lean &amp; Formal Proofs</a></li><li><a href="#preprint-review">Peer Review</a></li><li><a href="#mappa-geografica">Geography</a></li></ul>
+</div></nav>
+
+<aside class="rail" aria-label="Chapter progress">
+  <a href="#top" class="on" data-t="top"><span>Intro</span><i></i></a>
+  <a href="#rivoluzione" data-t="rivoluzione"><span>Trends &amp; Models</span><i></i></a>
+  <a href="#hub-globali" data-t="hub-globali"><span>Universities</span><i></i></a>
+  <a href="#prove-formali" data-t="prove-formali"><span>Formal Proofs</span><i></i></a>
+  <a href="#preprint-review" data-t="preprint-review"><span>Peer Review</span><i></i></a>
+  <a href="#mappa-geografica" data-t="mappa-geografica"><span>Geography</span><i></i></a>
+</aside>
+
+<header id="top"><div class="wrap">
+  <div class="hero-top">
+    <span class="hero-eyebrow">OpenAlex publication data · 2000–2026</span>
+    <h1>Mathematical research output</h1>
+    <p class="lead">This page uses <strong>OpenAlex</strong> publication records to examine research across the <strong>Mathematics</strong> field—tracking long-term publication growth, university output, formal verification, peer review, and geographic distribution.</p>
+    <div class="scope-box">
+      <strong>What do these charts measure?</strong>
+      <p>Each count represents a work indexed by OpenAlex under the Mathematics field (<code>field:26</code>). These records capture indexed publication volume and venue distribution across global mathematical research.</p>
+    </div>
+    <div class="hero-actions">
+      <a href="../index.html" class="hero-btn ghost">Back to project home &larr;</a>
+      <a href="#rivoluzione" class="hero-btn">Explore the data &darr;</a>
+      <a href="https://github.com/Biondi-Tommaso/DataViz_AIImpact/blob/stream/assignment1/fetch_openalex_data.py" target="_blank" rel="noopener" class="hero-btn ghost">Dataset script on GitHub (fetch_openalex_data.py) &#8599;</a>
+    </div>
+  </div>
+  <div class="hero-grid">
+    <div class="kpis">
+      <div><b id="kpi-total">—</b><small>OpenAlex Mathematics papers indexed (2019–2026)</small></div>
+      <div><b id="kpi-surplus" class="g">—</b><small id="kpi-surplus-lbl">in 2026 compared to the 2000–2025 regression</small></div>
+      <div><b id="kpi-lean">—</b><small>of formal verification papers using Lean (2026)</small></div>
+      <div><b id="kpi-preprint">—</b><small>total share of 2026 Mathematics papers hosted on arXiv</small></div>
+    </div>
+    <div class="curve">
+      <div id="hero-curve"></div>
+      <p><span><i></i>Observed publications (OpenAlex)</span><span><i class="d"></i>Historical trend model (trained 2000–2025)</span></p>
+    </div>
+  </div>
+</div></header>
+
+<section id="rivoluzione"><div class="wrap"><div class="split">
+  <div class="steps">
+    <div class="step st-trend on" data-v="data">
+      <span class="k">Phase 1: the positive trend</span>
+      <h3 id="s1-title">A positive growth trend in mathematics, 2000–2026</h3>
+      <p>In the world of mathematical publishing, there is a clear, long-term positive trend in the annual number of publications. Tracking OpenAlex records indexed in the Mathematics field from 2000 to 2026 reveals steady, sustained growth in annual output.</p>
+    </div>
+    <div class="step gold st-trend" data-v="trend">
+      <span class="k" style="color:var(--goldD)">Phase 2: modeling the historical trend</span>
+      <h3 id="s2-title">Analyzing the trend with different models (2000–2025)</h3>
+      <p id="s2-text">To examine this upward trajectory rigorously, we analyze the historical trend using three different regression models fitted exclusively to 2000–2025 publication counts. Extending these models to 2026 lets us test whether the latest year follows the historical curve.</p>
+      <div class="tutorial-box">
+        <strong>Mini-tutorial: try the 3 trend models</strong>
+        <ul>
+          <li><strong>Exponential</strong>: assumes constant annual percentage compounding—ideal for capturing long-term multiplicative growth.</li>
+          <li><strong>2nd-Degree Polynomial</strong>: fits a quadratic curve to capture steady acceleration without unbounded exponential blow-up.</li>
+          <li><strong>3rd-Degree Polynomial</strong>: adds cubic flexibility for inflection points in the 2015–2025 surge.</li>
+        </ul>
+        Click the pills above the chart to compare each model's equation, <code>R²</code> fit, and 2026 forecast.
+      </div>
+    </div>
+    <div class="step st-trend" data-v="boom">
+      <span class="k">Phase 3: 2026 vs. the historical trend</span>
+      <h3>2026 output far exceeds the historical trend</h3>
+      <p id="boom-text">In 2026, the number of mathematical publications is significantly higher than what the historical trend models predict, standing well above the trajectory established between 2000 and 2025.</p>
+    </div>
+  </div>
+  <div class="sticky"><div class="panel">
+    <div class="row"><span class="sub" id="t-sub">Mathematics publications, 2000–2026</span><span id="phase-badge" class="badge">Observed data</span></div>
+    <h3 class="t" style="margin-top:8px">Annual mathematics output, 2000–2025 trend models, and 2026 surge</h3>
+    <span class="pill-hint">Select a regression model to update the trend line &amp; 2026 comparison:</span>
+    <div id="reg-pills" class="pills" style="margin-top:6px">
+      <button type="button" class="pill on" data-m="exp">Exponential</button>
+      <button type="button" class="pill" data-m="poly2">2nd-Degree Polynomial</button>
+      <button type="button" class="pill" data-m="poly3">3rd-Degree Polynomial</button>
+    </div>
+    <div class="lg">
+      <div><i class="ln"></i>Observed data (OpenAlex)</div>
+      <div id="lg-trend" style="display:none"><i class="dsh"></i><span id="lg-avg-txt">Model (2000–2025)</span></div>
+      <div id="lg-boom" style="display:none"><i style="background:var(--sand);border:1px solid var(--gold)"></i>Surplus over historical trend</div>
+    </div>
+    <div id="trend-chart"></div>
+    <div class="ml"><span id="ml-win">Training: 2000–2025</span><span id="ml-f">ŷ(t) = —</span><b id="ml-r2">R² = —</b></div>
+    <div class="chart-src"><b>Data source:</b> OpenAlex Works API (<code>topics.field.id:26</code> Mathematics), grouped by <code>publication_year</code> (2000–2026). Regressions are fitted in-browser on 2000–2025 only. Script: <a href="https://github.com/Biondi-Tommaso/DataViz_AIImpact/blob/stream/assignment1/fetch_openalex_data.py" target="_blank" rel="noopener">fetch_openalex_data.py</a>.</div>
+  </div></div>
+</div></div></section>
+
+<section id="hub-globali"><div class="wrap">
+  <div class="row" style="align-items:flex-end;margin-bottom:44px">
+    <div class="sh" style="margin:0">
+      <span class="k">Chapter 2: institutions</span>
+      <h2>Mathematics publications by university</h2>
+      <p>We compare annual Mathematics publication counts for <strong>Princeton University</strong>, <strong>Harvard University</strong>, and the <strong>University of Genoa (UniGe)</strong> from 2019 to 2026, using the same OpenAlex Mathematics field filter. This highlights differences in indexed output across institutions rather than research quality.</p>
+    </div>
+    <div class="btns" style="margin:0">
+      <button id="btn-labels" class="btn">Hide values</button>
+      <button id="btn-unige" class="btn alt">Highlight UniGe</button>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="panel">
+      <div class="row">
+        <div>
+          <h3 class="t">Annual Mathematics output per university, 2019–2026</h3>
+          <p class="sub" id="uni-inline-sub">Comparing <span style="color:var(--blue);font-weight:600">Princeton</span>, <span style="color:var(--mid);font-weight:600">Harvard</span>, and <span style="color:var(--goldD);font-weight:600">UniGe</span> by total annual publications.</p>
+        </div>
+      </div>
+      <div id="grouped" class="scr" style="margin-top:14px"></div>
+      <div class="chart-src"><b>Data source:</b> OpenAlex Works API filtered by <code>topics.field.id:26</code> (Mathematics) and <code>authorships.institutions.id</code> (Princeton: <code>I20089843</code>, Harvard: <code>I136199984</code>, UniGe: <code>I83816512</code>).</div>
+    </div>
+    <div class="panel">
+      <div class="row" style="align-items:center">
+        <div>
+          <h3 class="t">Year-by-year breakdown, shared scale</h3>
+          <p class="sub">Scroll horizontally through the annual cards below; all cards share the same vertical axis for direct visual comparison.</p>
+        </div>
+        <div class="btns" style="margin:0">
+          <button id="sm-prev" class="btn alt sm-nav" type="button" aria-label="Scroll left">&#8249;</button>
+          <button id="sm-next" class="btn alt sm-nav" type="button" aria-label="Scroll right">&#8250;</button>
+        </div>
+      </div>
+      <div id="smalls" class="sm"></div>
+      <div class="chart-src"><b>Data source:</b> Same OpenAlex institutional query as above, decomposed by individual year (2019–2026) on a unified y-axis.</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="prove-formali"><div class="wrap"><div class="split lean">
+  <div class="sticky"><div class="panel">
+    <span class="k">Chapter 3: formal verification</span>
+    <div class="row" style="align-items:center;margin-bottom:8px">
+      <h2 style="font-size:clamp(28px,3.4vw,40px)">Lean and formal proofs</h2>
+    </div>
+    <p class="sub" id="lean-sub">Annual share of formal verification / theorem proving papers using <strong>Lean</strong> (Lean 3/4 &amp; Mathlib) compared to other proof assistants.</p>
+    <div id="lean-pills" class="pills">
+      <button type="button" class="pill on" data-m="formal">Share among Proof Assistants</button>
+      <button type="button" class="pill" data-m="mathai">Share of all Mathematics</button>
+      <button type="button" class="pill" data-m="count">Absolute volume (papers)</button>
+    </div>
+    <div id="stacked" style="margin-top:16px"></div>
+    <div class="chart-src"><b>Data source:</b> OpenAlex Works API over the Mathematics field (<code>field:26</code>), matching Lean queries (<code>mathlib</code>, <code>Lean 4</code>, <code>Lean prover</code>) against the broader formal-verification universe (<code>Isabelle</code>, <code>Coq/Rocq</code>, <code>HOL Light</code>, <code>Metamath</code>, <code>theorem proving</code>).</div>
+  </div></div>
+  <div class="steps">
+    <div class="step gold st-lean on" data-v="upto2025">
+      <span class="k" style="color:var(--goldD)">2019–2025: what formal proofs are &amp; the Lean build-up</span>
+      <h3>From fragmented assistants to Mathlib4</h3>
+      <p>A <strong>formal proof</strong> is written in a precise language so that a computer can verify each logical step against formal axioms. This chart compares OpenAlex Mathematics records mentioning <strong>Lean</strong> and Mathlib with records mentioning other proof assistants, such as Isabelle and Coq/Rocq.</p>
+    </div>
+    <div class="step st-lean" data-v="y2026">
+      <span class="k">2026: the current frontier</span>
+      <h3>Lean 4 as a leading formal verification language</h3>
+      <p>The 2026 records show how often Lean appears compared with other proof-assistant terms in the Mathematics dataset. Treat this as a current snapshot: the year may still be indexing, and counts reflect the terms captured in OpenAlex records.</p>
+    </div>
+  </div>
+</div></div></section>
+
+<section id="preprint-review"><div class="wrap">
+  <div class="sh">
+    <span class="k">Chapter 4: peer review vs. total research</span>
+    <h2>Peer review and total mathematical output</h2>
+    <p>In any given year, total mathematical research includes both <strong>peer-reviewed publications</strong> (journals and conferences) and preprints or unreviewed records (such as <strong>arXiv</strong>). Comparing peer-reviewed volume directly against total research output in that year shows what proportion of annual production has completed formal editorial review.</p>
+    <div class="note-box"><strong>Why does the peer-reviewed share drop in 2026?</strong> From 2019 to 2025, most mathematical papers eventually complete journal or conference review. Because 2026 records are recent, a larger share of total research is still at the preprint stage or awaiting final publication indexing.</div>
+  </div>
+
+  <div class="panel" style="margin-bottom:28px">
+    <div class="row">
+      <div>
+        <h3 class="t">Peer-Reviewed Share of Total Research Output, 2019–2026</h3>
+        <p class="sub">Comparison between peer-reviewed publications (journals &amp; conferences) and total Mathematics research indexed each year. Values above <code>50%</code> indicate that more than half of that year's total research has completed peer review.</p>
+      </div>
+    </div>
+    <div id="pr-yearly" class="scr" style="margin-top:16px"></div>
+    <div class="chart-src"><b>Data source:</b> OpenAlex Works API (<code>topics.field.id:26</code> Mathematics), comparing works with <code>locations.source.type:journal|conference</code> against total annual Mathematics works for each year from 2019 to 2026.</div>
+  </div>
+
+  <div class="split wf" style="margin-bottom:48px">
+    <div class="sticky"><div class="panel">
+      <div class="row" style="align-items:baseline"><h3 id="w-label" style="font-size:26px">2019–2025 Average</h3><span class="sub">1 square = 1%</span></div>
+      <div id="wf-pills" class="pills"></div>
+      <div id="waffle" style="display:flex;justify-content:center;margin:22px 0"></div>
+      <div class="cells">
+        <div class="cell pr"><em style="color:var(--blue)"><i style="width:9px;height:9px;border-radius:3px;background:var(--blue)"></i>Peer-reviewed only</em><b id="w-pr">—</b><small id="w-prs">—</small></div>
+        <div class="cell bo"><em style="color:var(--mid)"><i style="width:9px;height:9px;border-radius:3px;background:var(--mid)"></i>arXiv + Peer-reviewed</em><b id="w-bo">—</b><small id="w-bos">—</small></div>
+        <div class="cell pre"><em style="color:var(--goldD)"><i style="width:9px;height:9px;border-radius:3px;background:var(--gold)"></i>arXiv only</em><b id="w-pre">—</b><small id="w-pres">—</small></div>
+      </div>
+      <div class="chart-src"><b>Data source:</b> OpenAlex <code>locations</code> intersection (<code>journal|conference</code> vs. arXiv <code>S4306400194</code>), normalized over classified Mathematics works.</div>
+    </div></div>
+    <div class="steps" style="gap:38vh">
+      <div class="step st-wf on" data-v="hist">
+        <span class="k">Phase 1: 2019–2025 average</span>
+        <h3>The dual life of papers on arXiv</h3>
+        <p>Many papers from 2019–2025 appear first as arXiv preprints and later in a peer-reviewed journal or conference. The waffle chart breaks down works found only on arXiv, only in a peer-reviewed venue, and in both places.</p>
+      </div>
+      <div class="step gold st-wf" data-v="now">
+        <span class="k" style="color:var(--goldD)">Phase 2: current status, 2026</span>
+        <h3>The immediate lead of arXiv preprints</h3>
+        <p>Recent 2026 papers may already be posted on arXiv while peer review is still underway. A larger preprint share reflects the editorial lag required for review, rather than a permanent shift away from journals.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <h3 class="t">Research Share Across Mathematical Subfields, 2019 vs. 2026</h3>
+        <p class="sub">Percentage distribution across core mathematical branches indexed in OpenAlex, comparing 2019 against 2026.</p>
+      </div>
+      <div class="lg" style="margin:0"><div><i style="background:var(--gold);border-radius:50%"></i>2019</div><div><i style="background:var(--blue);border-radius:50%"></i>2026</div></div>
+    </div>
+    <div id="dumbbell" class="scr" style="margin-top:16px"></div>
+    <div class="chart-src"><b>Data source:</b> OpenAlex Works API comparing research shares across core mathematical subfields (Mathematics <code>topics.field.id:26</code> / <code>concept:C33923547</code> and subfield concepts) in 2019 and 2026.</div>
+  </div>
+</div></section>
+
+<section id="mappa-geografica"><div class="wrap">
+  <div class="row" style="align-items:flex-end;margin-bottom:36px">
+    <div class="sh" style="margin:0">
+      <span class="k">Chapter 5: research geography</span>
+      <h2>Mathematical research by country</h2>
+      <p>For each year from 2019 to 2026, the heatmap shows Mathematics publications associated with the 10 countries with the most records. White means <strong>0</strong> publications; Italy is outlined in gold. Country totals follow the authorship information recorded by OpenAlex.</p>
+    </div>
+    <div id="heat-lg" class="panel" style="padding:14px 18px"></div>
+  </div>
+  <div class="panel">
+    <div id="heat" class="scr"></div>
+    <div class="chart-src"><b>Data source:</b> OpenAlex Works API (<code>topics.field.id:26</code> Mathematics) grouped by <code>authorships.countries</code> (ISO-2 country codes) for 2019–2026. Unit: papers / year (0 = white).</div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><b>Mathematical research: publication data, 2000–2026</b><span id="meta">Sources: OpenAlex API, arXiv, Lean / Mathlib4.</span> · <a href="https://github.com/Biondi-Tommaso/DataViz_AIImpact/blob/stream/assignment1/fetch_openalex_data.py" target="_blank" rel="noopener">View fetch_openalex_data.py on GitHub</a></div></footer>
+
+<script>
+let D,SER=[],HIST_START="2000",REG=null,regMode="exp",leanMode="formal",labels=true,uni=false,tPh="data",lPh="upto2025",wMode="hist",wR;
+const $=id=>document.getElementById(id),it=n=>Math.round(n).toLocaleString("en-US"),tt=d3.select("#tt");
+const fmtPct=v=>(+v).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2})+"%";
+const C={ink:"#0E1630",blue:"#2447C8",sky:"#8EA2E0",mid:"#4F7CAC",gold:"#D9A93A",goldD:"#8A650C",sand:"#E8D9A6",mist:"#6B7390",line:"#DDE1EE"};
+const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+const UNI_FULL={
+  Princeton:"Princeton University",
+  Harvard:"Harvard University",
+  Oxford:"University of Oxford",
+  NYU:"New York University (NYU)",
+  UniGe:"University of Genoa (UniGe)"
+};
+const UNI_COLS=[C.blue,C.mid,C.gold];
+
+const COUNTRY_EN={
+  "Stati Uniti":"United States","Cina":"China","Regno Unito":"United Kingdom",
+  "Germania":"Germany","Francia":"France","Italia":"Italy",
+  "Canada":"Canada","Giappone":"Japan","Svizzera":"Switzerland","India":"India"
+};
+const SUBFIELD_EN={
+  "Logica & Fondamenti":"Logic & Foundations",
+  "Analisi Numerica & PDE":"Numerical Analysis & PDEs",
+  "Combinatoria & Teoria Grafi":"Combinatorics & Graph Theory",
+  "Algebra & Teoria dei Numeri":"Algebra & Number Theory",
+  "Geometria & Topologia":"Geometry & Topology",
+  "Probabilità & Statistica Mat.":"Probability & Math. Statistics"
+};
+
+function getUniKeys(){
+  if(!D?.universitiesByYear?.length)return["Princeton","Harvard","UniGe"];
+  return Object.keys(D.universitiesByYear[0]).filter(k=>k!=="year");
+}
+const dim=k=>uni&&k!=="UniGe"?.22:1, lc=k=>k==="UniGe"?C.goldD:C.ink;
+
+function showTip(e,h){tt.html(h).style("opacity",1);moveTip(e)}
+function moveTip(e){const r=tt.node().getBoundingClientRect();let l=e.clientX+14,t=e.clientY-12;
+  if(l+r.width>innerWidth-12)l=e.clientX-r.width-14;if(t+r.height>innerHeight-12)t=innerHeight-r.height-12;if(t<12)t=12;
+  tt.style("left",l+"px").style("top",t+"px")}
+const hideTip=()=>tt.style("opacity",0);
+const tip=(s,f)=>s.on("mouseenter",(e,d)=>showTip(e,f(d))).on("mousemove",moveTip).on("mouseleave",hideTip);
+function mk(sel,w,h,m,cls=""){const svg=d3.select(sel).html("").append("svg").attr("viewBox",`0 0 ${w} ${h}`).attr("class","chart "+cls);
+  return{svg,g:svg.append("g").attr("transform",`translate(${m.l},${m.t})`),iw:w-m.l-m.r,ih:h-m.t-m.b}}
+const gridY=(g,y,iw,n)=>g.append("g").attr("class","grid").call(d3.axisLeft(y).ticks(n).tickSize(-iw).tickFormat(""));
+const axX=(g,x,ih,cls="axis")=>g.append("g").attr("class",cls).attr("transform",`translate(0,${ih})`).call(d3.axisBottom(x).tickSizeOuter(0));
+
+/* Gaussian elimination with partial pivoting for polynomial & Levenberg-Marquardt regression */
+function solveLinear(A,b){
+  const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+  for(let i=0;i<n;i++){
+    let piv=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[piv][i]))piv=k;
+    [M[i],M[piv]]=[M[piv],M[i]];
+    const div=M[i][i];if(Math.abs(div)<1e-12)continue;
+    for(let j=i;j<=n;j++)M[i][j]/=div;
+    for(let k=0;k<n;k++)if(k!==i){const f=M[k][i];for(let j=i;j<=n;j++)M[k][j]-=f*M[i][j]}
+  }
+  return M.map(r=>r[n]);
+}
+
+function r2Score(ys,preds){
+  const mu=d3.mean(ys);let sr=0,st=0;
+  ys.forEach((y,i)=>{sr+=(y-preds[i])**2;st+=(y-mu)**2});
+  return st>0?1-sr/st:1;
+}
+
+/* Regressions trained exclusively on years up to 2025 (2000–2025) */
+function fitRegression(rows,mode){
+  const tr=rows.filter(d=>+d.year<=2025),b0=+tr[0].year,span=Math.max(+tr[tr.length-1].year-b0,1);
+  const ts=tr.map(d=>+d.year-b0),ys=tr.map(d=>d.actual);
+
+  if(mode==="poly2"||mode==="poly3"){
+    const deg=mode==="poly2"?2:3,m=deg+1;
+    const us=ts.map(t=>t/span);
+    const A=Array.from({length:m},()=>Array(m).fill(0)),bv=Array(m).fill(0);
+    us.forEach((u,idx)=>{
+      for(let i=0;i<m;i++){
+        bv[i]+=ys[idx]*(u**i);
+        for(let j=0;j<m;j++)A[i][j]+=u**(i+j);
+      }
+    });
+    const cu=solveLinear(A,bv);
+    const ct=cu.map((c,i)=>c/(span**i));
+    const pred=yr=>{const t=+yr-b0;let v=0;for(let i=0;i<m;i++)v+=ct[i]*(t**i);return Math.max(0,Math.round(v))};
+    const r2=r2Score(ys,tr.map(d=>pred(d.year)));
+    const fmtC=v=>Math.abs(v)>=10?v.toFixed(1):v.toFixed(2);
+    const eq=deg===2
+      ?`ŷ(t) = ${Math.round(ct[0])} ${ct[1]>=0?"+":"−"} ${fmtC(Math.abs(ct[1]))}t ${ct[2]>=0?"+":"−"} ${fmtC(Math.abs(ct[2]))}t²`
+      :`ŷ(t) = ${Math.round(ct[0])} ${ct[1]>=0?"+":"−"} ${fmtC(Math.abs(ct[1]))}t ${ct[2]>=0?"+":"−"} ${fmtC(Math.abs(ct[2]))}t² ${ct[3]>=0?"+":"−"} ${Math.abs(ct[3]).toFixed(2)}t³`;
+    return{mode,label:`${deg === 2 ? "2nd" : "3rd"}-Degree Polynomial`,eq,r2,n:tr.length,predict:pred};
+  }
+
+  const lps=ts.map((t,i)=>({t,l:Math.log(Math.max(ys[i],1))}));
+  const mt=d3.mean(lps,p=>p.t),ml=d3.mean(lps,p=>p.l);
+  let num=0,den=0;lps.forEach(p=>{num+=(p.t-mt)*(p.l-ml);den+=(p.t-mt)**2});
+  let beta=den?num/den:0,alpha=Math.exp(ml-beta*mt);
+
+  const evalSse=(a,b)=>ts.reduce((s,t,i)=>{const e=ys[i]-a*Math.exp(b*t);return s+e*e},0);
+  let sse=evalSse(alpha,beta),lam=1e-3;
+  for(let iters=0;iters<40;iters++){
+    let j00=0,j01=0,j11=0,g0=0,g1=0;
+    for(let i=0;i<ts.length;i++){
+      const t=ts[i],eb=Math.exp(Math.min(beta*t,40)),f=alpha*eb,res=ys[i]-f;
+      const dA=eb,dB=f*t;
+      j00+=dA*dA;j01+=dA*dB;j11+=dB*dB;g0+=dA*res;g1+=dB*res;
+    }
+    const[da,db]=solveLinear([[j00*(1+lam)+1e-9,j01],[j01,j11*(1+lam)+1e-9]],[g0,g1]);
+    if(!Number.isFinite(da)||!Number.isFinite(db))break;
+    const na=alpha+da,nb=beta+db;
+    if(na>0&&Math.abs(nb)<1){
+      const ns=evalSse(na,nb);
+      if(ns<sse){alpha=na;beta=nb;sse=ns;lam=Math.max(lam*0.5,1e-7);if(Math.abs(da)<1e-6&&Math.abs(db)<1e-7)break;continue}
+    }
+    lam*=5;
+  }
+  const pred=yr=>Math.max(0,Math.round(alpha*Math.exp(beta*(+yr-b0))));
+  const r2=r2Score(ys,tr.map(d=>pred(d.year)));
+  const gPct=((Math.exp(beta)-1)*100).toFixed(1);
+  return{mode:"exp",label:"Exponential",eq:`ŷ(t) = ${alpha.toFixed(1)}·exp(${beta.toFixed(3)}·t) (+${gPct}%/yr)`,r2,n:tr.length,predict:pred};
+}
+
+function applyRegression(){
+  const raw=SER.map(d=>({year:d.year,actual:d.actual}));
+  REG=fitRegression(raw,regMode);
+  SER=raw.map(d=>({...d,baseline:REG.predict(d.year)}));
+
+  const last=SER[SER.length-1],sp=Math.round((last.actual-last.baseline)/Math.max(last.baseline,1)*100);
+  $("kpi-surplus").textContent=(sp>=0?"+":"")+sp+"%";
+  $("kpi-surplus-lbl").textContent=`in 2026 compared to the ${HIST_START}–2025 regression`;
+  $("lg-avg-txt").textContent=`${REG.label} (${HIST_START}–2025)`;
+  $("boom-text").innerHTML=sp>0
+    ?`In 2026, the observed number of publications (<strong>${it(last.actual)}</strong>) stands <strong>+${sp}%</strong> above the ${REG.label} historical trend estimate (<strong>${it(last.baseline)}</strong>), far exceeding the trajectory fitted over ${HIST_START}–2025.`
+    :`In 2026, the observed number of publications (<strong>${it(last.actual)}</strong>) differs from the ${REG.label} historical trend estimate (<strong>${it(last.baseline)}</strong>) by <strong>${sp}%</strong> relative to the ${HIST_START}–2025 curve.`;
+
+  document.querySelectorAll("#reg-pills .pill").forEach(el=>el.classList.toggle("on",el.dataset.m===regMode));
+  heroCurve();
+  trendChart();
+}
+
+/* Hero: observed curve vs regression */
+function heroCurve(){
+  const{g,iw,ih}=mk("#hero-curve",580,310,{t:16,r:16,b:32,l:16});
+  const x=d3.scalePoint().domain(SER.map(d=>d.year)).range([0,iw]),
+    y=d3.scaleLinear().domain([0,d3.max(SER,d=>Math.max(d.actual,d.baseline))*1.08]).range([ih,0]);
+  const line=k=>d3.line().x(d=>x(d.year)).y(d=>y(d[k])).curve(d3.curveMonotoneX)(SER);
+  g.append("path").attr("d",d3.area().x(d=>x(d.year)).y0(d=>y(d.baseline)).y1(d=>y(d.actual)).curve(d3.curveMonotoneX)(SER.filter(d=>+d.year>=2020))).attr("fill","rgba(217,169,58,.28)");
+  g.append("path").attr("d",line("baseline")).attr("fill","none").attr("stroke",C.gold).attr("stroke-width",2).attr("stroke-dasharray","6 5");
+  const p=g.append("path").attr("d",line("actual")).attr("fill","none").attr("stroke","#fff").attr("stroke-width",3.5).attr("stroke-linecap","round");
+  const L=p.node().getTotalLength();p.attr("stroke-dasharray",L).attr("stroke-dashoffset",L).transition().duration(rm?0:1600).ease(d3.easeCubicOut).attr("stroke-dashoffset",0);
+  const ticks=[HIST_START,"2010","2020","2026"].filter((v,i,a)=>a.indexOf(v)===i&&SER.some(s=>s.year===v));
+  g.append("g").attr("class","axis").attr("transform",`translate(0,${ih+6})`).call(d3.axisBottom(x).tickValues(ticks).tickSize(0)).select(".domain").remove();
+}
+
+/* Chart 1: observed data + 2000–2025 regression + clean non-overlapping 2026 callouts */
+function trendChart(){
+  const last=SER[SER.length-1],sp=((last.actual-last.baseline)/Math.max(last.baseline,1)*100).toFixed(1);
+  $("ml-win").textContent=`Training: ${HIST_START}–2025 (n=${REG.n})`;
+  $("ml-f").textContent=REG.eq;
+  $("ml-r2").textContent=`R² = ${REG.r2.toFixed(4)}`;
+
+  $("lg-trend").style.display=tPh==="data"?"none":"flex";
+  $("lg-boom").style.display=tPh==="boom"?"flex":"none";
+
+  const rightPad=tPh==="boom"?145:28;
+  const{g,iw,ih}=mk("#trend-chart",700,410,{t:28,r:rightPad,b:36,l:56});
+  const x=d3.scalePoint().domain(SER.map(d=>d.year)).range([0,iw]).padding(.25),
+    y=d3.scaleLinear().domain([0,Math.max(d3.max(SER,d=>Math.max(d.actual,d.baseline))*1.12,1000)]).range([ih,0]);
+
+  if(tPh==="trend"){
+    const xEnd=x("2025")??iw;
+    g.append("rect").attr("x",Math.max(x(HIST_START)-8,0)).attr("width",Math.min(xEnd-(x(HIST_START)-8)+10,iw)).attr("height",ih).attr("rx",8).attr("fill",C.blue).attr("opacity",.06);
+    g.append("text").attr("x",(x(HIST_START)+xEnd)/2).attr("y",16).attr("text-anchor","middle").attr("fill",C.blue).style("font","600 12px var(--sans)").text(`Regression training window (${HIST_START}–2025)`);
+  }
+
+  gridY(g,y,iw,5);
+  const xTickVals=SER.map(d=>d.year).filter(yr=>yr===HIST_START||yr==="2026"||(+yr%5===0&&yr!=="2025"&&SER.length>15)||SER.length<=15);
+  g.append("g").attr("class","axis").attr("transform",`translate(0,${ih})`).call(d3.axisBottom(x).tickValues(xTickVals).tickSizeOuter(0))
+    .selectAll("text").style("font-weight",d=>d==="2026"?700:500).style("fill",d=>d==="2026"?C.ink:null);
+  g.append("g").attr("class","axis").call(d3.axisLeft(y).ticks(5).tickFormat(d=>d>=1000?(d/1000)+"k":d));
+
+  if(tPh==="boom"){
+    g.append("path").datum(SER.filter(d=>+d.year>=2020)).attr("fill",C.gold).attr("opacity",.45)
+      .attr("d",d3.area().x(d=>x(d.year)).y0(d=>y(d.baseline)).y1(d=>y(d.actual)).curve(d3.curveMonotoneX));
+  }
+
+  const ln=k=>d3.line().x(d=>x(d.year)).y(d=>y(d[k])).curve(d3.curveMonotoneX);
+  if(tPh!=="data"){
+    g.append("path").datum(SER).attr("fill","none").attr("stroke",C.goldD).attr("stroke-width",2.5).attr("stroke-dasharray","6,4").attr("d",ln("baseline"));
+  }
+  g.append("path").datum(SER).attr("fill","none").attr("stroke",C.blue).attr("stroke-width",3.2).attr("stroke-linecap","round").attr("d",ln("actual"));
+
+  const big=d=>tPh==="boom"&&d.year==="2026";
+  tip(g.selectAll(".d").data(SER).enter().append("circle").attr("class","hov").attr("cx",d=>x(d.year)).attr("cy",d=>y(d.actual))
+    .attr("r",d=>big(d)?6.5:SER.length>16?3.5:4.5).attr("fill",d=>big(d)?C.blue:"#fff").attr("stroke",C.blue).attr("stroke-width",2),
+    d=>{const df=d.actual-d.baseline;return `<b>Year ${d.year}</b><br>Observed: <b>${it(d.actual)}</b>`+
+      (tPh!=="data"?`<br>${REG.label}: <b class="g">${it(d.baseline)}</b>`:"")+
+      (tPh==="boom"?`<br><b class="g">Gap: ${df>=0?"+":""}${it(df)} (${(df/Math.max(d.baseline,1)*100).toFixed(1)}%)</b>`:"")});
+
+  if(tPh==="boom"){
+    const x6=x("2026"),ya=y(last.actual),yb=y(last.baseline);
+    g.append("line").attr("x1",x6).attr("x2",x6).attr("y1",Math.min(ya,yb)+5).attr("y2",Math.max(ya,yb)-4).attr("stroke",C.ink).attr("stroke-width",2).attr("stroke-dasharray","3,2");
+    g.append("circle").attr("cx",x6).attr("cy",yb).attr("r",5).attr("fill",C.gold).attr("stroke",C.goldD).attr("stroke-width",1.5);
+
+    /* Non-overlapping right-hand callouts for 2026 observed vs expected */
+    let yObs=ya+4,yExp=yb+4;
+    const minSep=26;
+    if(Math.abs(yObs-yExp)<minSep){
+      const mid=(yObs+yExp)/2;
+      if(ya<=yb){yObs=mid-minSep/2;yExp=mid+minSep/2}
+      else{yExp=mid-minSep/2;yObs=mid+minSep/2}
+    }
+    g.append("line").attr("x1",x6+7).attr("x2",x6+16).attr("y1",ya).attr("y2",yObs-4).attr("stroke",C.blue).attr("stroke-width",1.2).attr("opacity",.7);
+    g.append("line").attr("x1",x6+7).attr("x2",x6+16).attr("y1",yb).attr("y2",yExp-4).attr("stroke",C.goldD).attr("stroke-width",1.2).attr("opacity",.7);
+
+    g.append("text").attr("x",x6+20).attr("y",yObs).attr("text-anchor","start").attr("fill",C.ink).style("font","700 13px var(--sans)").text(`2026 obs.: ${it(last.actual)}`);
+    g.append("text").attr("x",x6+20).attr("y",yExp).attr("text-anchor","start").attr("fill",C.goldD).style("font","700 13px var(--sans)").text(`Expected: ${it(last.baseline)}`);
+
+    /* Percentage gap placed to the left of the 2026 bracket with a white halo */
+    g.append("text").attr("x",x6-14).attr("y",(ya+yb)/2+5).attr("text-anchor","end").attr("fill",C.ink)
+      .style("font","700 14.5px var(--sans)").style("paint-order","stroke").style("stroke","#fff").style("stroke-width","5px").style("stroke-linejoin","round")
+      .text(`${+sp>=0?"+":""}${sp}%`);
+  }
+}
+
+/* Chart 2: grouped bars (legend removed, color-coded inline description) */
+function grouped(){
+  const d=D.universitiesByYear,U=getUniKeys(),UC=Object.fromEntries(U.map((k,i)=>[k,UNI_COLS[i%UNI_COLS.length]]));
+  $("uni-inline-sub").innerHTML=`Comparing `+U.map((k,i)=>`<span style="color:${k==="UniGe"?C.goldD:UC[k]};font-weight:600"><i class="inline-dot" style="background:${UC[k]}"></i>${k}</span>`).join(", ")+` by total annual publications.`;
+
+  const{g,iw,ih}=mk("#grouped",980,420,{t:28,r:20,b:44,l:52},"min");
+  d3.select("#grouped svg").style("min-width","640px");
+  const x0=d3.scaleBand().domain(d.map(r=>r.year)).range([0,iw]).paddingInner(.28).paddingOuter(.08),x1=d3.scaleBand().domain(U).range([0,x0.bandwidth()]).padding(.14),
+    y=d3.scaleLinear().domain([0,Math.max(d3.max(d,r=>d3.max(U,k=>r[k]||0))*1.12,20)]).nice().range([ih,0]);
+  gridY(g,y,iw,5);axX(g,x0,ih,"axis big");g.append("g").attr("class","axis").call(d3.axisLeft(y).ticks(5));
+  const yg=g.selectAll(".yg").data(d).enter().append("g").attr("transform",r=>`translate(${x0(r.year)},0)`);
+  const cells=yg.selectAll("rect").data(r=>U.map(k=>({k,v:r[k]||0,y:r.year}))).enter();
+  tip(cells.append("rect").attr("class","hov").attr("x",c=>x1(c.k)).attr("y",c=>y(c.v)).attr("width",x1.bandwidth()).attr("height",c=>ih-y(c.v)).attr("rx",3).attr("fill",c=>UC[c.k]).attr("opacity",c=>dim(c.k)),
+    c=>`<b>${UNI_FULL[c.k]||c.k}</b><br>Year ${c.y}: <b class="g">${it(c.v)} papers</b>`);
+  if(labels)cells.append("text").attr("x",c=>x1(c.k)+x1.bandwidth()/2).attr("y",c=>y(c.v)-6).attr("text-anchor","middle").attr("fill",c=>lc(c.k)).attr("opacity",c=>dim(c.k)).style("font","600 10.5px var(--sans)").text(c=>c.v);
+}
+
+/* Chart 3: horizontal year-by-year cards */
+function smalls(){
+  const box=d3.select("#smalls").html(""),d=D.universitiesByYear,U=getUniKeys(),UC=Object.fromEntries(U.map((k,i)=>[k,UNI_COLS[i%UNI_COLS.length]])),
+    mx=Math.max(d3.max(d,r=>d3.max(U,k=>r[k]||0))*1.15,20);
+  d.forEach(r=>{
+    const tot=d3.sum(U,k=>r[k]||0);
+    const p=box.append("div");p.append("div").attr("class","h").html(`<b>${r.year}</b><span>${it(tot)} papers</span>`);
+    const id="sm"+r.year;p.append("div").attr("id",id);
+    const{g,iw,ih}=mk("#"+id,230,195,{t:22,r:10,b:28,l:34});
+    const x=d3.scaleBand().domain(U).range([0,iw]).padding(.32),y=d3.scaleLinear().domain([0,mx]).nice().range([ih,0]),data=U.map(k=>({k,v:r[k]||0,y:r.year}));
+    gridY(g,y,iw,3);axX(g,x,ih,"axis big").selectAll("text").style("font-size","10.5px");g.append("g").attr("class","axis").call(d3.axisLeft(y).ticks(3));
+    tip(g.selectAll("rect").data(data).enter().append("rect").attr("class","hov").attr("x",c=>x(c.k)).attr("y",c=>y(c.v)).attr("width",x.bandwidth()).attr("height",c=>ih-y(c.v)).attr("rx",3).attr("fill",c=>UC[c.k]).attr("opacity",c=>dim(c.k)),
+      c=>`<b>${UNI_FULL[c.k]||c.k}</b><br>Year ${c.y}: <b class="g">${it(c.v)} papers</b>`);
+    if(labels)g.selectAll(".l").data(data).enter().append("text").attr("x",c=>x(c.k)+x.bandwidth()/2).attr("y",c=>y(c.v)-5).attr("text-anchor","middle").attr("fill",c=>lc(c.k)).attr("opacity",c=>dim(c.k)).style("font","700 10.5px var(--sans)").text(c=>c.v);
+  });
+}
+
+/* Chart 4: Lean (2019–2025 vs 2026) */
+function stacked(){
+  const d=D.leanVerificationByYear,foc=lPh==="upto2025"?["2019","2020","2021","2022","2023","2024","2025"]:["2026"],o=k=>foc.includes(k)?1:.3;
+  document.querySelectorAll("#lean-pills .pill").forEach(el=>el.classList.toggle("on",el.dataset.m===leanMode));
+
+  const isFormal=leanMode==="formal",isCount=leanMode==="count";
+  $("lean-sub").innerHTML=isFormal
+    ?"Annual share of formal verification / theorem proving papers using <span style='color:var(--blue);font-weight:600'>Lean</span> (Lean 3/4 &amp; Mathlib) compared to <span style='color:var(--goldD);font-weight:600'>other proof assistants</span> (Isabelle, Coq/Rocq, HOL…)."
+    :isCount
+    ?"Absolute annual number of mathematics publications using <strong>Lean</strong> (Lean 3/4 &amp; Mathlib)."
+    :"Incidence of <strong>Lean</strong> across the entire OpenAlex Mathematics corpus (including numerical analysis, algebra, geometry, statistics, etc.).";
+
+  const val=r=>isCount?(r.verifiedCount||0):isFormal?r.verifiedPct:(r.mathAiPct??r.verifiedPct);
+  const yMax=isFormal?100:Math.max(d3.max(d,val)*1.18,1);
+
+  const{g,iw,ih}=mk("#stacked",620,380,{t:24,r:18,b:36,l:52}),x=d3.scaleBand().domain(d.map(r=>r.year)).range([0,iw]).padding(.24),y=d3.scaleLinear().domain([0,yMax]).nice().range([ih,0]);
+  gridY(g,y,iw,4);
+  axX(g,x,ih).selectAll("text").style("font-weight",k=>foc.includes(k)?700:500).style("fill",k=>foc.includes(k)?C.ink:"#A4ABC4");
+  g.append("g").attr("class","axis").call(d3.axisLeft(y).ticks(4).tickFormat(v=>isCount?it(v):fmtPct(v)));
+
+  if(isFormal){
+    tip(g.selectAll(".n").data(d).enter().append("rect").attr("class","hov").attr("x",r=>x(r.year)).attr("y",0).attr("width",x.bandwidth()).attr("height",r=>y(val(r))).attr("rx",3).attr("fill",C.sand).attr("opacity",r=>o(r.year)),
+      r=>`<b>Year ${r.year}: other proof assistants</b><br>Share: <b class="g">${fmtPct(100-val(r))}</b><br><small>${it((r.formalTotalCount||r.totalCount)-(r.verifiedCount||0))} papers</small>`);
+  }
+
+  tip(g.selectAll(".v").data(d).enter().append("rect").attr("class","hov").attr("x",r=>x(r.year)).attr("y",r=>y(val(r))).attr("width",x.bandwidth()).attr("height",r=>Math.max(ih-y(val(r)),(r.verifiedCount||0)>0?2:0)).attr("rx",3).attr("fill",C.blue).attr("opacity",r=>o(r.year)),
+    r=>`<b>Year ${r.year}: Lean</b><br>${isCount?"Publications":"Share"}: <b class="g">${isCount?it(val(r))+" papers":fmtPct(val(r))}</b><br><small>${it(r.verifiedCount)} papers out of ${it(isFormal?(r.formalTotalCount||r.totalCount):r.totalCount)}</small>`);
+
+  if(labels){
+    g.selectAll(".t").data(d).enter().append("text").attr("x",r=>x(r.year)+x.bandwidth()/2)
+      .attr("y",r=>{const bh=ih-y(val(r));return isFormal&&bh>=24?y(val(r)/2)+4:y(val(r))-6})
+      .attr("text-anchor","middle").attr("fill",r=>{const bh=ih-y(val(r));return isFormal&&bh>=24?"#fff":C.ink})
+      .attr("opacity",r=>foc.includes(r.year)?1:.45).style("font","700 10.5px var(--sans)").style("pointer-events","none").text(r=>isCount?it(val(r)):fmtPct(val(r)));
+  }
+}
+
+/* Chart 5a: Peer-Reviewed vs. Total Research Share (original line + area chart type) */
+function prYearly(){
+  const raw=D.peerReviewByYear.map(r=>{
+    const peerTot=r.peerReviewedTotalCount??Math.round((r.totalCount||0)*(r.peerReviewedPct||0)/100);
+    const total=Math.max(r.totalCount||(peerTot+(r.arxivOnlyCount||0)),peerTot,1);
+    const ratioPct=+(peerTot/total*100).toFixed(1);
+    const ratioDec=+(peerTot/total).toFixed(2);
+    const nonPeer=Math.max(total-peerTot,0);
+    return{year:r.year,peerTot,total,nonPeer,ratioPct,ratioDec};
+  });
+
+  const{g,iw,ih}=mk("#pr-yearly",980,390,{t:30,r:36,b:42,l:60});
+  d3.select("#pr-yearly svg").style("min-width","620px");
+  const x=d3.scalePoint().domain(raw.map(r=>r.year)).range([0,iw]).padding(.35),
+    yR=d3.scaleLinear().domain([0,100]).range([ih,0]);
+
+  gridY(g,yR,iw,5);
+  axX(g,x,ih,"axis big");
+  g.append("g").attr("class","axis").call(d3.axisLeft(yR).ticks(5).tickFormat(v=>v+"%"));
+  g.append("text").attr("x",0).attr("y",-12).attr("fill",C.mist).style("font","600 11px var(--sans)").text("Peer-Reviewed / Total Research (%)");
+
+  g.append("line").attr("x1",0).attr("x2",iw).attr("y1",yR(50)).attr("y2",yR(50)).attr("stroke",C.goldD).attr("stroke-width",1.5).attr("stroke-dasharray","5,4");
+  g.append("text").attr("x",iw-4).attr("y",yR(50)-6).attr("text-anchor","end").attr("fill",C.goldD).style("font","600 10.5px var(--sans)").text("50% threshold (Peer-Reviewed = half of total output)");
+
+  g.append("path").datum(raw).attr("fill","rgba(36,71,200,.09)")
+    .attr("d",d3.area().x(r=>x(r.year)).y0(ih).y1(r=>yR(r.ratioPct)).curve(d3.curveMonotoneX));
+
+  const lineR=d3.line().x(r=>x(r.year)).y(r=>yR(r.ratioPct)).curve(d3.curveMonotoneX);
+  g.append("path").datum(raw).attr("fill","none").attr("stroke",C.blue).attr("stroke-width",3).attr("stroke-linecap","round").attr("d",lineR);
+
+  tip(g.selectAll(".rr").data(raw).enter().append("circle").attr("class","hov").attr("cx",r=>x(r.year)).attr("cy",r=>yR(r.ratioPct)).attr("r",5.5).attr("fill","#fff").attr("stroke",C.blue).attr("stroke-width",2.5),
+    r=>`<b>Year ${r.year}</b><br>Peer-Reviewed / Total Research: <b class="g">${r.ratioPct.toFixed(1)}% (${r.ratioDec.toFixed(2)}×)</b><br><small>Peer-Reviewed: ${it(r.peerTot)} · Total Research: ${it(r.total)} · Preprint/Other: ${it(r.nonPeer)}</small>`);
+
+  if(labels){
+    g.selectAll(".rl").data(raw).enter().append("text").attr("x",r=>x(r.year)).attr("y",r=>yR(r.ratioPct)-12).attr("text-anchor","middle")
+      .attr("fill",C.ink).style("font","700 11px var(--sans)").style("pointer-events","none").text(r=>r.ratioPct.toFixed(1)+"%");
+  }
+}
+
+/* Chart 5b: 3-state Waffle */
+function wStats(m){
+  const s=D.peerReviewByYear;
+  const toRow=r=>{
+    const hasClean=r.peerOnlyPct!==undefined&&r.bothPct!==undefined;
+    if(hasClean){
+      const pr=Math.round(r.peerOnlyPct),bo=Math.round(r.bothPct),pre=Math.max(100-pr-bo,0);
+      return{pr,bo,pre,prs:it(r.peerOnlyCount)+" papers",bos:it(r.bothCount)+" on both",pres:it(r.arxivOnlyCount)+" arXiv only"};
+    }
+    const pr=Math.round(r.peerReviewedPct||0),pre=Math.max(100-pr,0);
+    return{pr,bo:0,pre,prs:pr+"%",bos:"0",pres:pre+"%"};
+  };
+  if(m==="hist"){
+    const p=s.filter(d=>+d.year<2026),t=d3.sum(p,d=>d.classifiedCount||d.totalCount)||1;
+    const hasClean=p.some(d=>d.peerOnlyCount!==undefined);
+    if(hasClean){
+      const po=d3.sum(p,d=>d.peerOnlyCount||0),boC=d3.sum(p,d=>d.bothCount||0),ao=d3.sum(p,d=>d.arxivOnlyCount||0),tot=Math.max(po+boC+ao,1);
+      const pr=Math.round(po/tot*100),bo=Math.round(boC/tot*100),pre=Math.max(100-pr-bo,0);
+      return{label:"2019–2025 Average",pr,bo,pre,prs:"2019–2025 weighted avg",bos:"posted on arXiv & published",pres:"2019–2025 weighted avg"};
+    }
+    const pre=Math.round(d3.sum(p,d=>d.totalCount*d.preprintPct)/t);
+    return{label:"2019–2025 Average",pr:100-pre,bo:0,pre,prs:"2019–2025 avg",bos:"—",pres:"2019–2025 avg"};
+  }
+  const yr=m==="now"?"2026":m;
+  const r=s.find(d=>d.year===yr)||s[s.length-1];
+  return{label:yr==="2026"?"Current Status (2026)":`Year ${yr}`,...toRow(r)};
+}
+function initWaffle(){
+  const n=10,cs=26,gp=5,sz=n*(cs+gp)-gp;
+  const svg=d3.select("#waffle").html("").append("svg").attr("viewBox",`0 0 ${sz} ${sz}`).attr("class","chart").style("max-width","320px");
+  wR=svg.selectAll("rect").data(d3.range(100).map(i=>({i:i+1,r:n-1-Math.floor(i/n),c:i%n}))).enter().append("rect").attr("class","hov")
+    .attr("x",d=>d.c*(cs+gp)).attr("y",d=>d.r*(cs+gp)).attr("width",cs).attr("height",cs).attr("rx",5);
+  tip(wR,d=>{const s=wStats(wMode);const cat=d.i<=s.pr?`Peer-reviewed only (${s.pr}%)`:d.i<=s.pr+s.bo?`arXiv + Peer-reviewed (${s.bo}%)`:`arXiv only (${s.pre}%)`;
+    return `<b>${s.label}</b><br>${cat}`});
+  const pills=d3.select("#wf-pills").html("");
+  [{k:"hist",t:"2019–2025 Avg"},...D.peerReviewByYear.map(d=>({k:d.year==="2026"?"now":d.year,t:d.year}))].forEach(itP=>{
+    pills.append("button").attr("type","button").attr("class","pill"+(itP.k===wMode?" on":"")).attr("data-k",itP.k).text(itP.t)
+      .on("click",()=>setWaffle(itP.k));
+  });
+  setWaffle("hist");
+}
+function setWaffle(m){
+  wMode=m;const s=wStats(m);if(!wR)return;
+  wR.transition().duration(rm?0:350).attr("fill",d=>d.i<=s.pr?C.blue:d.i<=s.pr+s.bo?C.mid:C.gold);
+  $("w-label").textContent=s.label;
+  $("w-pr").textContent=s.pr+"%";$("w-prs").textContent=s.prs;
+  $("w-bo").textContent=s.bo+"%";$("w-bos").textContent=s.bos;
+  $("w-pre").textContent=s.pre+"%";$("w-pres").textContent=s.pres;
+  document.querySelectorAll("#wf-pills .pill").forEach(el=>el.classList.toggle("on",el.dataset.k===m));
+}
+
+/* Chart 6: dumbbell (labels placed BELOW circles/lines to prevent overlaps) */
+function dumbbell(){
+  const d=D.subfieldsComparison.map(r=>({...r,field:SUBFIELD_EN[r.field]||r.field}));
+  const{g,iw,ih}=mk("#dumbbell",880,340,{t:16,r:48,b:34,l:225});
+  d3.select("#dumbbell svg").style("min-width","560px");
+  const x=d3.scaleLinear().domain([0,Math.max(d3.max(d,r=>Math.max(r.pct2019,r.pct2026))*1.15,10)]).nice().range([0,iw]),
+    y=d3.scaleBand().domain(d.map(r=>r.field)).range([0,ih]).padding(.55),
+    cy=r=>y(r.field)+y.bandwidth()/2-4;
+  g.append("g").attr("class","grid").call(d3.axisBottom(x).ticks(5).tickSize(ih).tickFormat(""));
+  g.append("g").attr("class","axis").attr("transform",`translate(0,${ih})`).call(d3.axisBottom(x).ticks(5).tickFormat(v=>v+"%"));
+  g.append("g").attr("class","axis big").call(d3.axisLeft(y).tickSize(0)).select(".domain").remove();
+  g.selectAll(".b").data(d).enter().append("line").attr("x1",r=>x(r.pct2019)).attr("x2",r=>x(r.pct2026)).attr("y1",cy).attr("y2",cy).attr("stroke","#CBD3EA").attr("stroke-width",4.5).attr("stroke-linecap","round");
+  tip(g.selectAll(".a").data(d).enter().append("circle").attr("class","hov").attr("cx",r=>x(r.pct2019)).attr("cy",cy).attr("r",6).attr("fill",C.gold).attr("stroke",C.goldD).attr("stroke-width",1.3),
+    r=>`<b>${r.field}</b><br>2019: <b>${r.pct2019}%</b> &rarr; 2026: <b class="g">${r.pct2026}%</b>`);
+  tip(g.selectAll(".z").data(d).enter().append("circle").attr("class","hov").attr("cx",r=>x(r.pct2026)).attr("cy",cy).attr("r",7).attr("fill",C.blue).attr("stroke","#fff").attr("stroke-width",1.5),
+    r=>`<b>${r.field}</b><br>2026: <b class="g">${r.pct2026}%</b> (${r.pct2026>=r.pct2019?"+":""}${(r.pct2026-r.pct2019).toFixed(1)} pp)`);
+  if(labels){
+    const close=r=>Math.abs(x(r.pct2026)-x(r.pct2019))<38;
+    const is19Left=r=>r.pct2019<=r.pct2026;
+    g.selectAll(".l1").data(d).enter().append("text")
+      .attr("x",r=>x(r.pct2019)+(close(r)?(is19Left(r)?-6:6):0))
+      .attr("y",r=>cy(r)+18)
+      .attr("text-anchor",r=>close(r)?(is19Left(r)?"end":"start"):"middle")
+      .attr("fill",C.goldD).style("font","600 10.5px var(--sans)").text(r=>r.pct2019+"%");
+    g.selectAll(".l2").data(d).enter().append("text")
+      .attr("x",r=>x(r.pct2026)+(close(r)?(is19Left(r)?6:-6):0))
+      .attr("y",r=>cy(r)+18)
+      .attr("text-anchor",r=>close(r)?(is19Left(r)?"start":"end"):"middle")
+      .attr("fill",C.blue).style("font","700 10.5px var(--sans)").text(r=>r.pct2026+"%");
+  }
+}
+
+/* Chart 7: heatmap (pure white = 0) */
+function heat(){
+  const raw=D.geographicHeatmap.map(r=>({...r,country:COUNTRY_EN[r.country]||r.country})),
+    yrs=["2019","2020","2021","2022","2023","2024","2025","2026"],cells=[];
+  raw.forEach(r=>yrs.forEach(y=>cells.push({c:r.country,code:r.code,y,v:r.values[y]})));
+  const mx=Math.max(d3.max(cells,d=>d.v),1),
+    cols=["#FFFFFF","#DCE4FA","#8EA2E0","#3F5CC4","#0E1F6B"],
+    col=d3.scaleSequential().domain([0,mx]).clamp(true).interpolator(d3.interpolateRgbBasis(cols));
+  $("heat-lg").innerHTML=`Publications / year<div style="background:linear-gradient(to right,${cols.join(",")})"></div><p><span>0</span><span>${it(mx)}</span></p>`;
+  const{g,iw,ih}=mk("#heat",980,470,{t:34,r:18,b:18,l:130});d3.select("#heat svg").style("min-width","640px");
+  const x=d3.scaleBand().domain(yrs).range([0,iw]).padding(.07),y=d3.scaleBand().domain(raw.map(r=>r.country)).range([0,ih]).padding(.09),
+    isIT=d=>d.code==="IT"||d.c==="Italy"||d.c==="Italia",
+    st=d=>isIT(d)?C.gold:C.line;
+  g.append("g").attr("class","axis big").call(d3.axisTop(x).tickSize(0)).select(".domain").remove();
+  g.append("g").attr("class","axis big").call(d3.axisLeft(y).tickSize(0)).select(".domain").remove();
+  tip(g.selectAll(".h").data(cells).enter().append("rect").attr("class","hov").attr("x",d=>x(d.y)).attr("y",d=>y(d.c)).attr("width",x.bandwidth()).attr("height",y.bandwidth()).attr("rx",6)
+    .attr("fill",d=>col(d.v)).attr("stroke",st).attr("stroke-width",d=>isIT(d)?2.4:1),
+    d=>`<b>${d.c} (${d.code}), ${d.y}</b><br>Publications: <b class="g">${it(d.v)}</b>`);
+  if(labels)g.selectAll(".t").data(cells).enter().append("text").attr("x",d=>x(d.y)+x.bandwidth()/2).attr("y",d=>y(d.c)+y.bandwidth()/2+4).attr("text-anchor","middle")
+    .attr("fill",d=>d.v>mx*.48?"#fff":C.ink).style("font","600 11px var(--sans)").style("pointer-events","none").text(d=>it(d.v));
+}
+
+const renderAll=()=>{trendChart();grouped();smalls();stacked();prYearly();dumbbell();heat()};
+
+/* Scrollytelling */
+function watch(sel,cb){
+  const els=document.querySelectorAll(sel),o=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){els.forEach(x=>x.classList.remove("on"));e.target.classList.add("on");cb(e.target.dataset.v)}}),{rootMargin:"-40% 0px -40% 0px"});
+  els.forEach(x=>o.observe(x));
+}
+function setupScroll(){
+  addEventListener("scroll",()=>{const h=document.documentElement.scrollHeight-innerHeight;$("bar").style.width=(h>0?scrollY/h*100:0)+"%"},{passive:true});
+  const labelsT={data:"Observed data",trend:`Model ${HIST_START}–2025`,boom:"2026 vs. Trend"};
+  watch(".st-trend",v=>{if(v!==tPh){tPh=v;$("phase-badge").textContent=labelsT[v];trendChart()}});
+  watch(".st-lean",v=>{if(v!==lPh){lPh=v;stacked()}});
+  watch(".st-wf",v=>{if(v!==wMode)setWaffle(v)});
+  const dots=document.querySelectorAll(".rail a"),no=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting)dots.forEach(a=>a.classList.toggle("on",a.dataset.t===e.target.id))}),{rootMargin:"-40% 0px -50% 0px"});
+  document.querySelectorAll("header[id],section[id]").forEach(s=>no.observe(s));
+}
+
+/* Init */
+async function init(){
+  try{
+    const r=await fetch("./data/openalex_ai_math.json");if(!r.ok)throw new Error("HTTP "+r.status);
+    D=await r.json();
+
+    const byYr=new Map();
+    (D.preAiHistoricalSeries||[]).forEach(d=>byYr.set(String(d.year),+d.totalCount));
+    (D.leanVerificationByYear||[]).forEach(d=>byYr.set(String(d.year),+d.totalCount));
+    const yearsSorted=[...byYr.keys()].sort((a,b)=>+a-+b);
+    HIST_START=yearsSorted[0]||"2000";
+    SER=yearsSorted.map(y=>({year:y,actual:byYr.get(y),baseline:0}));
+
+    const l26=D.leanVerificationByYear.find(d=>d.year==="2026"),p26=D.peerReviewByYear.find(d=>d.year==="2026");
+    $("kpi-total").textContent=it(d3.sum(D.leanVerificationByYear,d=>d.totalCount));
+    if(l26)$("kpi-lean").textContent=fmtPct(l26.verifiedPct);
+    if(p26){
+      const arxPct=p26.arxivTotalSharePct!==undefined?p26.arxivTotalSharePct:p26.preprintPct;
+      $("kpi-preprint").textContent=fmtPct(arxPct);
+    }
+
+    $("s1-title").textContent=`A positive growth trend in mathematics, ${HIST_START}–2026`;
+    $("s2-title").textContent=`Analyzing the trend with different models (${HIST_START}–2025)`;
+    $("t-sub").textContent=`Mathematics publications, ${HIST_START}–2026`;
+
+    if(D.metadata?.generatedAt){
+      const dt=new Date(D.metadata.generatedAt).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+      $("meta").textContent=`OpenAlex data extracted on ${dt}, loaded from ./data/openalex_ai_math.json`;
+    }
+
+    initWaffle();
+    applyRegression();
+    grouped();smalls();stacked();prYearly();dumbbell();heat();
+    setupScroll();
+  }catch(e){console.error("JSON loading error:",e);$("err").style.display="block"}
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  init();
+  document.querySelectorAll("#reg-pills .pill").forEach(btn=>btn.onclick=()=>{regMode=btn.dataset.m;if(D)applyRegression()});
+  document.querySelectorAll("#lean-pills .pill").forEach(btn=>btn.onclick=()=>{leanMode=btn.dataset.m;if(D)stacked()});
+  const bl=$("btn-labels");bl.onclick=()=>{labels=!labels;bl.textContent=labels?"Hide values":"Show values";if(D)renderAll()};
+  const bu=$("btn-unige");bu.onclick=()=>{uni=!uni;bu.classList.toggle("on",uni);if(D){grouped();smalls()}};
+  $("sm-prev").onclick=()=>$("smalls").scrollBy({left:-280,behavior:"smooth"});
+  $("sm-next").onclick=()=>$("smalls").scrollBy({left:280,behavior:"smooth"});
+});
+</script>
+</body>
+</html>

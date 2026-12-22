@@ -1,0 +1,2273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Roboto+Slab:wght@400;700&display=swap" rel="stylesheet">
+  <title>AI &amp; Mathematics — A Data Visualization Project</title>
+  <meta name="description" content="A Data Visualization project by UniGe exploring four years of AI upheaval and its impact on mathematics: breakthroughs, global publication surge, sustainability bottlenecks, community sentiment, and Erdős problems.">
+
+  <style>
+    :root {
+      /* UniGe web identity: Adelle + Fira Sans (Roboto Slab fallback for Adelle) */
+      --font-body: "Fira Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-head: Adelle, "Roboto Slab", Georgia, serif;
+      --ink:         #2b2b2b;
+      --paper:       #ffffff;
+      --paper-alt:   #f7f7f9;
+      --muted:       #697487;
+      --hair:        rgba(23, 40, 63, .08);
+      --hair-strong: rgba(23, 40, 63, .16);
+      --pad:         clamp(20px, 5vw, 60px);
+      --ease:        cubic-bezier(.22, .61, .36, 1);
+      --accent-red:  #b61b13;
+      --accent-dark: #8e140e;
+      --accent-node: #f4a09a;
+      --ok-slate:    #3f6277;
+      --warn-amber:  #c57a1d;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* HEADER */
+    .site-header {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px var(--pad);
+      color: var(--ink);
+      transition: padding .35s var(--ease), background .35s var(--ease), box-shadow .35s var(--ease);
+    }
+
+    .site-header.is-scrolled {
+      padding-top: 11px;
+      padding-bottom: 11px;
+      background: rgba(255, 255, 255, .9);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
+      backdrop-filter: blur(16px) saturate(1.4);
+      box-shadow: 0 1px 0 var(--hair);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .unige-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 16px;
+      border-right: 1px solid var(--hair-strong);
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .unige-crest {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-head);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -.03em;
+      color: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border: 1.5px solid var(--accent-red);
+      border-radius: 50%;
+      color: var(--accent-red);
+      font-size: 11px;
+      font-weight: 700;
+      transition: background .25s var(--ease), color .25s var(--ease);
+    }
+
+    .brand:hover .brand-mark { background: var(--accent-red); color: #fff; }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 2vw, 28px);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .nav a {
+      position: relative;
+      padding: 4px 0;
+      color: inherit;
+      text-decoration: none;
+      transition: color .2s var(--ease);
+      white-space: nowrap;
+    }
+
+    .nav a::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 1.5px;
+      background: var(--accent-red);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .3s var(--ease);
+    }
+
+    .nav a:hover, .nav a.is-active { color: var(--accent-red); }
+    .nav a:hover::after, .nav a.is-active::after { transform: scaleX(1); }
+
+    .proto-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(182, 27, 19, .08);
+      border: 1px solid rgba(182, 27, 19, .22);
+      color: var(--accent-red);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .02em;
+      white-space: nowrap;
+    }
+
+    /* ======================================================================
+       0. VERTICAL SCROLLYTELLING MOBILE-NOTIFICATION FEED
+       Replaces blocking modal overlay with a natural sticky scroll track
+       ====================================================================== */
+    .notif-scrolly-track {
+      position: relative;
+      height: 290vh;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, rgba(23, 40, 63, .04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(23, 40, 63, .04) 1px, transparent 1px);
+      background-size: 64px 64px;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .notif-sticky {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 96px var(--pad) 28px;
+      overflow: hidden;
+    }
+
+    .notif-header-bar {
+      width: min(560px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .notif-year-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--hair-strong);
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-red);
+      box-shadow: 0 4px 14px -8px rgba(23, 40, 63, .22);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notif-count-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .notif-stream-frame {
+      position: relative;
+      width: min(520px, 100%);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px 0;
+      overflow: hidden;
+    }
+
+    .notif-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .push-card {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .94);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--hair-strong);
+      box-shadow: 0 10px 26px -18px rgba(23, 40, 63, .34);
+      opacity: 0;
+      max-height: 0;
+      margin-top: -10px;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-width: 0;
+      overflow: hidden;
+      transform: translateY(-18px) scale(0.96);
+      transition:
+        opacity .4s var(--ease),
+        transform .42s cubic-bezier(.16, .84, .32, 1),
+        max-height .38s var(--ease),
+        margin-top .38s var(--ease),
+        padding .38s var(--ease),
+        border-width .2s ease;
+    }
+
+    .push-card.is-visible {
+      opacity: 1;
+      max-height: 120px;
+      margin-top: 0;
+      padding: 12px 14px;
+      border-width: 1px;
+      transform: translateY(0) scale(1);
+    }
+
+    .push-card.is-peak.is-visible {
+      background: var(--accent-red);
+      border-color: var(--accent-dark);
+      color: #fff;
+      box-shadow: 0 18px 40px -16px rgba(182, 27, 19, .65);
+    }
+
+    .push-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--paper-alt);
+      border: 1px solid var(--hair);
+      color: var(--ink);
+      flex: none;
+    }
+
+    .push-card.is-peak .push-icon {
+      background: rgba(255, 255, 255, .18);
+      border-color: rgba(255, 255, 255, .35);
+      color: #fff;
+    }
+
+    .push-body {
+      min-width: 0;
+    }
+
+    .push-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .push-card.is-peak .push-meta {
+      color: #ffe2df;
+    }
+
+    .push-title {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .push-card.is-peak .push-title {
+      color: #fff;
+      font-size: 15px;
+    }
+
+    .push-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+
+    .push-card.is-peak .push-sub {
+      color: rgba(255, 255, 255, .9);
+    }
+
+    .notif-footer-cue {
+      width: min(520px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hair);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .notif-progress-track {
+      flex: 1;
+      max-width: 180px;
+      height: 3px;
+      background: var(--hair-strong);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .notif-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-red);
+      transition: width .12s linear;
+    }
+
+    /* ======================================================================
+       0. OPENING HERO — IMMEDIATE 4-YEAR KINETIC BOMBARDMENT (NO DOTS)
+       ====================================================================== */
+    .hero-bombard {
+      position: relative;
+      min-height: 92svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 96px var(--pad) 34px;
+      color: var(--ink);
+    }
+
+    .rank-bar-bg {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--hair-strong);
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width .35s var(--ease), background .35s var(--ease);
+    }
+
+    /* ======================================================================
+       0. OPENING HERO — IMMEDIATE 4-YEAR KINETIC BOMBARDMENT (NO DOTS)
+       ====================================================================== */
+    .hero-bombard {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 104px var(--pad) 34px;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, rgba(23, 40, 63, .045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(23, 40, 63, .045) 1px, transparent 1px);
+      background-size: 64px 64px;
+      border-bottom: 1px solid var(--hair-strong);
+      overflow: hidden;
+    }
+
+    .bombard-topbar {
+      width: min(1320px, 100%);
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hair-strong);
+    }
+
+    .bombard-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent-red);
+    }
+
+    .bombard-kicker::before {
+      content: "";
+      width: 24px;
+      height: 1.5px;
+      background: var(--accent-red);
+    }
+
+    .bombard-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--hair-strong);
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all .2s var(--ease);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    .bombard-stage {
+      width: min(1320px, 100%);
+      margin: auto;
+      padding: clamp(28px, 4vw, 56px) 0;
+    }
+
+    /* Animated Flash Stack */
+    .flash-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: clamp(28px, 4vw, 48px);
+    }
+
+    .flash-card {
+      position: relative;
+      padding: 16px;
+      background: rgba(255, 255, 255, .92);
+      border: 1px solid var(--hair-strong);
+      border-top: 3px solid var(--hair-strong);
+      border-radius: 4px;
+      opacity: 0.28;
+      transform: translateY(10px);
+      transition: opacity .38s var(--ease), transform .38s var(--ease), border-color .38s var(--ease), background .38s var(--ease);
+    }
+
+    .flash-card.is-seen {
+      opacity: 0.72;
+      transform: translateY(0);
+      border-top-color: var(--ink);
+    }
+
+    .flash-card.is-current {
+      opacity: 1;
+      transform: translateY(-4px);
+      border-color: rgba(182, 27, 19, .35);
+      border-top-color: var(--accent-red);
+      background: #fff;
+      box-shadow: 0 14px 32px -20px rgba(182, 27, 19, .35);
+    }
+
+    .flash-card.is-culmination.is-current,
+    .flash-card.is-culmination.is-seen {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      border-top-color: var(--ink);
+      color: #fff;
+      opacity: 1;
+    }
+
+    .flash-date {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      margin-bottom: 6px;
+    }
+
+    .flash-card.is-culmination.is-current .flash-date,
+    .flash-card.is-culmination.is-seen .flash-date {
+      color: #ffe2df;
+    }
+
+    .flash-title {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .flash-body {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .flash-card.is-culmination.is-current .flash-body,
+    .flash-card.is-culmination.is-seen .flash-body {
+      color: rgba(255, 255, 255, .88);
+    }
+
+    /* Kinetic Headline Reveal */
+    .reveal-block {
+      border-left: 4px solid var(--accent-red);
+      padding-left: clamp(18px, 3vw, 34px);
+    }
+
+    .live-headline {
+      font-family: var(--font-head);
+      font-size: clamp(16px, 1.8vw, 22px);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--accent-red);
+      margin: 0 0 12px;
+      min-height: 1.4em;
+    }
+
+    .hero-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: clamp(38px, 6.2vw, 84px);
+      line-height: 1.04;
+      letter-spacing: -.02em;
+      color: var(--ink);
+      margin: 0 0 18px;
+      transition: opacity .5s var(--ease), transform .5s var(--ease);
+    }
+
+    .hero-title em {
+      font-family: var(--font-head);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent-red);
+    }
+
+    .hero-title.is-dim {
+      opacity: .22;
+      transform: translateY(8px);
+    }
+
+    .hero-subtitle {
+      font-size: clamp(16px, 1.5vw, 20px);
+      color: var(--muted);
+      max-width: 66ch;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* Ticker Tape */
+    .ticker-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--hair-strong);
+      border-bottom: 1px solid var(--hair-strong);
+      background: var(--paper-alt);
+      padding: 11px 0;
+      width: 100%;
+    }
+
+    .ticker-track {
+      display: flex;
+      gap: 28px;
+      width: max-content;
+      animation: ticker 36s linear infinite;
+    }
+
+    .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    .ticker-item {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      letter-spacing: .01em;
+    }
+
+    .ticker-item .yr {
+      color: var(--accent-red);
+      margin-right: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-bottom-bar {
+      width: min(1320px, 100%);
+      margin: 14px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .progress-bar-track {
+      flex: 1;
+      max-width: 340px;
+      height: 3px;
+      background: var(--hair-strong);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-red);
+      transition: width .35s var(--ease);
+    }
+
+    .hero-scroll {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      transition: color .2s var(--ease);
+    }
+
+    .hero-scroll:hover { color: var(--accent-red); }
+
+    /* GENERIC SECTION SHELL */
+    .act {
+      position: relative;
+      padding: clamp(86px, 9vw, 124px) var(--pad);
+      border-top: 1px solid var(--hair);
+      background: var(--paper);
+    }
+
+    .act:nth-of-type(even) { background: var(--paper-alt); }
+
+    .act-inner {
+      width: min(1320px, 100%);
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 18px;
+      color: var(--accent-red);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      flex: none;
+      width: 28px;
+      height: 1.5px;
+      background: currentColor;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -.015em;
+      font-size: clamp(32px, 4.2vw, 54px);
+      color: var(--ink);
+    }
+
+    h2 em {
+      color: var(--accent-red);
+      font-family: var(--font-head);
+      font-weight: 400;
+      font-style: italic;
+    }
+
+    .lede {
+      margin: 0 0 34px;
+      color: var(--muted);
+      font-size: clamp(16px, 1.2vw, 18px);
+      max-width: 68ch;
+      line-height: 1.65;
+    }
+
+    /* PANELS */
+    .panel {
+      background: #fff;
+      border: 1px solid var(--hair);
+      border-radius: 12px;
+      padding: clamp(18px, 2.4vw, 28px);
+      box-shadow: 0 10px 30px -24px rgba(23, 40, 63, .28);
+    }
+
+    .panel-title {
+      margin: 0 0 6px;
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .panel-sub {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* ACT I — TIMELINE */
+    .timeline-bar {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .timeline-bar::before {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 19px;
+      height: 2px;
+      background: var(--hair-strong);
+      z-index: 0;
+    }
+
+    .tl-node {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      padding: 0 4px;
+      font-family: inherit;
+      color: var(--muted);
+      transition: color .2s var(--ease);
+    }
+
+    .tl-sq {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: #fff;
+      border: 2px solid var(--hair-strong);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      transition: all .22s var(--ease);
+    }
+
+    .tl-node:hover .tl-sq,
+    .tl-node.is-active .tl-sq {
+      border-color: var(--accent-red);
+      background: var(--accent-red);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .tl-node.is-active { color: var(--ink); font-weight: 600; }
+    .tl-label { font-size: 12.5px; text-align: center; line-height: 1.3; }
+
+    .tl-detail {
+      border-left: 3px solid var(--accent-red);
+      background: var(--paper-alt);
+      padding: 18px 22px;
+      border-radius: 0 10px 10px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .tl-detail-main h4 {
+      margin: 0 0 4px;
+      font-family: var(--font-head);
+      font-size: 20px;
+      color: var(--ink);
+    }
+
+    .tl-detail-main p {
+      margin: 0 0 8px;
+      font-size: 14.5px;
+      color: var(--muted);
+      max-width: 68ch;
+    }
+
+    .status-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(23, 40, 63, .08);
+      color: var(--ink);
+    }
+
+    .tl-metric { text-align: right; min-width: 120px; }
+    .tl-metric .val { font-size: 28px; font-weight: 700; color: var(--accent-red); line-height: 1.1; }
+    .tl-metric .cap { font-size: 12px; color: var(--muted); }
+
+    /* GRIDS & CONTROLS */
+    .viz-grid-2 {
+      display: grid;
+      grid-template-columns: 1.22fr .98fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      background: var(--paper-alt);
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .btn-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all .2s var(--ease);
+    }
+
+    .btn-tab:hover { color: var(--ink); }
+    .btn-tab.is-active {
+      background: var(--accent-red);
+      color: #fff;
+      box-shadow: 0 4px 12px -4px rgba(182, 27, 19, .5);
+    }
+
+    .btn-play {
+      border: 1px solid var(--accent-red);
+      background: #fff;
+      color: var(--accent-red);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .2s var(--ease);
+    }
+
+    .btn-play:hover { background: var(--accent-red); color: #fff; }
+
+    .scrubber-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hair);
+    }
+
+    .scrubber-year {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent-red);
+      min-width: 58px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"].range-slider {
+      flex: 1;
+      accent-color: var(--accent-red);
+      cursor: pointer;
+    }
+
+    input[type="range"].range-slider:disabled { opacity: .45; cursor: not-allowed; }
+    .scrubber-status { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+    .svg-box {
+      width: 100%;
+      position: relative;
+      background: var(--paper-alt);
+      border-radius: 10px;
+      border: 1px solid var(--hair);
+      overflow: hidden;
+    }
+
+    .svg-box svg { display: block; width: 100%; height: auto; }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      display: inline-block;
+      margin-right: 5px;
+      vertical-align: -1px;
+    }
+
+    .stat-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 18px;
+    }
+
+    .stat-item { border-left: 3px solid var(--accent-red); padding-left: 14px; }
+    .stat-value { font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+    .stat-label { font-size: 12.5px; color: var(--muted); }
+
+    /* ACT IV — QUOTES */
+    .quote-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .quote-card {
+      background: #fff;
+      border: 1px solid var(--hair);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+    }
+
+    .quote-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -18px rgba(23, 40, 63, .3);
+    }
+
+    .quote-card blockquote {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--ink);
+      font-style: italic;
+    }
+
+    .quote-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hair);
+    }
+
+    .quote-author { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .quote-role { font-size: 11.5px; color: var(--muted); }
+
+    .stance-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+
+    .stance-Optimistic { background: rgba(63, 98, 119, .12); color: var(--ok-slate); }
+    .stance-Cautious   { background: rgba(197, 122, 29, .14); color: #9a5d10; }
+    .stance-Concerned  { background: rgba(182, 27, 19, .12); color: var(--accent-red); }
+
+    /* ACT V — ERDŐS MATRIX */
+    .erdos-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin: 16px 0;
+    }
+
+    .erdos-tile {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      border: 0;
+      cursor: pointer;
+      transition: transform .15s var(--ease), opacity .15s var(--ease);
+    }
+
+    .erdos-tile:hover { transform: scale(1.18); z-index: 2; }
+    .erdos-tile.dormant  { background: #cfd6de; }
+    .erdos-tile.progress { background: var(--warn-amber); }
+    .erdos-tile.resolved { background: var(--accent-red); }
+
+    /* TOOLTIP */
+    .map-tooltip {
+      position: fixed;
+      z-index: 100;
+      pointer-events: none;
+      background: rgba(43, 43, 43, .95);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, .25);
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      transition: opacity .12s ease;
+      max-width: 260px;
+    }
+
+    .map-tooltip.is-visible { opacity: 1; }
+    .map-tooltip strong { color: #ffd4d1; }
+
+    /* FOOTER */
+    .site-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 38px var(--pad);
+      border-top: 1px solid var(--hair);
+      background: var(--paper);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .site-footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
+    .site-footer a { color: inherit; text-decoration: none; transition: color .2s; }
+    .site-footer a:hover { color: var(--accent-red); }
+
+    /* RESPONSIVE */
+    @media (max-width: 1080px) {
+      .flash-strip { grid-template-columns: repeat(2, 1fr); }
+      .viz-grid-2 { grid-template-columns: 1fr; }
+      .resource-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .nav { display: none; }
+      .flash-strip { grid-template-columns: 1fr; }
+      .timeline-bar { grid-template-columns: 1fr; gap: 10px; }
+      .timeline-bar::before { display: none; }
+      .tl-node { flex-direction: row; justify-content: flex-start; text-align: left; }
+      .erdos-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .ticker-track { animation: none; }
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- FIXED GLASSMORPHIC HEADER (NO RIGHT-SIDE DOT RAIL) -->
+  <header class="site-header">
+    <div class="header-left">
+      <a class="unige-badge" href="https://unige.it" target="_blank" rel="noopener" aria-label="Università di Genova">
+        <span class="unige-crest">UG</span>
+        <span>UniGe</span>
+      </a>
+      <a class="brand" href="#home" aria-label="AI MathImpact, back to top">
+        <span class="brand-mark">AI</span>
+        <span>MathImpact</span>
+      </a>
+    </div>
+
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#act-1">Timeline</a>
+      <a href="#act-2">Global Impact</a>
+      <a href="#act-3">Bottlenecks</a>
+      <a href="#act-4">Sociology</a>
+      <a href="#act-5">Perspective</a>
+    </nav>
+
+    <span class="proto-pill" title="Values are synthetic mock data for storytelling prototyping">
+      Synthetic Data (Prototype)
+    </span>
+  </header>
+
+  <!-- FLOATING TOOLTIP -->
+  <div id="map-tooltip" class="map-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <main>
+
+    <!-- 0a. VERTICAL SCROLLYTELLING MOBILE-NOTIFICATION FEED (2022–2026) -->
+    <section class="notif-scrolly-track" id="notif-feed" aria-label="Incoming news notifications from 2022 to 2026">
+      <div class="notif-sticky">
+        <div class="notif-header-bar">
+          <span class="notif-year-badge" id="notif-year-badge">2022</span>
+          <span class="notif-count-label" id="notif-count-label">Scroll to experience 2022–2026 ↓</span>
+        </div>
+
+        <div class="notif-stream-frame">
+          <div class="notif-stream" id="notif-stream" aria-live="polite"></div>
+        </div>
+
+        <div class="notif-footer-cue">
+          <span>Keep scrolling to continue ↓</span>
+          <div class="notif-progress-track" aria-hidden="true">
+            <div class="notif-progress-fill" id="notif-progress-fill"></div>
+          </div>
+          <a href="#home" style="color:var(--accent-red); text-decoration:none;">Skip ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 0b. OPENING HERO — IMMEDIATE 4-YEAR AI BOMBARDMENT (NO DOTS) -->
+    <section class="hero-bombard" id="home" aria-labelledby="hero-title">
+      <div class="bombard-topbar">
+        <span class="bombard-kicker">2022 — 2026 · Four Years That Changed Everything</span>
+        <div class="bombard-controls">
+          <a class="btn-ghost" href="#notif-feed" style="text-decoration:none;">↑ Replay Feed</a>
+          <button class="btn-ghost" id="replay-bombard" type="button">Replay Strip</button>
+          <button class="btn-ghost" id="skip-bombard" type="button">Skip to Title</button>
+        </div>
+      </div>
+
+      <div class="bombard-stage">
+        <div class="flash-strip" id="flash-strip" aria-label="Four-year AI timeline flash cards"></div>
+
+        <div class="reveal-block">
+          <p class="live-headline" id="live-headline" aria-live="polite">Nov 2022 — ChatGPT goes public. 100M users in 2 months.</p>
+          <h1 class="hero-title is-dim" id="hero-title">
+            Not Only Our <em>Daily Lives</em><br>Have Changed.
+          </h1>
+          <p class="hero-subtitle">
+            In four years, artificial intelligence moved from everyday chatbots to the frontier of pure mathematics. Here is what happened to the field.
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <div class="ticker-wrap" aria-label="Scrolling headlines from 2022 to 2026">
+          <div class="ticker-track" id="ticker-track"></div>
+        </div>
+        <div class="hero-bottom-bar">
+          <div class="progress-bar-track" aria-hidden="true">
+            <div class="progress-bar-fill" id="bombard-progress"></div>
+          </div>
+          <a class="hero-scroll" href="#act-1">Scroll to the Breakthroughs ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. ACT I — THE MATHEMATICAL BREAKTHROUGH TIMELINE -->
+    <section class="act" id="act-1">
+      <div class="act-inner">
+        <p class="eyebrow">01 — Breakthrough Timeline</p>
+        <h2>From Word Problems to <em>Formal Proofs.</em></h2>
+        <p class="lede">
+          As general-purpose LLMs captured public headlines, a quieter transformation unfolded inside mathematics—moving from brittle heuristics to medalist-level geometry, Lean 4 formalization, and agentic proof search.
+        </p>
+
+        <div class="panel">
+          <h3 class="panel-title">AI Mathematical Records &amp; Milestones (2022–2026)</h3>
+          <p class="panel-sub">Select any year to inspect milestone capabilities and status tags. <em>(Synthetic prototype entries)</em></p>
+          <div class="timeline-bar" id="timeline-bar" role="tablist" aria-label="AI mathematical breakthroughs timeline"></div>
+          <div class="tl-detail" id="tl-detail" role="tabpanel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ACT II — GLOBAL IMPACT -->
+    <section class="act" id="act-2">
+      <div class="act-inner">
+        <p class="eyebrow">02 — Global Impact</p>
+        <h2>What Is Happening to the <em>World</em> of Mathematics?</h2>
+        <p class="lede">
+          Across universities and national research hubs, publication velocity shifted abruptly after 2024. The heatmap below auto-plays the evolution from 2005 to 2026; once complete, use the slider or Play/Pause control to inspect any year.
+        </p>
+
+        <div class="viz-grid-2">
+          <!-- Interactive World Heatmap -->
+          <div class="panel">
+            <div class="controls-row">
+              <div>
+                <h3 class="panel-title">Global Publication Growth Heatmap</h3>
+                <p class="panel-sub" style="margin:0;">Country/hub output indexed to 2020 baseline (100)</p>
+              </div>
+              <button class="btn-play" id="heatmap-play-btn" type="button">Replay</button>
+            </div>
+
+            <div class="svg-box">
+              <svg id="impact-map-svg" viewBox="0 0 800 410" role="img" aria-label="Interactive world heatmap of math publication growth"></svg>
+            </div>
+
+            <div class="scrubber-bar">
+              <span class="scrubber-year" id="heatmap-year-label">2005</span>
+              <input class="range-slider" id="heatmap-slider" type="range" min="2005" max="2026" step="1" value="2005" disabled aria-label="Select year from 2005 to 2026">
+              <span class="scrubber-status" id="heatmap-status">Ready to animate…</span>
+            </div>
+
+            <div class="legend-row">
+              <span><span class="legend-swatch" style="background:#f3d6d4;"></span>&lt; 105 index</span>
+              <span><span class="legend-swatch" style="background:#e89b96;"></span>105–145</span>
+              <span><span class="legend-swatch" style="background:#cf534b;"></span>146–210</span>
+              <span><span class="legend-swatch" style="background:#b61b13;"></span>211+ index</span>
+            </div>
+          </div>
+
+          <!-- Paired Linear-to-Spike Curve -->
+          <div class="panel">
+            <h3 class="panel-title">Two Decades of Linear Growth — Then 2025</h3>
+            <p class="panel-sub">Annual mathematical papers worldwide (synthetic thousands), linked to the map year.</p>
+            <div class="svg-box">
+              <svg id="growth-chart-svg" viewBox="0 0 560 350" role="img" aria-label="Line chart of global math publications from 2005 to 2026"></svg>
+            </div>
+            <div class="stat-strip">
+              <div class="stat-item">
+                <div class="stat-value">+3.4%</div>
+                <div class="stat-label">Avg. annual growth (2005–2024)</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">+142%</div>
+                <div class="stat-label">Surge (2025–2026 mock)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ACT III — BOTTLENECKS -->
+    <section class="act" id="act-3">
+      <div class="act-inner">
+        <p class="eyebrow">03 — Bottlenecks</p>
+        <h2>Is It <em>Sustainable?</em></h2>
+        <p class="lede">
+          Rapid output collides with two hard ceilings: the human capacity to verify proofs through peer review, and the physical water, electricity, and capital required to run frontier AI clusters.
+        </p>
+
+        <div class="panel">
+          <div class="controls-row">
+            <div class="btn-group" role="tablist" aria-label="Sustainability perspectives">
+              <button class="btn-tab is-active" id="tab-peer" type="button" role="tab" aria-selected="true">Peer-Review Sustainability</button>
+              <button class="btn-tab" id="tab-resources" type="button" role="tab" aria-selected="false">Resource Sustainability Map</button>
+            </div>
+            <div class="btn-group" id="resource-metric-group" style="display:none;" aria-label="Select resource metric">
+              <button class="btn-tab is-active" data-metric="water" type="button">Water (B L)</button>
+              <button class="btn-tab" data-metric="energy" type="button">Energy (TWh)</button>
+              <button class="btn-tab" data-metric="cost" type="button">Cost ($B)</button>
+            </div>
+          </div>
+
+          <!-- Tab 1: Peer Review -->
+          <div id="view-peer">
+            <p class="panel-sub">Submission volume is outpacing qualified human reviewers—visually answering <strong>No</strong> to whether traditional refereeing has kept up. <em>(Synthetic figures)</em></p>
+            <div class="svg-box">
+              <svg id="peer-review-svg" viewBox="0 0 980 340" role="img" aria-label="Dual bar chart comparing submitted papers and human reviewer capacity"></svg>
+            </div>
+            <div class="stat-strip">
+              <div class="stat-item">
+                <div class="stat-value">+400%</div>
+                <div class="stat-label">AI-assisted submissions</div>
+              </div>
+          <!-- Tab 2: Resources Map (Always rendered & directly selectable) -->
+          <div id="view-resources" style="display:block; margin-top:26px; padding-top:26px; border-top:1px solid var(--hair);">
+            <div class="controls-row">
+              <div>
+                <h3 class="panel-title" style="margin:0 0 4px;">Global AI Resource Consumption Map</h3>
+                <p class="panel-sub" id="resource-subtitle" style="margin:0;">Estimated annual water footprint (billion liters) attributed to AI data-center cooling across major regions. Uncertainty: ±25% (synthetic).</p>
+              </div>
+            </div>
+            <div class="resource-layout">
+              <div class="svg-box">
+                <svg id="resource-map-svg" viewBox="0 0 800 390" role="img" aria-label="World map comparing AI water, energy, and CapEx consumption by region"></svg>
+              </div>
+              <div class="rank-card">
+                <h4 id="rank-title">Top 5 Consumers — Water (B L)</h4>
+                <ul class="rank-list" id="resource-rank-list"></ul>
+              </div>
+            </div>
+            <div class="legend-row">
+              <span id="resource-scale-note">Color intensity scales from low (light) to peak regional consumption (dark). Hover any region for details.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ACT IV — SOCIOLOGY -->
+    <section class="act" id="act-4">
+      <div class="act-inner">
+        <p class="eyebrow">04 — Sociology</p>
+        <h2>What Do Those Who <em>Felt the Impact</em> Think?</h2>
+        <p class="lede">
+          Survey sentiment reveals a deeply polarized mathematical community: while some embrace faster exploration, the multi-year trend leans steadily toward caution and concern about what comes next.
+        </p>
+
+        <div class="panel" style="margin-bottom:24px;">
+          <h3 class="panel-title">Polarization &amp; Anxiety Trend (2023–2026)</h3>
+          <p class="panel-sub">Diverging/stacked share of surveyed mathematicians across four stances. <em>(Synthetic prototype survey)</em></p>
+          <div class="svg-box">
+            <svg id="sentiment-svg" viewBox="0 0 920 280" role="img" aria-label="Stacked horizontal bar chart showing community sentiment polarization from 2023 to 2026"></svg>
+          </div>
+          <div class="legend-row">
+            <span><span class="legend-swatch" style="background:#3f6277;"></span>Optimistic</span>
+            <span><span class="legend-swatch" style="background:#93a1ad;"></span>Neutral / Mixed</span>
+            <span><span class="legend-swatch" style="background:#c57a1d;"></span>Cautious</span>
+            <span><span class="legend-swatch" style="background:#b61b13;"></span>Alarmed / Concerned</span>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <h3 class="panel-title" style="margin:0;">Voices from the Community <span style="font-weight:400; color:var(--muted); font-size:13px;">(Placeholder — Replace with UniGe Faculty Interviews)</span></h3>
+          <div class="btn-group" id="quote-filters" aria-label="Filter quotes by stance">
+            <button class="btn-tab is-active" data-stance="All" type="button">All</button>
+            <button class="btn-tab" data-stance="Optimistic" type="button">Optimistic</button>
+            <button class="btn-tab" data-stance="Cautious" type="button">Cautious</button>
+            <button class="btn-tab" data-stance="Concerned" type="button">Concerned</button>
+          </div>
+        </div>
+
+        <div class="quote-grid" id="quote-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. ACT V — NON-CATASTROPHIC ENDING -->
+    <section class="act" id="act-5">
+      <div class="act-inner">
+        <p class="eyebrow">05 — Perspective</p>
+        <h2>Maybe We Just <em>Forgot Some Things.</em></h2>
+        <p class="lede">
+          Not every breakthrough signals an apocalyptic end to human mathematics. Across the sprawling archive of Erdős problems, many stayed dormant simply because the community moved on. Used as assistive tools, LLMs accelerate retrieval and exploration.
+        </p>
+
+        <div class="viz-grid-2">
+          <div class="panel">
+            <h3 class="panel-title">Interactive Erdős Problems Matrix (Sample of 50)</h3>
+            <p class="panel-sub">Click any tile to inspect its category, domain, and assistive-AI status.</p>
+            <div class="erdos-grid" id="erdos-grid" role="grid" aria-label="Erdős problems matrix"></div>
+            <div class="legend-row">
+              <span><span class="legend-swatch" style="background:#cfd6de;"></span>Neglected / Dormant</span>
+              <span><span class="legend-swatch" style="background:#c57a1d;"></span>LLM-Assisted Progress</span>
+              <span><span class="legend-swatch" style="background:#b61b13;"></span>Resolved with Human + AI</span>
+            </div>
+          </div>
+
+          <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <h3 class="panel-title" id="erdos-card-title">Problem #417 — Combinatorics</h3>
+              <p class="panel-sub" id="erdos-card-status" style="color:var(--accent-red); font-weight:700; margin-bottom:10px;">Resolved with Human + AI</p>
+              <p id="erdos-card-desc" style="font-size:15px; color:var(--ink); line-height:1.65;">
+                Dormant in mainstream journals for over a decade, this problem was reformulated into a Lean-verified lemma in three weeks using an LLM to recall adjacent bounds and guide human proof construction.
+              </p>
+            </div>
+            <div class="stat-strip">
+              <div class="stat-item">
+                <div class="stat-value">Retrieval</div>
+                <div class="stat-label">Primary effect on neglected archives</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">Human + AI</div>
+                <div class="stat-label">Assistive tool framing</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <span>2026 MathImpact — A Data Visualization Project (Synthetic Data Prototype)</span>
+    <nav aria-label="Footer links">
+      <a href="#act-1">Timeline</a>
+      <a href="#act-2">Assignment 1 (Global Output)</a>
+      <a href="#act-3">Assignment 2 (Costs)</a>
+      <a href="#act-4">Assignment 3 (Social Impact)</a>
+    </nav>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         ISOLATED MOCK DATA
+         TODO: REPLACE WITH REAL DATA & REAL UNIGE FACULTY INTERVIEWS
+         ====================================================================== */
+      const MOCK_DATA = {
+        // 0a. Vertical Mobile-Notification Feed (8 crisp escalating alerts)
+        // TODO: REPLACE WITH REAL DATA / ARCHIVED HEADLINES
+        notifications: [
+          { icon: "MT", source: "MIT Tech Review", date: "Nov 2022", title: "ChatGPT goes public", excerpt: "100M users in two months — the fastest consumer adoption ever." },
+          { icon: "TV", source: "The Verge",       date: "Mar 2023", title: "GPT-4 passes bar & AP exams", excerpt: "Multimodal LLMs enter every desk, classroom, and lab." },
+          { icon: "WD", source: "Wired",           date: "Dec 2023", title: "Google unveils Gemini", excerpt: "Native reasoning across text, code, images, and video." },
+          { icon: "TC", source: "TechCrunch",      date: "Feb 2024", title: "Claude & coding agents surge", excerpt: "Autonomous agents begin refactoring entire software repos." },
+          { icon: "WD", source: "Wired",           date: "May 2024", title: "Photorealistic video goes mainstream", excerpt: "Synthetic media blurs the line between camera and prompt." },
+          { icon: "AT", source: "The Atlantic",    date: "Sep 2024", title: "“Will AI replace knowledge workers?”", excerpt: "Public anxiety peaks across creative and technical fields." },
+          { icon: "ar", source: "arXiv Daily",     date: "Jan 2025", title: "Lean 4 formalization hits inflection", excerpt: "Machine-verified reasoning closes the hallucination loop." },
+          { icon: "NT", source: "Nature",          date: "Jun 2026", title: "BREAKING: AI Solves Hundreds of Mathematical Problems", excerpt: "Research velocity, peer review, and trust face a structural shift.", peak: true }
+        ],
+
+        // 0b. Four-Year Bombardment Sequence (2022–2026)
+        bombardment: [
+          {
+            date: "Nov 2022",
+            title: "ChatGPT Goes Public",
+            body: "100M users in 2 months. Everyday writing and coding changed overnight.",
+            headline: "Nov 2022 — ChatGPT goes public. 100M users in 2 months.",
+            culmination: false
+          },
+          {
+            date: "2023",
+            title: "GPT-4, Claude & Gemini",
+            body: "LLMs invade every desk, inbox, classroom, and research workflow.",
+            headline: "2023 — GPT-4, Claude, Gemini: LLMs invade every desk.",
+            culmination: false
+          },
+          {
+            date: "2023–2024",
+            title: "Midjourney, DALL·E & Sora",
+            body: "Photorealistic images and video generated from a single sentence.",
+            headline: "2023–2024 — Images and video generated from a single sentence.",
+            culmination: false
+          },
+          {
+            date: "2024–2025",
+            title: "Reasoning Models & Agents",
+            body: "Headlines ask the question everywhere: \"Will AI replace us all?\"",
+            headline: "2024–2025 — Reasoning agents arrive. \"Will AI replace us all?\"",
+            culmination: false
+          },
+          {
+            date: "2025–2026",
+            title: "AI Solves Hundreds of Math Problems",
+            body: "Headlines erupt across the scientific world. Mathematics is no longer immune.",
+            headline: "2025–2026 — Headlines erupt: AI solves hundreds of mathematical problems.",
+            culmination: true
+          }
+        ],
+
+        // 1. Act I Breakthrough Timeline
+        // TODO: REPLACE WITH REAL DATA
+        timeline: [
+          {
+            year: "2022",
+            label: "Minerva",
+            title: "Quantitative Reasoning Baseline",
+            desc: "General language models trained on scientific text achieved notable gains on STEM benchmarks, yet remained unreliable on formal multi-step proofs.",
+            tag: "Benchmark Milestone · Mock",
+            metric: "50.3%",
+            metricCap: "MATH benchmark (sample)"
+          },
+          {
+            year: "2023",
+            label: "Lean 4 Tools",
+            title: "LLM + Proof Assistant Coupling",
+            desc: "Connecting language models to interactive theorem provers like Lean 4 allowed automated verification to filter out hallucinated proof steps.",
+            tag: "Formalization · Mock",
+            metric: "38%",
+            metricCap: "Verified lemma rate"
+          },
+          {
+            year: "2024",
+            label: "AlphaGeometry",
+            title: "Olympiad-Level Geometry",
+            desc: "Neuro-symbolic systems combined neural intuition with symbolic deduction engines, matching medalist-tier performance on IMO geometry tasks.",
+            tag: "IMO Silver Tier · Mock",
+            metric: "28/42",
+            metricCap: "Olympiad score proxy"
+          },
+          {
+            year: "2025",
+            label: "Reasoning Proofs",
+            title: "Agentic Batch Discovery",
+            desc: "Extended test-time reasoning models coupled with automated checkers began scanning archived conjectures and resolving hundreds of smaller problems.",
+            tag: "Frontier Reasoning · Mock",
+            metric: "310+",
+            metricCap: "Verified solutions"
+          },
+          {
+            year: "2026",
+            label: "Co-Authoring",
+            title: "Daily Research Co-Pilot",
+            desc: "Departments increasingly adopt formal verification co-pilots for lemma checking, counterexample search, and literature synthesis.",
+            tag: "Ecosystem Shift · Mock",
+            metric: "62%",
+            metricCap: "Labs testing workflows"
+          }
+        ],
+
+        // 2. Act II Annual Publications (2005–2026, thousands)
+        // TODO: REPLACE WITH REAL DATA (arXiv math.* / OpenAlex)
+        annualPublications: [
+          { year: 2005, count: 42 }, { year: 2006, count: 44 }, { year: 2007, count: 45 },
+          { year: 2008, count: 47 }, { year: 2009, count: 49 }, { year: 2010, count: 51 },
+          { year: 2011, count: 52 }, { year: 2012, count: 54 }, { year: 2013, count: 56 },
+          { year: 2014, count: 58 }, { year: 2015, count: 60 }, { year: 2016, count: 62 },
+          { year: 2017, count: 64 }, { year: 2018, count: 66 }, { year: 2019, count: 68 },
+          { year: 2020, count: 70 }, { year: 2021, count: 72 }, { year: 2022, count: 74 },
+          { year: 2023, count: 76 }, { year: 2024, count: 80 }, { year: 2025, count: 138 },
+          { year: 2026, count: 194 }
+        ],
+
+        // Schematic world regions for both maps (viewBox 0 0 800 410)
+        // TODO: REPLACE WITH REAL COUNTRY/UNIVERSITY DATA
+        regions: [
+          { id: "us",    name: "United States",         d: "M102,126 L228,120 L234,178 L168,188 L112,164 Z", pubs2020: 18400, peakIdx: 278, water: 26.8, energy: 89.2, cost: 52.5 },
+          { id: "ca",    name: "Canada",                d: "M96,86 L232,80 L228,120 L102,126 Z",              pubs2020: 4200,  peakIdx: 224, water: 4.8,  energy: 14.5, cost: 7.4 },
+          { id: "br",    name: "Brazil / LatAm",        d: "M238,236 L316,246 L332,306 L288,360 L252,354 L240,292 Z", pubs2020: 3600, peakIdx: 182, water: 2.1, energy: 6.2, cost: 3.1 },
+          { id: "uk",    name: "United Kingdom",        d: "M366,104 L392,102 L394,132 L368,134 Z",          pubs2020: 5100,  peakIdx: 245, water: 3.9,  energy: 13.8, cost: 9.8 },
+          { id: "eu",    name: "Western & Central EU",  d: "M394,116 L456,112 L462,158 L400,164 Z",          pubs2020: 14800, peakIdx: 232, water: 8.7,  energy: 28.6, cost: 17.7 },
+          { id: "nord",  name: "Northern Europe",       d: "M402,84 L462,80 L458,112 L398,114 Z",            pubs2020: 2900,  peakIdx: 196, water: 1.9,  energy: 9.4,  cost: 4.2 },
+          { id: "af",    name: "Africa",                d: "M378,186 L468,186 L494,248 L458,332 L408,330 L374,248 Z", pubs2020: 2400, peakIdx: 168, water: 1.4, energy: 4.8, cost: 1.9 },
+          { id: "in",    name: "India",                 d: "M556,174 L608,176 L602,232 L566,238 L552,202 Z", pubs2020: 7600,  peakIdx: 264, water: 8.7,  energy: 24.5, cost: 9.1 },
+          { id: "cn",    name: "China",                 d: "M608,128 L698,122 L706,184 L622,190 L608,164 Z", pubs2020: 19200, peakIdx: 304, water: 16.5, energy: 56.0, cost: 26.4 },
+          { id: "jp",    name: "Japan & East Asia",     d: "M706,134 L736,132 L738,176 L708,178 Z",          pubs2020: 4900,  peakIdx: 218, water: 3.8,  energy: 14.9, cost: 8.3 },
+          { id: "au",    name: "Australia",             d: "M646,274 L728,278 L734,334 L662,340 L638,308 Z", pubs2020: 3100,  peakIdx: 198, water: 2.6,  energy: 8.1,  cost: 4.7 }
+        ],
+
+        // 3. Act III Peer Review Data
+        // TODO: REPLACE WITH REAL DATA
+        peerReview: [
+          { year: "2021", submitted: 68,  capacity: 64 },
+          { year: "2022", submitted: 72,  capacity: 65 },
+          { year: "2023", submitted: 78,  capacity: 66 },
+          { year: "2024", submitted: 92,  capacity: 67 },
+          { year: "2025", submitted: 148, capacity: 69 },
+          { year: "2026", submitted: 214, capacity: 70 }
+        ],
+
+        // 4. Act IV Community Sentiment (%)
+        // TODO: REPLACE WITH REAL SURVEY DATA
+        sentiment: [
+          { year: "2023", optimistic: 34, neutral: 24, cautious: 26, alarmed: 16 },
+          { year: "2024", optimistic: 28, neutral: 20, cautious: 28, alarmed: 24 },
+          { year: "2025", optimistic: 21, neutral: 16, cautious: 29, alarmed: 34 },
+          { year: "2026", optimistic: 16, neutral: 13, cautious: 27, alarmed: 44 }
+        ],
+
+        // TODO: REPLACE WITH REAL UNIGE FACULTY INTERVIEWS
+        quotes: [
+          { text: "For the first time in my career, checking for a counterexample takes minutes instead of weeks—like gaining a tireless seminar partner.", author: "Prof. Elena Moretti", role: "Algebraic Geometry", stance: "Optimistic", interviewReady: false },
+          { text: "Formal proof assistants catch subtle gaps that fatigued referees miss. Paired with LLMs, they can raise rigor across journals.", author: "Dr. Lukas Weber", role: "Formal Methods", stance: "Optimistic", interviewReady: false },
+          { text: "The tools are undeniably powerful, yet we still lack shared standards for authorship, verification, and reproducibility.", author: "Prof. Claire Dubois", role: "Probability Theory", stance: "Cautious", interviewReady: false },
+          { text: "Younger researchers risk skipping the productive struggle of proving lemmas by hand before trusting an automated shortcut.", author: "Dr. Kenji Sato", role: "Number Theory", stance: "Cautious", interviewReady: false },
+          { text: "When submissions triple in eighteen months, the bottleneck stops being discovery and becomes trust in what gets published.", author: "Prof. Marcus Lindqvist", role: "Journal Editor", stance: "Concerned", interviewReady: false },
+          { text: "Concentrating frontier compute inside a handful of private labs threatens the open, collaborative ethos of pure mathematics.", author: "Prof. Sofia Conti", role: "Mathematical Analysis", stance: "Concerned", interviewReady: false }
+        ],
+
+        // 5. Act V Erdős Problems Domains
+        erdosDomains: ["Number Theory", "Combinatorics", "Graph Theory", "Ramsey Theory"]
+      };
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const tooltip = document.getElementById("map-tooltip");
+
+      function showTooltip(evt, html) {
+        tooltip.innerHTML = html;
+        tooltip.style.left = evt.clientX + "px";
+        tooltip.style.top = evt.clientY + "px";
+        tooltip.classList.add("is-visible");
+        tooltip.setAttribute("aria-hidden", "false");
+      }
+
+      function hideTooltip() {
+        tooltip.classList.remove("is-visible");
+        tooltip.setAttribute("aria-hidden", "true");
+      }
+
+      /* ----------------------------------------------------------------------
+         0a. VERTICAL SCROLLYTELLING MOBILE-NOTIFICATION FEED
+         ---------------------------------------------------------------------- */
+      function initNotificationFeed() {
+        const track = document.getElementById("notif-feed");
+        const stream = document.getElementById("notif-stream");
+        const yearBadge = document.getElementById("notif-year-badge");
+        const countLabel = document.getElementById("notif-count-label");
+        const progressFill = document.getElementById("notif-progress-fill");
+        const items = MOCK_DATA.notifications;
+
+        if (!track || !stream) return;
+
+        stream.innerHTML = items.map((n, i) => `
+          <article class="push-card ${n.peak ? "is-peak" : ""}" data-idx="${i}">
+            <div class="push-icon" aria-hidden="true">${n.icon}</div>
+            <div class="push-body">
+              <div class="push-meta">
+                <span>${n.source}</span>
+                <span>${n.date}</span>
+              </div>
+              <h2 class="push-title">${n.title}</h2>
+              <p class="push-sub">${n.excerpt}</p>
+            </div>
+          </article>
+        `).join("");
+
+        const cards = Array.from(stream.querySelectorAll(".push-card"));
+
+        function updateFromScroll() {
+          const rect = track.getBoundingClientRect();
+          const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+          const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+
+          progressFill.style.width = `${Math.round(progress * 100)}%`;
+
+          const visibleCount = reduceMotion
+            ? items.length
+            : Math.min(items.length, Math.max(1, Math.floor(progress * (items.length + 0.85)) + 1));
+
+          cards.forEach((card, i) => {
+            card.classList.toggle("is-visible", i < visibleCount);
+          });
+
+          const latest = items[visibleCount - 1];
+          if (latest) {
+            const yrMatch = latest.date.match(/\d{4}/);
+            yearBadge.textContent = yrMatch ? yrMatch[0] : latest.date;
+          }
+          countLabel.textContent = visibleCount === items.length
+            ? "8 / 8 · Scroll into the report ↓"
+            : `${visibleCount} / ${items.length} incoming alerts`;
+        }
+
+        window.addEventListener("scroll", updateFromScroll, { passive: true });
+        window.addEventListener("resize", updateFromScroll);
+        updateFromScroll();
+      }
+
+      /* ----------------------------------------------------------------------
+         0b. OPENING 4-YEAR BOMBARDMENT CONTROLLER
+         ---------------------------------------------------------------------- */
+      function initBombardment() {
+        const strip = document.getElementById("flash-strip");
+        const liveHeadline = document.getElementById("live-headline");
+        const heroTitle = document.getElementById("hero-title");
+        const progressFill = document.getElementById("bombard-progress");
+        const tickerTrack = document.getElementById("ticker-track");
+        const replayBtn = document.getElementById("replay-bombard");
+        const skipBtn = document.getElementById("skip-bombard");
+
+        strip.innerHTML = MOCK_DATA.bombardment.map((b, i) => `
+          <article class="flash-card ${b.culmination ? "is-culmination" : ""}" data-idx="${i}">
+            <div class="flash-date">${b.date}</div>
+            <h2 class="flash-title">${b.title}</h2>
+            <p class="flash-body">${b.body}</p>
+          </article>
+        `).join("");
+
+        const doubled = [...MOCK_DATA.bombardment, ...MOCK_DATA.bombardment];
+        tickerTrack.innerHTML = doubled.map(b =>
+          `<span class="ticker-item"><span class="yr">${b.date}</span>${b.title}</span>`
+        ).join("");
+
+        const cards = Array.from(strip.querySelectorAll(".flash-card"));
+        let timer = null;
+
+        function finishSequence() {
+          clearInterval(timer);
+          cards.forEach(c => { c.classList.add("is-seen"); c.classList.remove("is-current"); });
+          cards[cards.length - 1].classList.add("is-current");
+          liveHeadline.textContent = MOCK_DATA.bombardment[MOCK_DATA.bombardment.length - 1].headline;
+          heroTitle.classList.remove("is-dim");
+          progressFill.style.width = "100%";
+        }
+
+        function runSequence() {
+          clearInterval(timer);
+          if (reduceMotion) { finishSequence(); return; }
+
+          let step = 0;
+          heroTitle.classList.add("is-dim");
+          cards.forEach(c => c.classList.remove("is-seen", "is-current"));
+
+          function applyStep() {
+            const item = MOCK_DATA.bombardment[step];
+            cards.forEach((c, i) => {
+              c.classList.toggle("is-seen", i < step);
+              c.classList.toggle("is-current", i === step);
+            });
+            liveHeadline.textContent = item.headline;
+            progressFill.style.width = `${Math.round(((step + 1) / MOCK_DATA.bombardment.length) * 100)}%`;
+
+            if (step === MOCK_DATA.bombardment.length - 1) {
+              heroTitle.classList.remove("is-dim");
+              clearInterval(timer);
+            } else {
+              step += 1;
+            }
+          }
+
+          applyStep();
+          timer = setInterval(applyStep, 950);
+        }
+
+        replayBtn.addEventListener("click", runSequence);
+        skipBtn.addEventListener("click", finishSequence);
+        runSequence();
+      }
+
+      /* ----------------------------------------------------------------------
+         1. ACT I — BREAKTHROUGH TIMELINE
+         ---------------------------------------------------------------------- */
+      function initAct1() {
+        const bar = document.getElementById("timeline-bar");
+        const detail = document.getElementById("tl-detail");
+
+        function renderDetail(idx) {
+          const m = MOCK_DATA.timeline[idx];
+          detail.innerHTML = `
+            <div class="tl-detail-main">
+              <h4>${m.year} — ${m.title}</h4>
+              <p>${m.desc}</p>
+              <span class="status-tag">${m.tag}</span>
+            </div>
+            <div class="tl-metric">
+              <div class="val">${m.metric}</div>
+              <div class="cap">${m.metricCap}</div>
+            </div>`;
+          bar.querySelectorAll(".tl-node").forEach((b, i) => b.classList.toggle("is-active", i === idx));
+        }
+
+        bar.innerHTML = MOCK_DATA.timeline.map((m, i) =>
+          `<button class="tl-node ${i === 3 ? "is-active" : ""}" type="button" role="tab">
+            <span class="tl-sq">${m.year.slice(2)}</span>
+            <span class="tl-label">${m.label}</span>
+          </button>`
+        ).join("");
+
+        bar.querySelectorAll(".tl-node").forEach((btn, i) => {
+          btn.addEventListener("click", () => renderDetail(i));
+        });
+        renderDetail(3);
+      }
+
+      /* ----------------------------------------------------------------------
+         2. ACT II — GLOBAL HEATMAP + LINKED GROWTH CHART
+         ---------------------------------------------------------------------- */
+      function heatColor(idx) {
+        if (idx < 105) return "#f3d6d4";
+        if (idx <= 145) return "#e89b96";
+        if (idx <= 210) return "#cf534b";
+        return "#b61b13";
+      }
+
+      function regionIndexAtYear(reg, year) {
+        if (year <= 2020) {
+          const t = (year - 2005) / 15;
+          return Math.round(62 + 38 * t);
+        }
+        if (year <= 2024) {
+          const t = (year - 2020) / 4;
+          return Math.round(100 + (reg.peakIdx - 100) * (0.22 * t));
+        }
+        const t2 = (year - 2024) / 2;
+        const v24 = 100 + (reg.peakIdx - 100) * 0.22;
+        return Math.round(v24 + (reg.peakIdx - v24) * t2);
+      }
+
+      function initAct2() {
+        const mapSvg = document.getElementById("impact-map-svg");
+        const chartSvg = document.getElementById("growth-chart-svg");
+        const slider = document.getElementById("heatmap-slider");
+        const yearLabel = document.getElementById("heatmap-year-label");
+        const statusLabel = document.getElementById("heatmap-status");
+        const playBtn = document.getElementById("heatmap-play-btn");
+
+        let animTimer = null;
+        let isPlaying = false;
+        let hasAutoPlayed = false;
+
+        mapSvg.innerHTML = MOCK_DATA.regions.map(r =>
+          `<path id="reg-${r.id}" d="${r.d}" fill="#f3d6d4" stroke="#ffffff" stroke-width="1.5" style="cursor:pointer; transition: fill .22s ease;" data-id="${r.id}"></path>`
+        ).join("");
+
+        // Build paired line chart
+        const pts = MOCK_DATA.annualPublications;
+        const padL = 48, padR = 24, padT = 26, padB = 42;
+        const W = 560, H = 350, iw = W - padL - padR, ih = H - padT - padB;
+        const minY = 2005, maxY = 2026, maxV = 220;
+        const cx = yr => padL + ((yr - minY) / (maxY - minY)) * iw;
+        const cy = v  => padT + ih - (v / maxV) * ih;
+
+        const gridLines = [0, 50, 100, 150, 200].map(v =>
+          `<line x1="${padL}" y1="${cy(v)}" x2="${W - padR}" y2="${cy(v)}" stroke="#e3e7ed"/>
+           <text x="${padL - 8}" y="${cy(v) + 4}" text-anchor="end" font-size="11" fill="#697487">${v}k</text>`
+        ).join("");
+
+        const xLabels = [2005, 2010, 2015, 2020, 2024, 2026].map(yr =>
+          `<text x="${cx(yr)}" y="${H - 16}" text-anchor="middle" font-size="11" fill="#697487">${yr}</text>`
+        ).join("");
+
+        const prePath = pts.filter(d => d.year <= 2024).map((d, i) => `${i === 0 ? "M" : "L"}${cx(d.year).toFixed(1)},${cy(d.count).toFixed(1)}`).join(" ");
+        const postPath = pts.filter(d => d.year >= 2024).map((d, i) => `${i === 0 ? "M" : "L"}${cx(d.year).toFixed(1)},${cy(d.count).toFixed(1)}`).join(" ");
+        const areaPath = pts.map((d, i) => `${i === 0 ? "M" : "L"}${cx(d.year).toFixed(1)},${cy(d.count).toFixed(1)}`).join(" ") +
+          ` L${cx(2026)},${cy(0)} L${cx(2005)},${cy(0)} Z`;
+
+        chartSvg.innerHTML = `
+          <rect x="${cx(2024)}" y="${padT}" width="${W - padR - cx(2024)}" height="${ih}" fill="rgba(182,27,19,0.06)"/>
+          ${gridLines}${xLabels}
+          <path d="${areaPath}" fill="rgba(182,27,19,0.05)"/>
+          <path d="${prePath}" fill="none" stroke="#3f6277" stroke-width="3" stroke-linecap="round"/>
+          <path d="${postPath}" fill="none" stroke="#b61b13" stroke-width="3.5" stroke-linecap="round"/>
+          <line id="chart-year-line" x1="${cx(2005)}" y1="${padT}" x2="${cx(2005)}" y2="${H - padB}" stroke="#2b2b2b" stroke-width="1.4" stroke-dasharray="3 3"/>
+          <text x="${cx(2024) - 6}" y="${padT + 14}" text-anchor="end" font-size="11" font-weight="700" fill="#b61b13">2025 Spike</text>
+          ${pts.map(d => `<circle cx="${cx(d.year)}" cy="${cy(d.count)}" r="3.5" fill="${d.year >= 2025 ? "#b61b13" : "#3f6277"}" data-yr="${d.year}" data-cnt="${d.count}"/>`).join("")}
+        `;
+
+        const yearLine = chartSvg.querySelector("#chart-year-line");
+
+        function renderYear(year) {
+          yearLabel.textContent = year;
+          slider.value = year;
+          const lx = cx(year).toFixed(1);
+          yearLine.setAttribute("x1", lx);
+          yearLine.setAttribute("x2", lx);
+
+          MOCK_DATA.regions.forEach(r => {
+            const idx = regionIndexAtYear(r, year);
+            const path = mapSvg.querySelector(`#reg-${r.id}`);
+            path.setAttribute("fill", heatColor(idx));
+            path.dataset.idx = idx;
+            path.dataset.year = year;
+            path.dataset.pubs = Math.round(r.pubs2020 * (idx / 100));
+            path.dataset.growth = idx - 100;
+          });
+        }
+
+        mapSvg.querySelectorAll("path").forEach(el => {
+          el.addEventListener("pointermove", e => {
+            const r = MOCK_DATA.regions.find(x => x.id === el.dataset.id);
+            const g = Number(el.dataset.growth);
+            showTooltip(e, `<strong>${r.name} (${el.dataset.year})</strong><br>Publications: ${Number(el.dataset.pubs).toLocaleString()} (mock)<br>vs. 2020 baseline: ${g >= 0 ? "+" : ""}${g}%`);
+          });
+          el.addEventListener("pointerleave", hideTooltip);
+        });
+
+        chartSvg.querySelectorAll("circle[data-yr]").forEach(el => {
+          el.addEventListener("pointermove", e => {
+            showTooltip(e, `<strong>${el.dataset.yr}</strong><br>Global math papers: ${el.dataset.cnt}k (mock)`);
+          });
+          el.addEventListener("pointerleave", hideTooltip);
+        });
+
+        function stopAnim() {
+          clearInterval(animTimer);
+          isPlaying = false;
+          playBtn.textContent = "Play";
+        }
+
+        function startAnim(fromStart) {
+          stopAnim();
+          isPlaying = true;
+          playBtn.textContent = "Pause";
+          if (fromStart) {
+            slider.value = 2005;
+            slider.disabled = true;
+            statusLabel.textContent = "Animating 2005→2026…";
+          }
+          let y = parseInt(slider.value, 10);
+          if (y >= 2026) y = 2005;
+          renderYear(y);
+
+          animTimer = setInterval(() => {
+            y += 1;
+            renderYear(y);
+            if (y >= 2026) {
+              stopAnim();
+              slider.disabled = false;
+              playBtn.textContent = "Replay";
+              statusLabel.textContent = "Animation complete — scrub anytime";
+            }
+          }, reduceMotion ? 40 : 180);
+        }
+
+        playBtn.addEventListener("click", () => {
+          if (isPlaying) {
+            stopAnim();
+            slider.disabled = false;
+            statusLabel.textContent = "Paused — scrub anytime";
+          } else {
+            startAnim(parseInt(slider.value, 10) >= 2026);
+          }
+        });
+
+        slider.addEventListener("input", () => {
+          stopAnim();
+          renderYear(parseInt(slider.value, 10));
+          statusLabel.textContent = "Manual scrub active";
+        });
+
+        renderYear(2005);
+
+        const obs = new IntersectionObserver(entries => {
+          if (entries[0].isIntersecting && !hasAutoPlayed) {
+            hasAutoPlayed = true;
+            startAnim(true);
+          }
+        }, { threshold: 0.3 });
+        obs.observe(mapSvg);
+      }
+
+      /* ----------------------------------------------------------------------
+         3. ACT III — PEER REVIEW & RESOURCE SUSTAINABILITY
+         ---------------------------------------------------------------------- */
+      function initAct3() {
+        const tabPeer = document.getElementById("tab-peer");
+        const tabRes = document.getElementById("tab-resources");
+        const viewPeer = document.getElementById("view-peer");
+        const viewRes = document.getElementById("view-resources");
+        const metricGroup = document.getElementById("resource-metric-group");
+        const resSubtitle = document.getElementById("resource-subtitle");
+        const rankTitle = document.getElementById("rank-title");
+        const rankList = document.getElementById("resource-rank-list");
+
+        // Keep metric switcher always visible so the user can toggle Water / Energy / Cost immediately
+        metricGroup.style.display = "inline-flex";
+
+        function switchMainTab(mode) {
+          const isPeer = mode === "peer";
+          tabPeer.classList.toggle("is-active", isPeer);
+          tabPeer.setAttribute("aria-selected", String(isPeer));
+          tabRes.classList.toggle("is-active", !isPeer);
+          tabRes.setAttribute("aria-selected", String(!isPeer));
+          if (isPeer) {
+            viewPeer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          } else {
+            viewRes.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        }
+        tabPeer.addEventListener("click", () => switchMainTab("peer"));
+        tabRes.addEventListener("click", () => switchMainTab("resources"));
+
+        // Peer Review Chart
+        const prSvg = document.getElementById("peer-review-svg");
+        const data = MOCK_DATA.peerReview;
+        const padL = 56, padR = 30, padT = 28, padB = 42;
+        const W = 980, H = 340, iw = W - padL - padR, ih = H - padT - padB;
+        const maxV = 240;
+        const groupW = iw / data.length;
+        const barW = Math.min(48, groupW * 0.34);
+
+        let bars = "";
+        data.forEach((d, i) => {
+          const cx = padL + i * groupW + groupW / 2;
+          const hSub = (d.submitted / maxV) * ih;
+          const hCap = (d.capacity / maxV) * ih;
+          bars += `
+            <rect x="${cx - barW - 4}" y="${padT + ih - hSub}" width="${barW}" height="${hSub}" rx="4" fill="#b61b13" data-lbl="${d.year} Submitted: ${d.submitted}k papers (mock)"/>
+            <rect x="${cx + 4}" y="${padT + ih - hCap}" width="${barW}" height="${hCap}" rx="4" fill="#3f6277" data-lbl="${d.year} Human Capacity: ${d.capacity}k reviews (mock)"/>
+            <text x="${cx}" y="${H - 16}" text-anchor="middle" font-size="12" font-weight="600" fill="#2b2b2b">${d.year}</text>`;
+        });
+
+        const yGrid = [0, 60, 120, 180, 240].map(v => {
+          const yy = padT + ih - (v / maxV) * ih;
+          return `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#e3e7ed"/>
+                  <text x="${padL - 10}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#697487">${v}k</text>`;
+        }).join("");
+
+        prSvg.innerHTML = yGrid + bars + `
+          <rect x="${W - 290}" y="12" width="12" height="12" rx="3" fill="#b61b13"/>
+          <text x="${W - 272}" y="22" font-size="12" fill="#2b2b2b">Submitted Papers</text>
+          <rect x="${W - 155}" y="12" width="12" height="12" rx="3" fill="#3f6277"/>
+          <text x="${W - 137}" y="22" font-size="12" fill="#2b2b2b">Reviewer Capacity</text>
+        `;
+        prSvg.querySelectorAll("rect[data-lbl]").forEach(el => {
+          el.addEventListener("pointermove", e => showTooltip(e, el.dataset.lbl));
+          el.addEventListener("pointerleave", hideTooltip);
+        });
+
+        // Resources Map
+        const rSvg = document.getElementById("resource-map-svg");
+        const meta = {
+          water:  { label: "Water footprint", unit: "B L", palette: ["#dceaf2", "#9ac1d8", "#508db3", "#23577a"], max: 28, sub: "Estimated annual water footprint (billion liters) for AI cooling across major regions. Uncertainty: ±25% (synthetic)." },
+          energy: { label: "Energy demand", unit: "TWh", palette: ["#f9ebd2", "#ebca8f", "#d69c3e", "#a8640e"], max: 92, sub: "Estimated annual electricity demand (TWh) of AI compute clusters by region. Uncertainty: ±20% (synthetic)." },
+          cost:   { label: "Financial spend", unit: "$B CapEx", palette: ["#f3d6d4", "#e89b96", "#cf534b", "#b61b13"], max: 55, sub: "Estimated annual AI infrastructure & training expenditure ($B CapEx) by region. Uncertainty: ±15% (synthetic)." }
+        };
+
+        function pickColor(val, max, palette) {
+          const ratio = val / max;
+          if (ratio < 0.2) return palette[0];
+          if (ratio < 0.45) return palette[1];
+          if (ratio < 0.72) return palette[2];
+          return palette[3];
+        }
+
+        function renderResourceMap(metric) {
+          const m = meta[metric];
+          resSubtitle.textContent = m.sub;
+          rankTitle.textContent = `Top 5 Consumers — ${m.label} (${m.unit})`;
+          rSvg.innerHTML = MOCK_DATA.regions.map(r => {
+            const val = r[metric];
+            const col = pickColor(val, m.max, m.palette);
+            return `<path d="${r.d}" fill="${col}" stroke="#fff" stroke-width="1.5" style="cursor:pointer;"
+                          data-name="${r.name}" data-val="${val}" data-unit="${m.unit}" data-lbl="${m.label}"></path>`;
+          }).join("");
+
+          const top5 = [...MOCK_DATA.regions].sort((a, b) => b[metric] - a[metric]).slice(0, 5);
+          rankList.innerHTML = top5.map(r => {
+            const val = r[metric];
+            const pct = Math.min(100, Math.round((val / m.max) * 100));
+            return `
+              <li class="rank-item">
+                <div class="rank-row">
+                  <span>${r.name}</span>
+                  <span>${val} ${m.unit}</span>
+                </div>
+                <div class="rank-bar-bg">
+                  <div class="rank-bar-fill" style="width:${pct}%; background:${m.palette[3]};"></div>
+                </div>
+              </li>`;
+          }).join("");
+
+          rSvg.querySelectorAll("path").forEach(el => {
+            el.addEventListener("pointermove", e => {
+              showTooltip(e, `<strong>${el.dataset.name}</strong><br>${el.dataset.lbl}: ${el.dataset.val} ${el.dataset.unit}<br><em>Mock estimate (TODO: Replace with real data)</em>`);
+            });
+            el.addEventListener("pointerleave", hideTooltip);
+          });
+        }
+
+        metricGroup.querySelectorAll("button").forEach(btn => {
+          btn.addEventListener("click", () => {
+            metricGroup.querySelectorAll("button").forEach(b => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            renderResourceMap(btn.dataset.metric);
+          });
+        });
+        renderResourceMap("water");
+      }
+
+      /* ----------------------------------------------------------------------
+         4. ACT IV — SENTIMENT POLARIZATION & QUOTES
+         ---------------------------------------------------------------------- */
+      function initAct4() {
+        const svg = document.getElementById("sentiment-svg");
+        const sData = MOCK_DATA.sentiment;
+        const padL = 62, padR = 26, padT = 22, padB = 34;
+        const W = 920, H = 280, iw = W - padL - padR, ih = H - padT - padB;
+        const rowH = ih / sData.length;
+
+        let out = "";
+        sData.forEach((d, i) => {
+          const y0 = padT + i * rowH + 10;
+          const bh = rowH - 20;
+          const segs = [
+            { key: "Optimistic", val: d.optimistic, col: "#3f6277" },
+            { key: "Neutral / Mixed", val: d.neutral, col: "#93a1ad" },
+            { key: "Cautious", val: d.cautious, col: "#c57a1d" },
+            { key: "Alarmed", val: d.alarmed, col: "#b61b13" }
+          ];
+          let xOff = padL;
+          out += `<text x="${padL - 12}" y="${y0 + bh / 2 + 5}" text-anchor="end" font-size="13" font-weight="700" fill="#2b2b2b">${d.year}</text>`;
+          segs.forEach(s => {
+            const w = (s.val / 100) * iw;
+            out += `<rect x="${xOff}" y="${y0}" width="${w}" height="${bh}" fill="${s.col}" data-tip="${d.year} ${s.key}: ${s.val}%"/>`;
+            if (s.val >= 10) {
+              out += `<text x="${xOff + w / 2}" y="${y0 + bh / 2 + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">${s.val}%</text>`;
+            }
+            xOff += w;
+          });
+        });
+
+        svg.innerHTML = out;
+        svg.querySelectorAll("rect[data-tip]").forEach(el => {
+          el.addEventListener("pointermove", e => showTooltip(e, el.dataset.tip + " (synthetic)"));
+          el.addEventListener("pointerleave", hideTooltip);
+        });
+
+        const grid = document.getElementById("quote-grid");
+        const filters = document.getElementById("quote-filters");
+
+        function renderQuotes(stance) {
+          const list = stance === "All" ? MOCK_DATA.quotes : MOCK_DATA.quotes.filter(q => q.stance === stance);
+          grid.innerHTML = list.map(q => `
+            <article class="quote-card">
+              <blockquote>“${q.text}”</blockquote>
+              <div class="quote-meta">
+                <div>
+                  <div class="quote-author">${q.author}</div>
+                  <div class="quote-role">${q.role} · Placeholder Interview</div>
+                </div>
+                <span class="stance-badge stance-${q.stance}">${q.stance}</span>
+              </div>
+            </article>`).join("");
+        }
+
+        filters.querySelectorAll("button").forEach(btn => {
+          btn.addEventListener("click", () => {
+            filters.querySelectorAll("button").forEach(b => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            renderQuotes(btn.dataset.stance);
+          });
+        });
+        renderQuotes("All");
+      }
+
+      /* ----------------------------------------------------------------------
+         5. ACT V — ERDŐS PROBLEMS MATRIX
+         ---------------------------------------------------------------------- */
+      function initAct5() {
+        const grid = document.getElementById("erdos-grid");
+        const cTitle = document.getElementById("erdos-card-title");
+        const cStatus = document.getElementById("erdos-card-status");
+        const cDesc = document.getElementById("erdos-card-desc");
+
+        const statusMeta = {
+          dormant:  { label: "Neglected / Dormant", color: "#697487", desc: "Unvisited in recent literature for years due to shifting research trends—still awaiting fresh eyes or automated retrieval." },
+          progress: { label: "LLM-Assisted Progress", color: "#b36c12", desc: "Recent literature recall and proof-assistant scaffolding narrowed bounds and highlighted forgotten lemmas relevant to this conjecture." },
+          resolved: { label: "Resolved with Human + AI", color: "#b61b13", desc: "Formulated into a Lean-verified proof in weeks by pairing human mathematical judgment with LLM-powered literature search and step verification." }
+        };
+
+        const statuses = [];
+        for (let i = 0; i < 20; i++) statuses.push("dormant");
+        for (let i = 0; i < 16; i++) statuses.push("progress");
+        for (let i = 0; i < 14; i++) statuses.push("resolved");
+
+        grid.innerHTML = statuses.map((st, idx) => {
+          const num = 381 + idx;
+          const domain = MOCK_DATA.erdosDomains[idx % MOCK_DATA.erdosDomains.length];
+          return `<button type="button" class="erdos-tile ${st}" aria-label="Erdős problem ${num} (${domain})" data-num="${num}" data-domain="${domain}" data-st="${st}"></button>`;
+        }).join("");
+
+        grid.querySelectorAll(".erdos-tile").forEach(tile => {
+          const updateCard = () => {
+            const info = statusMeta[tile.dataset.st];
+            cTitle.textContent = `Problem #${tile.dataset.num} — ${tile.dataset.domain}`;
+            cStatus.textContent = info.label;
+            cStatus.style.color = info.color;
+            cDesc.textContent = info.desc;
+          };
+          tile.addEventListener("click", updateCard);
+          tile.addEventListener("pointermove", e => showTooltip(e, `<strong>Problem #${tile.dataset.num}</strong><br>${tile.dataset.domain} · ${statusMeta[tile.dataset.st].label}`));
+          tile.addEventListener("pointerleave", hideTooltip);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         HEADER SCROLL & NAV HIGHLIGHT
+         ---------------------------------------------------------------------- */
+      function initChrome() {
+        const header = document.querySelector(".site-header");
+        const navLinks = Array.from(document.querySelectorAll(".nav a"));
+
+        window.addEventListener("scroll", () => {
+          header.classList.toggle("is-scrolled", window.scrollY > 24);
+        }, { passive: true });
+
+        const spy = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const id = "#" + entry.target.id;
+            navLinks.forEach(a => a.classList.toggle("is-active", a.getAttribute("href") === id));
+          });
+        }, { rootMargin: "-42% 0px -42% 0px", threshold: 0 });
+
+        document.querySelectorAll("main section").forEach(s => spy.observe(s));
+      }
+
+      window.addEventListener("load", () => {
+        initNotificationFeed();
+        initBombardment();
+        initAct1();
+        initAct2();
+        initAct3();
+        initAct4();
+        initAct5();
+        initChrome();
+      });
+    })();
+  </script>
+</body>
+</html>
