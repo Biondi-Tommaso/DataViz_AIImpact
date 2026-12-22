@@ -1,0 +1,386 @@
+(function () {
+  "use strict";
+  const header = document.querySelector(".site-header");
+  const railLinks = Array.from(document.querySelectorAll(".rail a"));
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const flat = window.matchMedia("(prefers-reduced-motion: reduce), (max-height: 560px)");
+
+  const DATA = {"ai":[[2000,3484],[2001,3689],[2002,5524],[2003,5201],[2004,5238],[2005,6077],[2006,6910],[2007,7255],[2008,7527],[2009,8205],[2010,8702],[2011,8954],[2012,9542],[2013,9797],[2014,10313],[2015,10009],[2016,10947],[2017,10999],[2018,12073],[2019,12691],[2020,13551],[2021,13484],[2022,13002],[2023,13628],[2024,15168],[2025,18286],[2026,27223]],"peer":[[2019,87.6],[2020,87.0],[2021,86.7],[2022,86.8],[2023,86.1],[2024,84.6],[2025,81.3],[2026,60.2]],"glob":[[2000,100599],[2001,106790],[2002,126615],[2003,128496],[2004,130652],[2005,145557],[2006,156138],[2007,167889],[2008,173312],[2009,182073],[2010,185904],[2011,200113],[2012,201646],[2013,210366],[2014,219990],[2015,217402],[2016,220399],[2017,219444],[2018,225181],[2019,225120],[2020,273348],[2021,263420],[2022,234730],[2023,230836],[2024,234723],[2025,265581],[2026,427377]],"geo":[["United States",2702,5150],["China",1294,3492],["United Kingdom",693,1272],["Germany",466,1037],["France",679,881],["Italy",311,809],["Canada",347,668],["Japan",319,695],["Switzerland",172,344],["India",371,1007]]};
+  const RED="#b61b13", INK="#2b2b2b", GREY="#9aa3b2", ENODE="#f4a09a";
+  const fmt = n => n.toLocaleString("en-US");
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const ease = v => { v = clamp(v); return v*v*(3-2*v); };
+  const lerp = (a,b,t) => a+(b-a)*t;
+  const T = (x,y,s,a,c) => `<text x="${x}" y="${y}" text-anchor="${a||"middle"}"${c?` style="fill:${c}"`:""}>${s}</text>`;
+  const at = (d,y) => d.find(q=>q[0]===y)[1];
+
+  /* generic line chart */
+  function lines(series, x0, x1, max, until, unit) {
+    const X = v => 70+(v-x0)/(x1-x0)*780, Y = v => 380-v/max*340;
+    let s = "";
+    for (let i=0;i<=4;i++) { const v=max*i/4; s += `<path d="M70 ${Y(v)}H850" stroke="#8883"/>` + T(60,Y(v)+5,fmt(v)+unit,"end"); }
+    s += T(70,410,x0) + T(850,410,x1) + T(460,410,Math.round((x0+x1)/2));
+    series.forEach(([name,d,col]) => {
+      const pts = d.filter(q => q[0] <= Math.floor(until));
+      const nx = d.find(q => q[0] === Math.floor(until)+1);
+      if (!pts.length) return;
+      const last = pts[pts.length-1], f = until%1;
+      const end = nx ? [last[0]+f, last[1]+(nx[1]-last[1])*f] : last;
+      s += `<polyline fill="none" stroke="${col}" stroke-width="4" points="${pts.concat([end]).map(q=>X(q[0])+","+Y(q[1])).join(" ")}"/>`;
+      s += `<circle cx="${X(end[0])}" cy="${Y(end[1])}" r="6" fill="${col}"/>`;
+      s += T(X(end[0])-8,Y(end[1])-14,fmt(last[1])+unit,"end",col);
+    });
+    return s;
+  }
+  function countries(t) {
+    const max = Math.max(...DATA.geo.map(g => Math.max(g[1],g[2])));
+    return DATA.geo.map(([n,a,b],i) => {
+      const v = Math.round(a+(b-a)*t), y = 10+i*40, w = v/max*580;
+      return T(190,y+20,n,"end") + `<rect x="200" y="${y}" width="${w}" height="28" fill="${i<2?RED:GREY}"/>` + T(210+w,y+20,fmt(v),"start");
+    }).join("");
+  }
+  const geoSum = k => DATA.geo.reduce((s,g)=>s+g[k],0);
+  const top2 = k => Math.round((DATA.geo[0][k]+DATA.geo[1][k])/geoSum(k)*100);
+
+  /* Erdős chart (real data from data/erdos_problems.js, placeholder otherwise) */
+  const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const ERDOS = (function () {
+    const raw = window.ERDOS_DATA && Array.isArray(window.ERDOS_DATA.problems) ? window.ERDOS_DATA.problems.filter(p => Number.isFinite(p.year)) : [];
+    const real = raw.length > 0, undated = real ? (window.ERDOS_DATA.metadata && window.ERDOS_DATA.metadata.undated) || 0 : 0;
+    let problems = real ? raw : [];
+    if (!real) {
+      let seed = 42; const rnd = () => (seed = (seed*1664525 + 1013904223) % 4294967296) / 4294967296;
+      const tags = ["number theory","graph theory","combinatorics","additive combinatorics","geometry","analysis"];
+      for (let n=1; n<=320; n++) { const r = rnd();
+        problems.push({ number:n*3, title:"Erdős Problem #"+n*3, year:Math.min(2026, Math.floor(1948+Math.pow(r,.45)*79)), tags:[tags[Math.floor(rnd()*tags.length)]], source:"estimated" }); }
+    }
+    problems.sort((a,b) => a.year-b.year || a.number-b.number);
+    const y0 = problems[0].year, y1 = problems[problems.length-1].year, n = y1-y0+1;
+    const counts = new Array(n).fill(0), by = Array.from({length:n}, () => []);
+    problems.forEach(p => { counts[p.year-y0]++; by[p.year-y0].push(p); });
+    let run = 0; const avg = counts.map((c,i) => (run += c)/(i+1));
+    const peak = Math.max(...counts), pi = counts.indexOf(peak);
+    return { real, undated, fromDb: problems.filter(p => p.source === "database").length, problems, y0, y1, n, counts, by, avg, peak, pi, ymax:Math.max(4, Math.ceil(peak/4)*4) };
+  })();
+  const EX = i => 70 + (i+.5)*780/ERDOS.n, EY = v => 380 - v/ERDOS.ymax*340;
+  const E_STEP = 340/ERDOS.ymax, E_R = Math.min(3.6, E_STEP*.42, 780/ERDOS.n*.42);
+  document.getElementById("erdos-total").textContent = fmt(ERDOS.problems.length);
+  document.getElementById("erdos-peak").textContent = fmt(ERDOS.peak);
+  document.getElementById("erdos-peak-label").textContent = "Most solved in one year (" + (ERDOS.y0+ERDOS.pi) + ")";
+
+  function erdosLine(vals, u, col, dash) {
+    const last = Math.min(vals.length-1, Math.floor(u)), f = u-last;
+    const pts = vals.slice(0,last+1).map((v,i) => [EX(i), EY(v)]);
+    if (last < vals.length-1 && f > 0) pts.push([EX(last+f), EY(vals[last]+(vals[last+1]-vals[last])*f)]);
+    const [ex,ey] = pts[pts.length-1];
+    return `<polyline fill="none" stroke="${col}" stroke-width="${dash?3:4}" stroke-linejoin="round" ${dash?'stroke-dasharray="9 7"':""} points="${pts.map(p => p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6" fill="${col}"/>`;
+  }
+  function erdos(k, q) {
+    const E = ERDOS, e = ease(q), lastAvg = E.avg[E.n-1];
+    let s = "";
+    for (let i=0;i<=4;i++) { const v = E.ymax*i/4, y = EY(v); s += `<path d="M70 ${y}H850" stroke="#8883"/>` + T(60,y+5,fmt(v),"end"); }
+    s += `<path d="M70 380H850" stroke="#888"/>`;
+    for (let i=0;i<E.n;i++) if ((E.y0+i)%10 === 0) s += T(EX(i),410,E.y0+i);
+    [["One solved problem",ENODE],["Solved per year",RED],["Running average",INK]].forEach(([name,col],i) => {
+      if (i <= k) s += `<circle cx="${80+i*200}" cy="20" r="6" fill="${col}"/>` + T(92+i*200,25,name,"start");
+    });
+    const up = k === 0 ? E.n*e : E.n, dop = k === 0 ? 1 : k === 1 ? 1-.6*e : .4;
+    E.by.forEach((list,i) => {
+      const fr = clamp(up-i); if (!fr) return;
+      list.forEach((p,j) => {
+        const o = clamp(fr*list.length-j)*dop; if (o <= .01) return;
+        const tip = esc(p.title || "Erdős Problem #"+p.number) + ((p.tags||[]).length ? " · "+esc(p.tags.join(" · ")) : "") + " · " + (p.source === "estimated" ? "Solved around " : "Solved in ") + p.year;
+        s += `<circle cx="${EX(i).toFixed(1)}" cy="${(380-(j+.5)*E_STEP).toFixed(1)}" r="${E_R.toFixed(2)}" fill="${ENODE}" opacity="${o.toFixed(2)}"><title>${tip}</title></circle>`;
+      });
+    });
+    if (k >= 1) {
+      s += erdosLine(E.counts, (E.n-1)*(k === 1 ? e : 1), RED, 0);
+      const op = k === 1 ? clamp((q-.8)/.2) : 1, px = EX(E.pi), py = EY(E.peak);
+      s += `<g opacity="${op}">` + T(px > 600 ? px-10 : px+10, py-10, `Peak: ${E.peak} in ${E.y0+E.pi}`, px > 600 ? "end" : "start", RED).replace("<text ", '<text font-weight="600" ') + `</g>`;
+    }
+    if (k >= 2) {
+      s += erdosLine(E.avg, (E.n-1)*(k === 2 ? e : 1), INK, 1);
+      s += `<g opacity="${k === 2 ? clamp((q-.8)/.2) : 1}">` + T(846, EY(lastAvg)-16, `≈ ${lastAvg.toFixed(1)} per year`, "end", INK).replace("<text ", '<text font-weight="600" ') + `</g>`;
+    }
+    return s;
+  }
+
+  const ENERGY_PH = `<rect x="100" y="30" width="700" height="340" rx="8" fill="none" stroke="${GREY}" stroke-width="3" stroke-dasharray="10 8"/>` + T(450,205,"Energy consumption map — coming soon");
+  const MP = [["Poincaré conjecture","Solved by Perelman, 2002–2003"],["Riemann hypothesis","Open"],["P versus NP","Open"],["Navier–Stokes equations","Open"],["Yang–Mills mass gap","Open"],["Hodge conjecture","Open"],["Birch and Swinnerton-Dyer conjecture","Open"]];
+  function millennium(k, q) {
+    return MP.map(([n,t],i) => {
+      const o = k === 0 ? clamp(q*8-i) : 1, solved = i === 0, dim = k === 2 && solved ? .35 : 1, col = solved && k >= 1 ? "#2b8a3e" : RED, y = 10+i*55;
+      return `<g opacity="${(o*dim).toFixed(2)}"><rect x="150" y="${y}" width="6" height="38" fill="${col}"/>` + T(175,y+18,n,"start",INK).replace("<text ",'<text font-weight="600" ') + T(175,y+36,t,"start") + `</g>`;
+    }).join("");
+  }
+  const STORIES = {
+    energy: { src:"Placeholder: energy data to be added.", steps:[
+      ["Running AI has a cost", "Training and serving large models takes electricity and specialised hardware.", () => ENERGY_PH],
+      ["Where is it consumed?", "A map will show how consumption is distributed across regions.", () => ENERGY_PH],
+      ["Who pays the price?", "Comparing energy use with research output will show whether AI-assisted mathematics scales.", () => ENERGY_PH]
+    ]},
+    millennium: { src:"Source: Clay Mathematics Institute, Millennium Prize Problems.", steps:[
+      ["Seven problems, one prize each", "In 2000 the Clay Mathematics Institute listed seven problems, each with a one-million-dollar prize.", q => millennium(0,q)],
+      ["One is solved", "Only the Poincaré conjecture has been solved, by Grigori Perelman, in work published in 2002–2003.", q => millennium(1,q)],
+      ["Six remain open", "Each one is a goal for the next generation of mathematicians and, perhaps, their tools.", q => millennium(2,q)]
+    ]},
+    peer: { src:"Source: OpenAlex, mathematics records also tagged AI. 2026 may still be indexing.", steps:[
+      ["Two decades of steady growth", `From ${fmt(at(DATA.ai,2000))} works in 2000 to ${fmt(at(DATA.ai,2019))} in 2019.`, q => lines([["",DATA.ai,RED]],2000,2026,32000,2000+19*q,"")],
+      ["Then the curve bends", `${fmt(at(DATA.ai,2025))} works in 2025, ${fmt(at(DATA.ai,2026))} in 2026.`, q => lines([["",DATA.ai,RED]],2000,2026,32000,2019+7*q,"")],
+      ["Has review kept up?", `Peer-reviewed share: ${at(DATA.peer,2019)}% in 2019, ${at(DATA.peer,2026)}% in 2026. Recent papers may still be under review.`, q => lines([["",DATA.peer,INK]],2019,2026,100,2019+7*q,"%")]
+    ]},
+    social: { src:"Source: OpenAlex, author countries, mathematics records also tagged AI.", steps:[
+      ["Where research came from in 2019", `The first two countries held ${top2(1)}% of the top-10 total.`, () => countries(0)],
+      ["The map shifts", "Follow each country from 2019 to 2026.", q => countries(q)],
+      ["Who leads in 2026", `The same two countries hold ${top2(2)}% of the top-10 total.`, () => countries(1)]
+    ]},
+    erdos: { src: ERDOS.real
+        ? "Source: Erdős Problems database (erdosproblems.com, teorth/erdosproblems). " + (ERDOS.fromDb ? "Years come from the date of the last status change in the database for " + fmt(ERDOS.fromDb) + " problems changed after 31 Aug 2025, and are estimated from cited references for the rest" : "Solution years are estimated from cited references") + (ERDOS.undated ? "; " + fmt(ERDOS.undated) + " solved problems have no identifiable year and are not shown." : ".")
+        : "Illustrative placeholder data, not the real Erdős Problems database. Run fetch_total_works.py to create data/erdos_problems.js with the real problems.", steps:[
+      ["One dot per solved problem", `${fmt(ERDOS.problems.length)} problems recorded as solved between ${ERDOS.y0} and ${ERDOS.y1}, each stacked in the year it was solved. Hover over a dot to see which one.`, q => erdos(0,q)],
+      ["Counting the dots", `The line follows the height of each column: problems solved per year. The busiest year is ${ERDOS.y0+ERDOS.pi}, with ${ERDOS.peak}.`, q => erdos(1,q)],
+      ["The running average", `Total solved up to each year divided by the years elapsed since ${ERDOS.y0}: it reaches ${ERDOS.avg[ERDOS.n-1].toFixed(1)} per year by ${ERDOS.y1}.`, q => erdos(2,q)]
+    ]}
+  };
+
+  /* BREAKTHROUGH chart */
+  const MV = Object.fromEntries(DATA.glob);
+  const TOT = window.TOTAL_WORKS ? Object.fromEntries(window.TOTAL_WORKS) : null;
+  const COL = { lin:"#3b6ea5", exp:"#d98b00", poly:"#6a4c93" };
+  const BX = yr => 80 + (yr-2000)/26*850, BY = (v,m) => 500 - v/m*440;
+  const short = v => v>=1e6 ? (v/1e6).toFixed(1).replace(".0","")+"M" : v>=1e3 ? Math.round(v/1e3)+"k" : ""+v;
+  const niceCeil = v => { const e = Math.pow(10, Math.floor(Math.log10(v))), m = v/e; return (m<=1?1:m<=2?2:m<=5?5:10)*e; };
+
+  function polyfit(ys, d) {
+    const n = d+1, A = Array.from({length:n}, () => new Array(n).fill(0)), r = new Array(n).fill(0);
+    ys.forEach((y,x) => { const t = x/26; for (let i=0;i<n;i++) { r[i] += y*Math.pow(t,i); for (let j=0;j<n;j++) A[i][j] += Math.pow(t,i+j); } });
+    for (let i=0;i<n;i++) {
+      let m = i; for (let k=i+1;k<n;k++) if (Math.abs(A[k][i])>Math.abs(A[m][i])) m = k;
+      [A[i],A[m]] = [A[m],A[i]]; [r[i],r[m]] = [r[m],r[i]];
+      for (let k=i+1;k<n;k++) { const f = A[k][i]/A[i][i]; for (let j=i;j<n;j++) A[k][j] -= f*A[i][j]; r[k] -= f*r[i]; }
+    }
+    const c = new Array(n);
+    for (let i=n-1;i>=0;i--) { let s = r[i]; for (let j=i+1;j<n;j++) s -= A[i][j]*c[j]; c[i] = s/A[i][i]; }
+    return c;
+  }
+  const ev = (c,yr) => c.reduce((s,a,i) => s + a*Math.pow((yr-2000)/26, i), 0);
+  const hist = []; for (let y=2000;y<=2025;y++) hist.push(MV[y]);
+  const cLin = polyfit(hist.map(v=>v/1e5), 1), cExp = polyfit(hist.map(Math.log), 1);
+  const cPoly = [2,3,4].map(d => polyfit(hist.map(v=>v/1e5), d));
+  const MODEL = { lin: y => ev(cLin,y)*1e5, exp: y => Math.exp(ev(cExp,y)), poly: (d,y) => ev(cPoly[d-2],y)*1e5 };
+  const mathFn = y => { const a = Math.floor(y); return lerp(MV[a], MV[Math.min(a+1,2026)], y-a); };
+  const totFn  = y => { const a = Math.floor(y); return lerp(TOT[a], TOT[Math.min(a+1,2025)], y-a); };
+  function curve(fn, x1, m, step) {
+    const pts = []; let y = 2000;
+    for (; y < x1; y += step) pts.push(BX(y).toFixed(1)+","+BY(fn(y),m).toFixed(1));
+    pts.push(BX(x1).toFixed(1)+","+BY(fn(x1),m).toFixed(1));
+    return pts.join(" ");
+  }
+  const pline = (pts,col,w,dash,op) => `<polyline fill="none" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="9 7"':""} opacity="${op}" points="${pts}"/>`;
+  const pdot = (y,v,m,col,op,r) => `<circle cx="${BX(y)}" cy="${BY(v,m)}" r="${r||7}" fill="${col}" opacity="${op}"/>`;
+  function axes(m) {
+    let s = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="${INK}"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="${RED}"/></marker><clipPath id="pc"><rect x="60" y="20" width="940" height="490"/></clipPath></defs>`;
+    for (let i=0;i<=4;i++) { const y = BY(m*i/4, m); s += `<path d="M80 ${y}H950" stroke="#8883"/><text x="70" y="${y+5}" text-anchor="end">${short(m*i/4)}</text>`; }
+    for (let yr=2000; yr<=2025; yr+=5) s += `<text x="${BX(yr)}" y="532" text-anchor="middle">${yr}</text>`;
+    return s + `<path d="M80 500H950" stroke="#888"/>`;
+  }
+  function note(tx, ty, px, py, txt, red, anc, op) {
+    if (op <= .01) return "";
+    const L = txt.split("|"), d = Math.hypot(px-tx, py-ty) || 1, ex = px-(px-tx)/d*10, ey = py-(py-ty)/d*10, c = red ? RED : INK;
+    return `<g opacity="${op}"><line x1="${tx}" y1="${ty}" x2="${ex}" y2="${ey}" stroke="${c}" stroke-width="1.6" marker-end="url(#ah${red?"r":""})"/><text text-anchor="${anc}" style="fill:${c};font-weight:600">${L.map((l,i) => `<tspan x="${tx}" y="${ty-8-(L.length-1-i)*18}">${l}</tspan>`).join("")}</text></g>`;
+  }
+  function bigDraw(k, q) {
+    const MM = 500000, has = !!TOT, e = ease(q);
+    const tmax = has ? niceCeil(Math.max(...Object.entries(TOT).filter(e => +e[0] <= 2025).map(e => e[1]))) : MM;
+    const v26 = MV[2026], v25 = MV[2025], pLin = MODEL.lin(2026), pExp = MODEL.exp(2026);
+    let m = MM, title, text, g = "";
+    const mathLine = op => pline(curve(mathFn, 2025, m, 1), RED, 4, 0, op);
+    const end26 = (v,col,op) => pdot(2026, v, m, col, op);
+    if (k === 0) {
+      m = tmax; title = has ? "Science keeps growing" : "Mathematics publications";
+      text = has ? "Every year more papers are published, across all fields of research. The trend is a steady climb." : "Total-works data not loaded yet: run fetch_total_works.py to show the global trend.";
+      const fn = has ? totFn : mathFn, V = has ? TOT : MV, up = 2000+25*q;
+      if (!has) m = MM;
+      g = pline(curve(fn, up, m, 1), RED, 4, 0, 1) + pdot(up, fn(up), m, RED, 1)
+        + note(BX(2000)+40, BY(V[2000],m)-70, BX(2000), BY(V[2000],m), `${fmt(V[2000])} papers|in 2000`, 0, "start", clamp((q-.1)/.2))
+        + note(BX(2025)-130, BY(V[2025],m)-60, BX(2025), BY(V[2025],m), `${fmt(V[2025])} papers|in 2025`, 1, "end", clamp((q-.85)/.15));
+    } else if (k === 1) {
+      const s = has ? e : 1; m = has ? lerp(tmax, MM, s) : MM; title = "Zooming in on mathematics";
+      text = "OpenAlex field 26. Mathematics is a small slice of science, and its curve behaves differently: after the 2020 peak it stays flat for years.";
+      if (has) g += pline(curve(totFn, 2025, m, 1), GREY, 4, 0, 1-s);
+      g += mathLine(s)
+        + note(BX(2020)-60, BY(MV[2020],m)-70, BX(2020), BY(MV[2020],m), `${fmt(MV[2020])} in 2020|pandemic-era peak`, 0, "end", clamp((q-.5)/.3))
+        + note(BX(2000)+40, BY(MV[2000],m)-60, BX(2000), BY(MV[2000],m), `${fmt(MV[2000])} in 2000`, 0, "start", clamp((q-.5)/.3));
+    } else if (k === 2) {
+      title = "Linear interpolation"; text = `Extend the straight-line trend of 2000–2025 and 2026 should land near ${fmt(Math.round(pLin))} papers.`;
+      const up = 2000+26*e;
+      g = mathLine(1) + pline(curve(MODEL.lin, up, m, 1), COL.lin, 3, 1, 1) + (q>.85 ? end26(pLin, COL.lin, 1) : "")
+        + note(BX(2026)-40, BY(pLin,m)-90, BX(2026), BY(pLin,m), `Linear trend|≈ ${fmt(Math.round(pLin))}`, 0, "end", clamp((q-.8)/.2));
+    } else if (k === 3) {
+      title = "Exponential interpolation"; text = `Maybe growth compounds? An exponential fit predicts about ${fmt(Math.round(pExp))}.`;
+      const up = 2000+26*e;
+      g = mathLine(1) + pline(curve(MODEL.lin, 2026, m, 1), COL.lin, 3, 1, 1-e) + pline(curve(MODEL.exp, up, m, 1), COL.exp, 3, 1, 1)
+        + (q>.85 ? end26(pExp, COL.exp, 1) : "")
+        + note(BX(2026)-40, BY(pExp,m)-90, BX(2026), BY(pExp,m), `Exponential|≈ ${fmt(Math.round(pExp))}`, 0, "end", clamp((q-.8)/.2));
+    } else {
+      const s = q*2, i = Math.min(1, Math.floor(s)), t = ease(s-i), a = 2+i;
+      const fn = y => lerp(MODEL.poly(a,y), MODEL.poly(a+1,y), t), deg = t<.5 ? a : a+1;
+      if (k === 4) {
+        title = "Searching for the right model"; text = "Polynomials of degree 2, 3, 4: the fit changes, but the forecast hardly moves, always around 250,000.";
+        const op = ease(clamp(q*3));
+        g = mathLine(1) + pline(curve(MODEL.exp, 2026, m, 1), COL.exp, 3, 1, 1-op) + pline(curve(fn, 2026, m, .5), COL.poly, 3, 1, op)
+          + (op>.9 ? end26(fn(2026), COL.poly, 1) : "")
+          + note(BX(2026)-40, BY(fn(2026),m)+90, BX(2026), BY(fn(2026),m), `Polynomial, degree ${deg}|≈ ${fmt(Math.round(fn(2026)))}`, 0, "end", ease(clamp((q-.2)/.3)));
+      } else {
+        const f4 = y => MODEL.poly(4,y), gone = 1-ease(clamp(q*2.5)), sp = ease(clamp((q-.25)/.45)), top = lerp(v25, v26, sp);
+        const best = Math.max(pLin, pExp, f4(2026)), op = clamp((q-.7)/.3);
+        title = "The real 2026";
+        text = `None of the models saw it coming: ${fmt(v26)} papers, ${Math.round((v26/v25-1)*100)}% more than 2025—a boom confirming that AI had achieved a true breakthrough in mathematics.`;
+        g = mathLine(1) + pline(curve(f4, 2026, m, .5), COL.poly, 3, 1, gone)
+          + `<polyline fill="none" stroke="${RED}" stroke-width="6" stroke-linecap="round" points="${BX(2025)},${BY(v25,m)} ${BX(2026)},${BY(top,m)}"/>` + pdot(2026, top, m, RED, 1, 9)
+          + note(BX(2026)-80, BY(v26,m)+4, BX(2026), BY(top,m), `${fmt(v26)} papers in 2026|+${Math.round((v26/v25-1)*100)}% in a single year`, 1, "end", op)
+          + `<g opacity="${op}"><path d="M${BX(2026)-14} ${BY(best,m)}H${BX(2026)+14}" stroke="${INK}" stroke-width="2" stroke-dasharray="4 3"/></g>`
+          + note(
+              BX(2026) - 105, BY(best, m) - 35,
+              BX(2026) - 12,  BY(best, m),
+              `Best earlier forecast ≈ ${fmt(Math.round(best))}|the real value is ${Math.round((v26/best-1)*100)}% higher`,
+              0, "end", op
+            )
+          + `<g opacity="${op}"><path d="M${BX(2022.9)} 500V440" stroke="${INK}" stroke-dasharray="4 3"/><text x="${BX(2022.9)-6}" y="455" text-anchor="end">ChatGPT, Nov 2022</text></g>`;
+      }
+    }
+    return [title, text, axes(m) + `<g clip-path="url(#pc)">${g}</g>`];
+  }
+
+  STORIES.breakthrough = { src:"Source: OpenAlex. Mathematics = topics.field.id:26. Models are fitted on 2000–2025.", steps:[
+    ["A steady climb, then 2026", "Scientific publishing has been growing across all disciplines for years, mathematics included. Then came 2026—a sudden boom confirming that AI had reached a true breakthrough.", () => ""]
+  ].concat([0,1,2,3,4,5].map(k => ["", "", q => { const [t,x,svg] = bigDraw(k,q); return [t,x,svg,"0 0 1000 560"]; }]), [
+    ["But is this pace sustainable?", "More papers to review, more computing power to run. Can we keep up, and at what cost?", () => ""]
+  ]) };
+  STORIES.sustainability = { src:"Source: OpenAlex, mathematics records also tagged AI (2026 may still be indexing). Energy map: placeholder, data to be added.", steps: STORIES.peer.steps.concat([
+    ["How much does it consume?", "A map will show where the energy used to train and run these models is consumed.", () => ENERGY_PH]
+  ]) };
+  STORIES.results = { src: STORIES.millennium.src + " " + STORIES.erdos.src, steps: STORIES.millennium.steps.concat(STORIES.erdos.steps) };
+
+  /* hero curve */
+  (function () {
+    const d = DATA.ai, max = 28000;
+    const pts = d.map(([y,v]) => (y-2000)/26*1000 + " " + (300-v/max*300)).join(" L");
+    document.querySelector(".curve .line").setAttribute("d", "M" + pts);
+    document.querySelector(".curve .area").setAttribute("d", "M" + pts + " L1000 300 L0 300Z");
+    const [year, v] = d[d.length-1], top = (1-v/max)*100;
+    const dot = document.querySelector(".curve .dot"), label = document.querySelector(".curve .peak");
+    dot.style.top = "calc(" + top + "% - 6px)";
+    label.style.top = "calc(" + top + "% - 14px)";
+    label.innerHTML = fmt(v) + " works in " + year + "<br>mathematics tagged AI, OpenAlex";
+  })();
+
+  /* scrollytelling sections: only those with data-story */
+  const items = Array.from(document.querySelectorAll(".slide[data-story]")).map((el,i) => {
+    const story = STORIES[el.dataset.story];
+    const stage = document.createElement("div"); stage.className = "stage";
+    while (el.firstChild) stage.appendChild(el.firstChild);
+    const box = document.createElement("div"); box.className = "story";
+    box.innerHTML = `<div class="story-text"><h3></h3><p></p></div><svg viewBox="0 0 900 420" role="img"></svg><small>${story.src}</small>`;
+    stage.appendChild(box); el.appendChild(stage); el.classList.add("scrolly");
+    el.style.setProperty("--h", (240 + story.steps.length*80) + "vh");
+    return { el, story, box, seed:1.7+i*2.31, img:el.querySelector(".color-image"),
+      fig:el.querySelector(".visual"), copy:el.querySelector(".copy"), inner:el.querySelector(".slide-inner"),
+      dir: el.classList.contains("reverse") ? 1 : -1 };
+  });
+
+  const DROPS = [[.48,.52,0,1],[.18,.24,.12,.34],[.82,.30,.22,.38],[.24,.80,.30,.36],[.78,.76,.18,.42]];
+  function clipFor(p, seed, w, h) {
+    const diag = Math.hypot(w, h);
+    return "path('" + DROPS.map(([x,y,start,size], k) => {
+      const g = clamp((p - start) / (1 - start));
+      if (!g) return "";
+      const R = Math.pow(g, 1.5) * diag * size * .85, s = seed + k * 1.9, pts = [];
+      for (let n = 0; n < 90; n++) {
+        const a = n / 90 * Math.PI * 2;
+        const r = R * (1 + .11*Math.sin(3*a+s) + .07*Math.sin(7*a+s*2.3+p*3) + .05*Math.sin(13*a+s*3.1) + .10*Math.pow(Math.max(0,Math.sin(9*a+s)),8));
+        pts.push((x*w + Math.cos(a)*r).toFixed(1) + " " + (y*h + Math.sin(a)*r).toFixed(1));
+      }
+      return "M" + pts.join("L") + "Z";
+    }).join("") + "')";
+  }
+  function apply(item, p) {
+    const img = item.img;
+    if (!img) return;
+    if (reduce) { img.style.clipPath = "none"; return; }
+    if (p >= 0.999) img.style.clipPath = "none";
+    else if (p <= 0.001) img.style.clipPath = "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)";
+    else img.style.clipPath = clipFor(p, item.seed, img.clientWidth, img.clientHeight);
+  }
+  const LAG = 50;
+  function follow(item, target) {
+    item.target = target;
+    if (item.raf) return;
+    let last = performance.now();
+    item.raf = requestAnimationFrame(function frame(now) {
+      const k = 1 - Math.exp(-Math.max(0, now - last) / LAG);
+      last = now;
+      item.cur = (item.cur || 0) + (item.target - (item.cur || 0)) * k;
+      const done = Math.abs(item.target - item.cur) < .002;
+      if (done) item.cur = item.target;
+      apply(item, item.cur);
+      item.raf = done ? 0 : requestAnimationFrame(frame);
+    });
+  }
+
+  function update() {
+    const vh = window.innerHeight;
+    header.classList.toggle("is-scrolled", window.scrollY > 24);
+    items.forEach(item => {
+      const r = item.el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) { follow(item, 0); return; }
+      const still = flat.matches;
+      const p = still ? 0 : clamp(-r.top / (r.height - vh));
+      follow(item, clamp((vh * .5 - r.top) / vh));
+      const out = ease((p-.16)/.12) * (1 - ease((p-.86)/.12));
+      [[item.fig,item.dir],[item.copy,-item.dir]].forEach(([el,d]) => {
+        el.style.transform = `translateX(${d*out*55}vw) scale(${1-out*.15})`;
+        el.style.opacity = 1-out;
+      });
+      item.inner.style.visibility = out > .99 ? "hidden" : "";
+      const show = still ? 1 : ease((p-.24)/.08) * (1 - ease((p-.82)/.08));
+      item.box.style.opacity = still ? "" : show;
+      item.box.style.visibility = show > .01 ? "visible" : "hidden";
+      const N = item.story.steps.length, t = still ? N-.001 : clamp((p-.31)/.50) * (N-.001);
+      const k = Math.floor(t), q = still ? 1 : clamp((t-k)/.75);
+      let [title, text, draw] = item.story.steps[k];
+      let res = draw(q), vb = "0 0 900 420";
+      if (Array.isArray(res)) [title, text, res, vb] = res;
+      const stepFrac = t - k;
+      const stepFade = still ? 1 : ease(clamp(stepFrac / .14)) * (k < N - 1 ? 1 - ease(clamp((stepFrac - .86) / .14)) : 1);
+      const storyText = item.box.querySelector(".story-text");
+      storyText.style.opacity = stepFade;
+      item.box.querySelector("small").style.opacity = stepFade;
+      storyText.querySelector("h3").textContent = title;
+      storyText.querySelector("p").textContent = text;
+      const svg = item.box.querySelector("svg");
+      svg.setAttribute("viewBox", vb);
+      svg.setAttribute("aria-label", title + ". " + text);
+      svg.innerHTML = res;
+      svg.style.display = res ? "" : "none";
+    });
+  }
+
+  let ticking = false;
+  function requestUpdate() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { ticking = false; update(); });
+  }
+  const observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      const id = "#" + entry.target.id;
+      railLinks.forEach(a => a.classList.toggle("is-active", a.getAttribute("href") === id));
+    });
+  }, { rootMargin: "-45% 0px -45% 0px", threshold: 0 });
+  document.querySelectorAll("main section").forEach(s => observer.observe(s));
+  window.addEventListener("scroll", requestUpdate, { passive: true });
+  window.addEventListener("resize", requestUpdate);
+  update();
+})();
