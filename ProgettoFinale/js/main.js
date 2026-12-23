@@ -105,7 +105,107 @@
     return s;
   }
 
-  const ENERGY_PH = `<rect x="100" y="30" width="700" height="340" rx="8" fill="none" stroke="${GREY}" stroke-width="3" stroke-dasharray="10 8"/>` + T(450,205,"Energy consumption map — coming soon");
+  const QUERY_ENERGY_WH = 0.34;
+  const CHATGPT_TRAFFIC = window.CHATGPT_TRAFFIC;
+  const countryVisitsMillions = CHATGPT_TRAFFIC.countryVisitsMillions;
+  const usVisitsMillions = countryVisitsMillions["United States"];
+  const nonUsPromptsPerDay = CHATGPT_TRAFFIC.globalPromptsPerDay - CHATGPT_TRAFFIC.usPromptsPerDay;
+  const nonUsVisitsMillions = CHATGPT_TRAFFIC.totalVisitsMillions - usVisitsMillions;
+  const countryPromptsPerDay = Object.fromEntries(Object.entries(countryVisitsMillions).map(([name, visits]) => [
+    name,
+    name === "United States"
+      ? CHATGPT_TRAFFIC.usPromptsPerDay
+      : nonUsPromptsPerDay * visits / nonUsVisitsMillions
+  ]));
+  const totalMappedVisitsMillions = Object.values(countryVisitsMillions).reduce((sum, visits) => sum + visits, 0);
+  const otherTrafficShare = (100 * (1 - totalMappedVisitsMillions / CHATGPT_TRAFFIC.totalVisitsMillions)).toFixed(1);
+  const countryKey = name => name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
+  const countryAliases = {
+    "unitedstatesofamerica":"unitedstates",
+    "bosniaherzegovina":"bosniaandherzegovina",
+    "republicofkorea":"southkorea",
+    "korearepublicof":"southkorea",
+    "russianfederation":"russia",
+    "cotedivoire":"ivorycoast",
+    "tanzania":"unitedrepublicoftanzania",
+    "drcongo":"democraticrepublicofthecongo",
+    "congo":"republicofthecongo",
+    "dominicanrep":"dominicanrepublic"
+  };
+  const canonicalCountry = name => countryAliases[countryKey(name)] || countryKey(name);
+  const maxCountryPromptsPerDay = Math.max(...Object.values(countryPromptsPerDay));
+  const maxCountryEnergyMWhPerDay = maxCountryPromptsPerDay * QUERY_ENERGY_WH / 1000000;
+  function dataCentreEnergy(q) {
+    const historical = [[2020,269.1],[2021,297.0],[2022,324.1],[2023,360.4],[2024,415.6],[2025,485.1]];
+    const projected = [[2025,485.1],[2026,560.0],[2030,945.0]];
+    const x = year => 155+(year-2020)*69, y = value => 350-value/1000*270;
+    const totalProgress = historical.length + projected.length - 2;
+    const progress = clamp(q)*totalProgress;
+    const historicalProgress = Math.min(progress,historical.length-1);
+    const projectionProgress = Math.max(0,progress-(historical.length-1));
+    const visiblePoints = (series,amount) => {
+      const lastIndex = series.length-1, progress = Math.min(lastIndex,Math.max(0,amount));
+      const last = Math.min(lastIndex,Math.floor(progress+0.001));
+      const points = series.slice(0,last+1);
+      if (last < lastIndex && progress > last) {
+        const [year,value] = series[last], [nextYear,nextValue] = series[last+1], fraction = Math.min(1,progress-last);
+        points.push([lerp(year,nextYear,fraction),lerp(value,nextValue,fraction)]);
+      }
+      return points;
+    };
+    const polyline = (series,amount,dashed) => {
+      const points = visiblePoints(series,amount);
+      return points.length < 2 ? "" : `<polyline fill="none" stroke="${RED}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ${dashed?'stroke-dasharray="9 7"':""} points="${points.map(([year,value]) => `${x(year)},${y(value)}`).join(" ")}"/>`;
+    };
+    const marker = ([year,value],color,label) => `<circle cx="${x(year)}" cy="${y(value)}" r="5" fill="${color}"><title>${year}: ${value} TWh, ${label}</title></circle>`
+      + T(x(year),y(value)-12,`${Math.round(value)}`,"middle",INK);
+    const movingMarker = (series,amount,color,label) => {
+      const points = visiblePoints(series,amount), [year,value] = points[points.length-1];
+      return `<circle cx="${x(year)}" cy="${y(value)}" r="5" fill="${color}"><title>${year.toFixed(1)}: ${value.toFixed(1)} TWh, ${label}</title></circle>`;
+    };
+    let svg = "";
+    for (let i=0;i<=4;i++) {
+      const value = i*250, py = y(value);
+      svg += `<path d="M140 ${py}H870" stroke="#8883"/>` + T(130,py+5,`${value} TWh`,"end");
+    }
+    svg += `<path d="M140 350H870" stroke="#888"/>`;
+    for (let year=2020;year<=2026;year++) svg += T(x(year),382,year);
+    svg += T(x(2030),382,2030);
+    svg += polyline(historical,historicalProgress,0) + polyline(projected,projectionProgress,1);
+    const completeHistory = Math.min(historical.length-1,Math.floor(historicalProgress+0.001));
+    historical.slice(0,completeHistory+1).forEach(point => { svg += marker(point,RED,"IEA historical series"); });
+    if (historicalProgress > completeHistory && completeHistory < historical.length-1) {
+      svg += movingMarker(historical,historicalProgress,RED,"IEA historical series");
+    }
+    const completeProjection = Math.min(projected.length-1,Math.floor(projectionProgress+0.001));
+    projected.slice(1,completeProjection+1).forEach(point => { svg += marker(point,INK,"IEA Base Case projection"); });
+    if (projectionProgress > completeProjection && completeProjection < projected.length-1) {
+      svg += movingMarker(projected,projectionProgress,INK,"IEA Base Case projection");
+    }
+    svg += `<path d="M180 28H225" stroke="${RED}" stroke-width="4"/><text x="234" y="33" text-anchor="start">Historical</text>`
+      + `<path d="M380 28H425" stroke="${RED}" stroke-width="4" stroke-dasharray="9 7"/><text x="434" y="33" text-anchor="start">IEA Base Case projection</text>`;
+    return svg;
+  }
+  function chatgptTrafficMap() {
+    const countryStats = new Map(Object.entries(countryPromptsPerDay).map(([name,count]) => [canonicalCountry(name),count]));
+    let svg = `<g transform="scale(.9 .84)"><text x="500" y="25" text-anchor="middle" font-weight="600">Estimated ChatGPT prompts/day · energy equivalent (MWh/day)</text>`;
+    (window.WORLD_COUNTRIES || []).forEach(([,name,path]) => {
+      const prompts = countryStats.get(canonicalCountry(name));
+      const energyMWh = prompts === undefined ? null : prompts*QUERY_ENERGY_WH/1000000;
+      const intensity = prompts === undefined ? 0 : Math.sqrt(prompts/maxCountryPromptsPerDay);
+      const fill = prompts === undefined ? "#e8eaed"
+        : `rgb(${Math.round(255-76*intensity)},${Math.round(239-189*intensity)},${Math.round(227-173*intensity)})`;
+      const tooltip = prompts === undefined
+        ? `${name} — no separate country estimate in the published top-10 traffic data; this does not mean zero prompts.`
+        : `${name} — estimated ${fmt(Math.round(prompts))} ChatGPT prompts/day; about ${energyMWh.toFixed(1)} MWh/day at 0.34 Wh/prompt. Scenario, not measured country usage.`;
+      svg += `<path class="country${prompts===undefined?"":" has-data"}" d="${path}" fill="${fill}" tabindex="0" role="img"><title>${esc(tooltip)}</title></path>`;
+    });
+    svg += `<defs><linearGradient id="energy-scale" x1="0" x2="1"><stop offset="0" stop-color="#ffefe3"/><stop offset="1" stop-color="#b33236"/></linearGradient></defs>`
+      + `<rect x="300" y="452" width="220" height="14" rx="3" fill="url(#energy-scale)"/>`
+      + T(300,484,"0","start") + T(520,484,`${maxCountryEnergyMWhPerDay.toFixed(1)} MWh/day`,"end")
+      + `<rect x="630" y="452" width="24" height="14" rx="3" fill="#e8eaed"/><text x="662" y="464" text-anchor="start">Unmapped: other countries (${otherTrafficShare}%)</text></g>`;
+    return svg;
+  }
   const MP = [["Poincaré conjecture","Solved by Perelman, 2002–2003"],["Riemann hypothesis","Open"],["P versus NP","Open"],["Navier–Stokes equations","Open"],["Yang–Mills mass gap","Open"],["Hodge conjecture","Open"],["Birch and Swinnerton-Dyer conjecture","Open"]];
   function millennium(k, q) {
     return MP.map(([n,t],i) => {
@@ -114,11 +214,6 @@
     }).join("");
   }
   const STORIES = {
-    energy: { src:"Placeholder: energy data to be added.", steps:[
-      ["Running AI has a cost", "Training and serving large models takes electricity and specialised hardware.", () => ENERGY_PH],
-      ["Where is it consumed?", "A map will show how consumption is distributed across regions.", () => ENERGY_PH],
-      ["Who pays the price?", "Comparing energy use with research output will show whether AI-assisted mathematics scales.", () => ENERGY_PH]
-    ]},
     millennium: { src:"Source: Clay Mathematics Institute, Millennium Prize Problems.", steps:[
       ["Seven problems, one prize each", "In 2000 the Clay Mathematics Institute listed seven problems, each with a one-million-dollar prize.", q => millennium(0,q)],
       ["One is solved", "Only the Poincaré conjecture has been solved, by Grigori Perelman, in work published in 2002–2003.", q => millennium(1,q)],
@@ -257,8 +352,26 @@
   ].concat([0,1,2,3,4,5].map(k => ["", "", q => { const [t,x,svg] = bigDraw(k,q); return [t,x,svg,"0 0 1000 560"]; }]), [
     ["But is this pace sustainable?", "More papers to review, more computing power to run. Can we keep up, and at what cost?", () => ""]
   ]) };
-  STORIES.sustainability = { src:"Source: OpenAlex, mathematics records also tagged AI (2026 may still be indexing). Energy map: placeholder, data to be added.", steps: STORIES.peer.steps.concat([
-    ["How much does it consume?", "A map will show where the energy used to train and run these models is consumed.", () => ENERGY_PH]
+  const countryMapSteps = [
+    [
+      "ChatGPT prompts by country · August 2025 estimate",
+      "Estimated from OpenAI’s reported global and U.S. prompt totals, then allocated by August 2025 ChatGPT.com traffic. Visits are only a proxy for prompts; app/API use is excluded and 46.6% is grouped as other countries. Energy uses an illustrative 0.34 Wh per prompt.",
+      () => chatgptTrafficMap()
+    ]
+  ];
+  const sustainabilitySources = [
+    ["OpenAI prompt totals (via Axios/TechCrunch)", "https://techcrunch.com/2025/07/21/chatgpt-users-send-2-5-billion-prompts-a-day/"],
+    ["Similarweb traffic analysis", "https://aisearch.similarweb.com/blog/most-used-ai/"],
+    ["Country traffic estimates (Visual Capitalist)", "https://www.visualcapitalist.com/top-countries-driving-chatgpt-traffic-in-2025/"],
+    ["Energy per prompt (Sam Altman)", "https://blog.samaltman.com/the-gentle-singularity"],
+    ["Data-centre electricity (IEA)", "https://www.iea.org/data-and-statistics/charts/electricity-consumption-by-data-centres-2020-2035"],
+    ["AI energy context (IEA)", "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary"],
+    ["Map boundaries (Natural Earth)", "https://www.naturalearthdata.com/"]
+  ];
+  const sustainabilitySourceMarkup = `<details class="sources"><summary>Sources</summary><span class="sources-panel">${sustainabilitySources.map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`).join("")}<span>Prompt counts by country are estimates, not provider data; only the top 10 traffic markets are mapped.</span></span></details>`;
+  STORIES.sustainability = { src:sustainabilitySourceMarkup, steps: STORIES.peer.steps.concat([
+    ["Data-centre electricity, year by year", "IEA’s global series rises from 269 TWh in 2020 to 485 TWh in 2025. Its Base Case estimates 560 TWh for 2026 and 945 TWh for 2030. The totals cover all data-centre workloads, not AI alone.", q => dataCentreEnergy(q)],
+    ...countryMapSteps
   ]) };
   STORIES.results = { src: STORIES.millennium.src + " " + STORIES.erdos.src, steps: STORIES.millennium.steps.concat(STORIES.erdos.steps) };
 
