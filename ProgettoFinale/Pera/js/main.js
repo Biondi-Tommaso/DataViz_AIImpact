@@ -355,11 +355,21 @@
   const countryMapSteps = [
     [
       "ChatGPT prompts by country · August 2025 estimate",
-      "OpenAI reported 2.5 billion prompts/day globally and 330 million/day in the U.S. in July 2025. We keep the reported U.S. count and distribute the remaining prompts among other countries using their shares of ChatGPT.com web visits in August 2025. This assumes web-traffic share approximates prompt share; app/API use is not represented, and 46.6% of visits are grouped as other countries. Energy is illustrative at 0.34 Wh per prompt.",
+      "Estimated from OpenAI’s reported global and U.S. prompt totals, then allocated by August 2025 ChatGPT.com traffic. Visits are only a proxy for prompts; app/API use is excluded and 46.6% is grouped as other countries. Energy uses an illustrative 0.34 Wh per prompt.",
       () => chatgptTrafficMap()
     ]
   ];
-  STORIES.sustainability = { src:'Sources: <a href="https://techcrunch.com/2025/07/21/chatgpt-users-send-2-5-billion-prompts-a-day/" target="_blank" rel="noopener">TechCrunch, citing OpenAI via Axios</a> (2.5B prompts/day globally; 330M in the U.S.); <a href="https://aisearch.similarweb.com/blog/most-used-ai/" target="_blank" rel="noopener">Similarweb, August 2025 traffic analysis</a> and <a href="https://www.visualcapitalist.com/top-countries-driving-chatgpt-traffic-in-2025/" target="_blank" rel="noopener">country estimates based on Similarweb data</a> (country web-traffic shares and extrapolated visits); <a href="https://blog.samaltman.com/the-gentle-singularity" target="_blank" rel="noopener">Sam Altman, The Gentle Singularity</a> (0.34 Wh average query claim); <a href="https://www.iea.org/data-and-statistics/charts/electricity-consumption-by-data-centres-2020-2035" target="_blank" rel="noopener">IEA, Electricity consumption by data centres, 2020–2035</a> (CC BY 4.0); <a href="https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary" target="_blank" rel="noopener">IEA, Key Questions on Energy and AI</a> (energy varies by task); map boundaries: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>. Country prompt counts are estimates, not provider telemetry; only the top 10 traffic markets are individually mapped.', steps: STORIES.peer.steps.concat([
+  const sustainabilitySources = [
+    ["OpenAI prompt totals (via Axios/TechCrunch)", "https://techcrunch.com/2025/07/21/chatgpt-users-send-2-5-billion-prompts-a-day/"],
+    ["Similarweb traffic analysis", "https://aisearch.similarweb.com/blog/most-used-ai/"],
+    ["Country traffic estimates (Visual Capitalist)", "https://www.visualcapitalist.com/top-countries-driving-chatgpt-traffic-in-2025/"],
+    ["Energy per prompt (Sam Altman)", "https://blog.samaltman.com/the-gentle-singularity"],
+    ["Data-centre electricity (IEA)", "https://www.iea.org/data-and-statistics/charts/electricity-consumption-by-data-centres-2020-2035"],
+    ["AI energy context (IEA)", "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary"],
+    ["Map boundaries (Natural Earth)", "https://www.naturalearthdata.com/"]
+  ];
+  const sustainabilitySourceMarkup = `<details class="sources"><summary>Sources</summary><span class="sources-panel">${sustainabilitySources.map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`).join("")}<span>Prompt counts by country are estimates, not provider data; only the top 10 traffic markets are mapped.</span></span></details>`;
+  STORIES.sustainability = { src:sustainabilitySourceMarkup, steps: STORIES.peer.steps.concat([
     ["Data-centre electricity, year by year", "IEA’s global series rises from 269 TWh in 2020 to 485 TWh in 2025. Its Base Case estimates 560 TWh for 2026 and 945 TWh for 2030. The totals cover all data-centre workloads, not AI alone.", q => dataCentreEnergy(q)],
     ...countryMapSteps
   ]) };
