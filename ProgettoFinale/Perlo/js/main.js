@@ -28,7 +28,9 @@
       const end = nx ? [last[0]+f, last[1]+(nx[1]-last[1])*f] : last;
       s += `<polyline fill="none" stroke="${col}" stroke-width="4" points="${pts.concat([end]).map(q=>X(q[0])+","+Y(q[1])).join(" ")}"/>`;
       s += `<circle cx="${X(end[0])}" cy="${Y(end[1])}" r="6" fill="${col}"/>`;
-      s += T(X(end[0])-8,Y(end[1])-14,fmt(last[1])+unit,"end",col);
+      const prev = pts.length > 1 ? pts[pts.length-2] : null;
+      const dy = prev && end[1] < prev[1] ? 24 : -14;
+      s += T(X(end[0])-8,Y(end[1])+dy,fmt(last[1])+unit,"end",col);
     });
     return s;
   }
