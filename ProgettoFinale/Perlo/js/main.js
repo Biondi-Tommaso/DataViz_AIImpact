@@ -227,9 +227,11 @@
       ["Has review kept up?", `Peer-reviewed share: ${at(DATA.peer,2019)}% in 2019, ${at(DATA.peer,2026)}% in 2026. Recent papers may still be under review.`, q => lines([["",DATA.peer,INK]],2019,2026,100,2019+7*q,"%")]
     ]},
     social: { src:"Source: OpenAlex, author countries, mathematics records also tagged AI.", steps:[
+      ["A shifting global map", "Scientific leadership in AI and mathematics is not static. Comparing author affiliations from 2019 to 2026 shows how quickly the balance of research output is moving.", () => ""],
       ["Where research came from in 2019", `The first two countries held ${top2(1)}% of the top-10 total.`, () => countries(0)],
       ["The map shifts", "Follow each country from 2019 to 2026.", q => countries(q)],
-      ["Who leads in 2026", `The same two countries hold ${top2(2)}% of the top-10 total.`, () => countries(1)]
+      ["Who leads in 2026", `The same two countries hold ${top2(2)}% of the top-10 total.`, () => countries(1)],
+      ["Volume is not proof", "More papers and shifting centres of gravity tell us how much is being published. To see whether AI actually moves mathematics forward, we have to look at concrete results.", () => ""]
     ]},
     erdos: { src: ERDOS.real
         ? "Source: Erdős Problems database (erdosproblems.com, teorth/erdosproblems). " + (ERDOS.fromDb ? "Years come from the date of the last status change in the database for " + fmt(ERDOS.fromDb) + " problems changed after 31 Aug 2025, and are estimated from cited references for the rest" : "Solution years are estimated from cited references") + (ERDOS.undated ? "; " + fmt(ERDOS.undated) + " solved problems have no identifiable year and are not shown." : ".")
@@ -371,11 +373,18 @@
     ["Map boundaries (Natural Earth)", "https://www.naturalearthdata.com/"]
   ];
   const sustainabilitySourceMarkup = `<details class="sources"><summary>Sources</summary><span class="sources-panel">${sustainabilitySources.map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`).join("")}<span>Prompt counts by country are estimates, not provider data; only the top 10 traffic markets are mapped.</span></span></details>`;
-  STORIES.sustainability = { src:sustainabilitySourceMarkup, steps: STORIES.peer.steps.concat([
+  STORIES.sustainability = { src:sustainabilitySourceMarkup, steps: [
+    ["The hidden cost of acceleration", "A surge in AI-assisted papers means more manuscripts to referee and more compute to power the models behind them. How are peer review and energy infrastructure holding up?", () => ""]
+  ].concat(STORIES.peer.steps, [
     ["Data-centre electricity, year by year", "IEA’s global series rises from 269 TWh in 2020 to 485 TWh in 2025. Its Base Case estimates 560 TWh for 2026 and 945 TWh for 2030. The totals cover all data-centre workloads, not AI alone.", q => dataCentreEnergy(q)],
-    ...countryMapSteps
+    ...countryMapSteps,
+    ["Who benefits, and who is left behind?", "As AI reshapes how mathematics is written and powered, the next question is human: where is this research happening, and who is leading it?", () => ""]
   ]) };
-  STORIES.results = { src: STORIES.millennium.src + " " + STORIES.erdos.src, steps: STORIES.millennium.steps.concat(STORIES.erdos.steps) };
+  STORIES.results = { src: STORIES.millennium.src + " " + STORIES.erdos.src, steps: [
+    ["From paper counts to solved problems", "Measuring breakthroughs means looking beyond publication volume to the hardest open questions in mathematics—from the Millennium Prize Problems to the Erdős archive.", () => ""]
+  ].concat(STORIES.millennium.steps, STORIES.erdos.steps, [
+    ["The benchmark ahead", "AI has accelerated output and begun assisting with long-standing conjectures, yet the deepest problems still await proof. The story of AI in mathematics is only beginning.", () => ""]
+  ]) };
 
   /* hero curve */
   (function () {
