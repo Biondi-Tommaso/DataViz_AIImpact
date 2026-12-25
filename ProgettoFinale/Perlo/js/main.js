@@ -493,7 +493,206 @@
     });
   }, { rootMargin: "-45% 0px -45% 0px", threshold: 0 });
   document.querySelectorAll("main section").forEach(s => observer.observe(s));
-  window.addEventListener("scroll", requestUpdate, { passive: true });
-  window.addEventListener("resize", requestUpdate);
+
+  /* chart auto-completion on scroll */
+  function getSectionMetrics(item) {
+    const vh = window.innerHeight;
+    const rect = item.el.getBoundingClientRect();
+    const top = window.scrollY + rect.top;
+    const span = Math.max(1, rect.height - vh);
+    return { top, span };
+  }
+  function scrollYForT(item, t) {
+    const { top, span } = getSectionMetrics(item);
+    const N = item.story.steps.length;
+    const p = 0.31 + (t / (N - 0.001)) * 0.50;
+    return top + p * span;
+  }
+  function tForScrollY(item, scrollY) {
+    const { top, span } = getSectionMetrics(item);
+    const N = item.story.steps.length;
+    const p = clamp((scrollY - top) / span);
+    return clamp((p - 0.31) / 0.50) * (N - 0.001);
+  }
+
+  const chartSteps = [];
+  items.forEach((item, itemIdx) => {
+    item.story.steps.forEach(([, , draw], k) => {
+      const r0 = draw(0), r1 = draw(1);
+      const svg0 = Array.isArray(r0) ? r0[2] : r0;
+      const svg1 = Array.isArray(r1) ? r1[2] : r1;
+      if (!svg1) return;
+      chartSteps.push({
+        id: `${itemIdx}:${k}`,
+        item,
+        k,
+        animated: svg0 !== svg1,
+        completed: false
+      });
+    });
+  });
+
+  const getStartY = step => scrollYForT(step.item, step.k + 0.005);
+  const getEndY = step => scrollYForT(step.item, step.k + 0.78);
+
+  let isLocked = false;
+  let activeStep = null;
+  let lockScrollY = window.scrollY;
+  let lockRaf = 0;
+  let lastScrollY = window.scrollY;
+  let isNavigating = false;
+  let navTargetY = 0;
+  let navTimer = 0;
+
+  chartSteps.forEach(step => {
+    if (lastScrollY >= getEndY(step) - 2) step.completed = true;
+  });
+
+  function instantScrollTo(y) {
+    window.scrollTo({ top: y, behavior: "instant" });
+  }
+
+  function releaseLock() {
+    if (lockRaf) {
+      cancelAnimationFrame(lockRaf);
+      lockRaf = 0;
+    }
+    isLocked = false;
+    activeStep = null;
+    document.documentElement.style.scrollBehavior = "";
+  }
+
+  function startAutoComplete(step, initialY) {
+    if (flat.matches) return;
+    releaseLock();
+    isLocked = true;
+    activeStep = step;
+    document.documentElement.style.scrollBehavior = "auto";
+
+    const startY = getStartY(step);
+    const endY = getEndY(step);
+    const clampedY = Math.max(startY, Math.min(initialY, startY + (endY - startY) * 0.12));
+    const fromT = Math.max(step.k + 0.005, Math.min(tForScrollY(step.item, clampedY), step.k + 0.12));
+    const toT = step.k + 0.78;
+    const baseDuration = step.animated ? 1200 : 380;
+    const remainingRatio = clamp((toT - fromT) / (0.78 - 0.005));
+    const duration = Math.max(240, baseDuration * remainingRatio);
+
+    lockScrollY = scrollYForT(step.item, fromT);
+    instantScrollTo(lockScrollY);
+    update();
+
+    const startTime = performance.now();
+    function frame(now) {
+      if (!isLocked || activeStep !== step) return;
+      const u = clamp((now - startTime) / duration);
+      const shaped = 0.7 * u + 0.3 * ease(u);
+      const curT = lerp(fromT, toT, shaped);
+      lockScrollY = scrollYForT(step.item, curT);
+      instantScrollTo(lockScrollY);
+      update();
+
+      if (u < 1) {
+        lockRaf = requestAnimationFrame(frame);
+      } else {
+        step.completed = true;
+        lastScrollY = lockScrollY;
+        releaseLock();
+      }
+    }
+    lockRaf = requestAnimationFrame(frame);
+  }
+
+  const SCROLL_KEYS = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "]);
+  window.addEventListener("wheel", e => {
+    if (isLocked) { e.preventDefault(); return; }
+    if (isNavigating) { isNavigating = false; clearTimeout(navTimer); }
+  }, { passive: false });
+  window.addEventListener("touchmove", e => {
+    if (isLocked) { e.preventDefault(); return; }
+    if (isNavigating) { isNavigating = false; clearTimeout(navTimer); }
+  }, { passive: false });
+  window.addEventListener("keydown", e => {
+    if (isLocked && SCROLL_KEYS.has(e.key)) e.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener("click", e => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const href = link.getAttribute("href");
+    if (!href || href === "#") return;
+    const target = document.querySelector(href);
+    if (!target) return;
+
+    releaseLock();
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const destY = Math.min(Math.max(0, window.scrollY + target.getBoundingClientRect().top), maxScroll);
+    chartSteps.forEach(step => {
+      step.completed = getEndY(step) <= destY + 2;
+    });
+    isNavigating = true;
+    navTargetY = destY;
+    lastScrollY = destY;
+    clearTimeout(navTimer);
+    navTimer = setTimeout(() => {
+      isNavigating = false;
+      lastScrollY = window.scrollY;
+    }, 1500);
+  });
+
+  function onScroll() {
+    if (flat.matches) {
+      lastScrollY = window.scrollY;
+      requestUpdate();
+      return;
+    }
+    if (isLocked) {
+      if (Math.abs(window.scrollY - lockScrollY) > 1) {
+        instantScrollTo(lockScrollY);
+      }
+      requestUpdate();
+      return;
+    }
+    const curY = window.scrollY;
+    if (isNavigating) {
+      lastScrollY = curY;
+      if (Math.abs(curY - navTargetY) <= 3) {
+        isNavigating = false;
+        clearTimeout(navTimer);
+      }
+      requestUpdate();
+      return;
+    }
+
+    if (curY < lastScrollY) {
+      chartSteps.forEach(step => {
+        if (curY < getStartY(step) - 30) step.completed = false;
+      });
+      lastScrollY = curY;
+      requestUpdate();
+      return;
+    }
+
+    if (curY > lastScrollY) {
+      const nextStep = chartSteps.find(step =>
+        !step.completed &&
+        curY >= getStartY(step) &&
+        lastScrollY < getEndY(step)
+      );
+      if (nextStep) {
+        startAutoComplete(nextStep, curY);
+        return;
+      }
+    }
+
+    lastScrollY = curY;
+    requestUpdate();
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", () => {
+    if (!isLocked) lastScrollY = window.scrollY;
+    requestUpdate();
+  });
   update();
 })();
