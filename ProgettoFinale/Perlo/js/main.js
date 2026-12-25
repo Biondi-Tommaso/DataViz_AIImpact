@@ -461,16 +461,16 @@
       const still = flat.matches;
       const p = still ? 0 : clamp(-r.top / (r.height - vh));
       follow(item, clamp((vh * .5 - r.top) / vh));
-      const out = ease((p-.16)/.12) * (1 - ease((p-.86)/.12));
+      const out = ease((p-.04)/.08) * (1 - ease((p-.86)/.12));
       [[item.fig,item.dir],[item.copy,-item.dir]].forEach(([el,d]) => {
         el.style.transform = `translateX(${d*out*55}vw) scale(${1-out*.15})`;
         el.style.opacity = 1-out;
       });
       item.inner.style.visibility = out > .99 ? "hidden" : "";
-      const show = still ? 1 : ease((p-.24)/.08) * (1 - ease((p-.82)/.08));
+      const show = still ? 1 : ease((p-.09)/.06) * (1 - ease((p-.82)/.08));
       item.box.style.opacity = still ? "" : show;
       item.box.style.visibility = show > .01 ? "visible" : "hidden";
-      const N = item.story.steps.length, t = still ? N-.001 : clamp((p-.31)/.50) * (N-.001);
+      const N = item.story.steps.length, t = still ? N-.001 : clamp((p-.13)/.68) * (N-.001);
       const k = Math.floor(t), q = still ? 1 : clamp((t-k)/.75);
       let [title, text, draw] = item.story.steps[k];
       let res = draw(q), vb = "0 0 900 420";
@@ -516,14 +516,14 @@
   function scrollYForT(item, t) {
     const { top, span } = getSectionMetrics(item);
     const N = item.story.steps.length;
-    const p = 0.31 + (t / (N - 0.001)) * 0.50;
+    const p = 0.13 + (t / (N - 0.001)) * 0.68;
     return top + p * span;
   }
   function tForScrollY(item, scrollY) {
     const { top, span } = getSectionMetrics(item);
     const N = item.story.steps.length;
     const p = clamp((scrollY - top) / span);
-    return clamp((p - 0.31) / 0.50) * (N - 0.001);
+    return clamp((p - 0.13) / 0.68) * (N - 0.001);
   }
 
   const chartSteps = [];
