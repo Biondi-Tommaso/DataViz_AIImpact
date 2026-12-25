@@ -190,7 +190,7 @@
   }
   function chatgptTrafficMap() {
     const countryStats = new Map(Object.entries(countryPromptsPerDay).map(([name,count]) => [canonicalCountry(name),count]));
-    let svg = `<g transform="scale(.9 .84)"><text x="500" y="25" text-anchor="middle" font-weight="600">Estimated ChatGPT prompts/day · energy equivalent (MWh/day)</text>`;
+    let svg = `<g transform="translate(20 0) scale(.86)"><text x="500" y="25" text-anchor="middle" font-weight="600">Estimated ChatGPT prompts/day · energy equivalent (MWh/day)</text>`;
     (window.WORLD_COUNTRIES || []).forEach(([,name,path]) => {
       const prompts = countryStats.get(canonicalCountry(name));
       const energyMWh = prompts === undefined ? null : prompts*QUERY_ENERGY_WH/1000000;
@@ -359,7 +359,7 @@
   const countryMapSteps = [
     [
       "ChatGPT prompts by country · August 2025 estimate",
-      "Estimated from OpenAI’s reported global and U.S. prompt totals, then allocated by August 2025 ChatGPT.com traffic. Visits are only a proxy for prompts; app/API use is excluded and 46.6% is grouped as other countries. Energy uses an illustrative 0.34 Wh per prompt.",
+      "Estimated daily ChatGPT prompts and energy equivalent (0.34 Wh/prompt) across top-10 traffic markets.",
       () => chatgptTrafficMap()
     ]
   ];
@@ -372,7 +372,7 @@
     ["AI energy context (IEA)", "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary"],
     ["Map boundaries (Natural Earth)", "https://www.naturalearthdata.com/"]
   ];
-  const sustainabilitySourceMarkup = `<details class="sources"><summary>Sources</summary><span class="sources-panel">${sustainabilitySources.map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`).join("")}<span>Prompt counts by country are estimates, not provider data; only the top 10 traffic markets are mapped.</span></span></details>`;
+  const sustainabilitySourceMarkup = `<details class="sources"><summary>Sources</summary><span class="sources-panel">${sustainabilitySources.map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`).join("")}<span>Prompt counts by country are estimates, not provider data; only the top 10 traffic markets are mapped. Estimated from OpenAI’s reported global and U.S. prompt totals, then allocated by August 2025 ChatGPT.com traffic. Visits are only a proxy for prompts; app/API use is excluded and 46.6% is grouped as other countries. Energy uses an illustrative 0.34 Wh per prompt.</span></span></details>`;
   STORIES.sustainability = { src:sustainabilitySourceMarkup, steps: [
     ["The hidden cost of acceleration", "A surge in AI-assisted papers means more manuscripts to referee and more compute to power the models behind them. How are peer review and energy infrastructure holding up?", () => ""]
   ].concat(STORIES.peer.steps, [
