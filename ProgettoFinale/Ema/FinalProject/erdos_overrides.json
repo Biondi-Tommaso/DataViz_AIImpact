@@ -1,0 +1,66 @@
+{
+  "258": {
+    "year": 2026,
+    "note": "Confermato 2026: nota 'A short note on Erdős Problem #258' di Chojecki e GPT-5.4 Pro, datata 14 aprile 2026, che usa il teorema di Tao–Teräväinen [TaTe25] (2025). Sul sito la voce compare nella cronologia a partire da metà 2026. Attenzione: mathdb la segnala come 'claim solved, unverified', anche se esiste una formalizzazione Lean nel repo formal-conjectures di DeepMind"
+  },
+  "511": {
+    "year": 1961,
+    "note": "Risolto in senso negativo da Pommerenke [Po61] (1961): per ogni 0<d<4 e k≥1 esistono polinomi monici con almeno k componenti connesse di diametro ≥ d, quindi la risposta è NO a quasi tutte le domande di Erdős–Herzog–Piranian. Riscoperto in modo indipendente da Huang [Hu25] (2025), ignaro del lavoro precedente. Il forum del sito conferma che Bloom ha trovato [Po61] e che questo confuta il problema. Anno = prima soluzione (criterio come per il #784)."
+  },
+  "784": {
+    "year": 1982,
+    "note": "CORRETTO: fu Ruzsa [Ru82] a risolvere il problema nel 1982 — risposta negativa per C>1 (H_C(x)=x^{e^{1-C}+o(1)}) e lower bound x/log x per C=1 (completato dall'upper bound di Saias [Sa98], 1998). Weingartner [We25] ha solo raffinato: H_C(x) ≍ x^{e^{1-C}}/log x e stime più precise"
+  },
+  "297": {
+    "year": 2024,
+    "note": "Due soluzioni indipendenti nel 2024: Liu–Sawhney [LiSa24] (arXiv:2404.07113) è uscito PRIMA (inizio aprile 2024), poi Conlon et al. [CFHMPSV24] (arXiv:2404.16016, fine aprile). Steinerberger [St24] (marzo 2024) aveva solo un upper bound 2^{0.93N}, non la soluzione completa"
+  },
+  "116": {
+    "year": 2025,
+    "note": "La soluzione completa è di Krishnapur, Lundberg e Ramachandran [KLR25] (arXiv:2503.18270, 2025): il lower bound ≫ (log n)^{-1} risponde alla forma forte della domanda ((log n)^{-O(1)}). Attenzione: la forma debole (n^{-O(1)}) era già implicata da Pommerenke [Po61] (n^{-4}, 1961). L'anno 2025 vale per il problema nella sua forma completa."
+  },
+  "293": {
+    "year": 2026,
+    "note": "vDTa25b (log v(k) ≫ k², 2025) era solo un risultato intermedio. La soluzione è la dimostrazione di OpenAI (rilasciata a ottobre 2026, con centinaia di altre dimostrazioni; articolo su arXiv 2611.33241) che log log v(k) ≫ k: combaciando con l'upper bound noto v(k) ≤ k·c₀^{2^k}, stabilisce la crescita. Il sito (aggiornato 14 ott 2026) espone la dimostrazione a cura di Bloom e van Doorn. Nota: la data del 25 settembre 2026 riportata in precedenza non è stata confermata; l'anno 2026 è sicuro."
+  },
+  "353": {
+    "year": 2025,
+    "note": "CORRETTO: KoPr24 (2024) valeva solo per i quadrilateri ciclici. La soluzione completa è di Koizumi [Ko25] (arXiv:2501.01914, 2025): trapezio isoscele, triangolo isoscele e triangolo rettangolo di area 1"
+  },
+  "937": {
+    "year": 2023,
+    "note": "Soluzione di Bajpai, Bennett e Chan [BBC24]: infinite progressioni di 4 termini di numeri potenti coprimi (domanda principale), più il caso r=3 e il caso r≥4 sotto ABC. Il preprint è su arXiv dal 6 febbraio 2023 (arXiv:2302.03113); il 2024 è l'anno della rivista (Int. J. Number Theory). Anno = prima comparsa pubblica (stesso criterio degli altri problemi)."
+  },
+  "841": {
+    "year": null,
+    "note": "NON è la soluzione completa: Bui–Pratt–Zaharescu [BPZ24] (2024) risolvono la versione distributiva (t_n segue P(n) in densità) e danno stime, ma manca la stima puntuale: nella zona difficile resta il divario tra t_n ≫ (log log n)^{6/5} e t_n ≪ n^{1/2}. Da tenere aperto/escluso"
+  },
+  "92": {
+    "year": 2026,
+    "note": "Risolto nel 2026 per implicazione dalla confutazione del problema #90 (congettura delle distanze unitarie di Erdős), annunciata da OpenAI il 20 maggio 2026 con un modello interno; la dimostrazione è stata verificata da matematici esterni. La pagina del #92 riporta: 'The recent disproof of [90] also disproves this.' Il riferimento [JJMT24] (2024) dà solo il limite f(n) ≪ n^{4/11} e non è la soluzione."
+  },
+  "435": {
+    "year": 2024,
+    "note": "Confermato: Hwang e Song [HwSo24] (arXiv:2412.17882, 2024) per primi; indipendentemente Peake e Cambie nei commenti"
+  },
+  "518": {
+    "year": 2024,
+    "note": "Confermato: Pokrovskiy, Versteegen e Williams [PVW24] (arXiv:2409.03623, 2024), in senso affermativo"
+  },
+  "315": {
+    "year": 2025,
+    "note": "Confermato: Kamio [Ka25] (arXiv:2503.02317) e Li–Tang [LiTa25] (arXiv:2503.12277), entrambi marzo 2025. Curiosità: il sito segnala che la formulazione originale era stata fraintesa (sequenza di Sylvester) ed è stata corretta"
+  },
+  "443": {
+    "year": 2025,
+    "note": "Confermato: Hegyvári [He25] (arXiv:2503.24201) e Cambie (inedito)"
+  },
+  "958": {
+    "year": 2025,
+    "note": "Confermato: Clemen, Dumitrescu e Liu [CDL25] (arXiv:2505.04283), contrariamente alla congettura di Erdős esistono altre configurazioni"
+  },
+  "991": {
+    "year": null,
+    "note": "CORRETTO: il sito dice testualmente 'certainly solved, although it is unclear exactly who to attribute this to'. Il risultato qualitativo segue dalla potenziale classica; prima stima quantitativa: Brauchart [Br08] (n^{3/4}, 2008); poi Marzo–Mas 2021 (n^{2/3}) e un miglioramento inedito di Wolff. Meglio lasciare null o marcare 'classico/attribuzione incerta' che usare la data di aggiornamento"
+  }
+}
