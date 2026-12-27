@@ -208,18 +208,67 @@
       + `<rect x="630" y="452" width="24" height="14" rx="3" fill="#e8eaed"/><text x="662" y="464" text-anchor="start">Unmapped: other countries (${otherTrafficShare}%)</text></g>`;
     return svg;
   }
-  const MP = [["Poincaré conjecture","Solved by Perelman, 2002–2003"],["Riemann hypothesis","Open"],["P versus NP","Open"],["Navier–Stokes equations","Open"],["Yang–Mills mass gap","Open"],["Hodge conjecture","Open"],["Birch and Swinnerton-Dyer conjecture","Open"]];
+  const MP = [
+    ["Poincaré Conjecture","Solved by Perelman, 2002–2003; prize awarded in 2010","https://www.claymath.org/millennium/poincare-conjecture/"],
+    ["Riemann Hypothesis","Open","https://www.claymath.org/millennium/riemann-hypothesis/"],
+    ["P vs NP Problem","Open","https://www.claymath.org/millennium/p-vs-np/"],
+    ["Navier–Stokes Equation","Open","https://www.claymath.org/millennium/navier-stokes-equation/"],
+    ["Yang–Mills and the Mass Gap","Open","https://www.claymath.org/millennium/yang-mills-the-maths-gap/"],
+    ["Hodge Conjecture","Open","https://www.claymath.org/millennium/hodge-conjecture/"],
+    ["Birch and Swinnerton-Dyer Conjecture","Open","https://www.claymath.org/millennium/birch-and-swinnerton-dyer-conjecture/"]
+  ];
   function millennium(k, q) {
-    return MP.map(([n,t],i) => {
-      const o = k === 0 ? clamp(q*8-i) : 1, solved = i === 0, dim = k === 2 && solved ? .35 : 1, col = solved && k >= 1 ? "#2b8a3e" : RED, y = 10+i*55;
-      return `<g opacity="${(o*dim).toFixed(2)}"><rect x="150" y="${y}" width="6" height="38" fill="${col}"/>` + T(175,y+18,n,"start",INK).replace("<text ",'<text font-weight="600" ') + T(175,y+36,t,"start") + `</g>`;
+    const aiStages = {
+      3: { index:1, title:"Riemann Hypothesis", lines:["AI-assisted claims in 2026","Two Lean-formalized announcements","Human acceptance still pending"] },
+      4: { index:3, title:"Navier–Stokes Equation", lines:["AI-assisted claims in 2026","Two announced attempts","Neither claim is arbitrated"] },
+      5: { index:6, title:"Birch and Swinnerton-Dyer", lines:["AI-assisted Lean proof, Dec. 2026","Only the rank component","Full conjecture remains open"] },
+      6: { index:4, title:"Yang–Mills & Mass Gap", lines:["AI-assisted partial claim","Existence 4D theory announced","Mass gap remains open"] },
+      7: { index:5, title:"Hodge Conjecture", lines:["AI explored special cases","Some linked papers were withdrawn","Full conjecture remains open"] },
+      8: { index:2, title:"P vs NP Problem", lines:["AI-era claims focused on VP ≠ VNP","Independent verification is still needed","No complete P ≠ NP proof"] }
+    };
+    const list = MP.map(([n,t,link],i) => {
+      const o = k === 0 ? clamp(q*8-i) : 1, solved = i === 0;
+      const ai = aiStages[k] && aiStages[k].index === i;
+      const dim = k === 2 && solved ? .35 : 1;
+      const col = solved && k >= 1 ? "#2b8a3e" : ai ? "#d97706" : RED;
+      const y = 10+i*55;
+      return `<g opacity="${(o*dim).toFixed(2)}"><rect x="150" y="${y}" width="6" height="38" fill="${col}"/>`
+        + `<a href="${link}" target="_blank" rel="noopener">` + T(175,y+18,n,"start",INK).replace("<text ",'<text font-weight="600" style="text-decoration:underline" ')
+        + `</a>`
+        + T(175,y+36,t,"start") + `</g>`;
     }).join("");
+    const ai = aiStages[k];
+    if (!ai) return list;
+    const y = 10+ai.index*55;
+    const reveal = aiStages[k] ? ease(q) : 1;
+    const boxTop = Math.max(12, Math.min(292, y-48));
+    const boxBottom = Math.min(408, boxTop+116);
+    const body = ai.lines.map((line,i) =>
+      `<tspan x="602" dy="${i===0?22:17}" font-size="13" font-weight="${i===0?700:400}">${line}</tspan>`
+    ).join("");
+    const sourceLink = MP[ai.index][2];
+    return list + `<g opacity="${reveal.toFixed(2)}">`
+      + `<defs><marker id="ai-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#d97706"/></marker></defs>`
+      + `<path d="M${Math.min(520,450)} ${y+29} C548 ${y+29},548 ${boxTop+46},580 ${boxTop+46}" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#ai-arrow)"/>`
+      + `<rect x="590" y="${boxTop}" width="300" height="${boxBottom-boxTop}" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>`
+      + `<text x="602" y="${boxTop}" font-size="15" fill="#9a3412"><tspan x="602" dy="18" font-weight="700">AI WATCH • 2026</tspan>${body}<tspan x="602" dy="20" font-size="12" font-weight="700"><a href="${sourceLink}" target="_blank" rel="noopener" fill="#9a3412" style="text-decoration:underline">Official Clay source ↗</a></tspan></text>`
+      + `</g>`;
   }
+  const millenniumSourceMarkup = `<details class="sources"><summary>Sources</summary><span class="sources-panel">${MP.map(([name,,link]) => `<a href="${link}" target="_blank" rel="noopener">${name} — Clay Mathematics Institute</a>`).join("")}<span>Official problem status and the 2026 AI announcements shown in this section remain subject to independent verification.</span></span></details>`;
+  const erdosSourceMarkup = ERDOS.real
+    ? `<details class="sources"><summary>Sources</summary><span class="sources-panel"><a href="https://www.erdosproblems.com" target="_blank" rel="noopener">Erdős Problems database</a><a href="https://github.com/teorth/erdosproblems" target="_blank" rel="noopener">teorth/erdosproblems</a><span>${ERDOS.fromDb ? "Years come from the date of the last status change for " + fmt(ERDOS.fromDb) + " problems changed after 31 Aug 2025, and are estimated from cited references for the rest" : "Solution years are estimated from cited references"}${ERDOS.undated ? "; " + fmt(ERDOS.undated) + " solved problems have no identifiable year and are not shown." : "."}</span></span></details>`
+    : `<details class="sources"><summary>Sources</summary><span class="sources-panel"><span>Illustrative placeholder data; run fetch_total_works.py to load the real Erdős Problems database.</span></span></details>`;
   const STORIES = {
-    millennium: { src:"Source: Clay Mathematics Institute, Millennium Prize Problems.", steps:[
+    millennium: { src:millenniumSourceMarkup, steps:[
       ["Seven problems, one prize each", "In 2000 the Clay Mathematics Institute listed seven problems, each with a one-million-dollar prize.", q => millennium(0,q)],
-      ["One is solved", "Only the Poincaré conjecture has been solved, by Grigori Perelman, in work published in 2002–2003.", q => millennium(1,q)],
-      ["Six remain open", "Each one is a goal for the next generation of mathematicians and, perhaps, their tools.", q => millennium(2,q)]
+      ["One is solved", "The Poincaré Conjecture was solved by Grigori Perelman in 2002–2003; the Clay Prize was awarded in 2010, although Perelman declined it.", q => millennium(1,q)],
+      ["Six remain open", "Each one is a goal for the next generation of mathematicians and, perhaps, their AI-assisted tools.", q => millennium(2,q)],
+      ["AI watch: Riemann", "In 2026, AI-assisted work produced two Lean-formalized announcements. The claims still await general human acceptance.", q => millennium(3,q)],
+      ["AI watch: Navier–Stokes", "AI-assisted announcements appeared in September and November 2026. Neither claim has been arbitrated or generally accepted.", q => millennium(4,q)],
+      ["AI watch: Birch–Swinnerton-Dyer", "In December 2026, an AI-assisted Lean proof reportedly covered only the rank component of this problem; the complete conjecture remains open.", q => millennium(5,q)],
+      ["AI watch: Yang–Mills", "An AI-assisted 2026 claim addressed existence of a 4D quantum theory, but the mass-gap requirement remains unresolved.", q => millennium(6,q)],
+      ["AI watch: Hodge", "AI-assisted work in 2026 covered only special cases. Linked papers were also withdrawn, so the full Hodge Conjecture remains open.", q => millennium(7,q)],
+      ["AI watch: P vs NP", "AI-era claims focused on weaker results such as VP ≠ VNP. There is no complete, independently verified P ≠ NP proof.", q => millennium(8,q)]
     ]},
     peer: { src:"Source: OpenAlex, mathematics records also tagged AI. 2026 may still be indexing.", steps:[
       ["Two decades of steady growth", `From ${fmt(at(DATA.ai,2000))} works in 2000 to ${fmt(at(DATA.ai,2019))} in 2019.`, q => lines([["",DATA.ai,RED]],2000,2026,32000,2000+19*q,"")],
@@ -233,9 +282,7 @@
       ["Who leads in 2026", `The same two countries hold ${top2(2)}% of the top-10 total.`, () => countries(1)],
       ["Volume is not proof", "More papers and shifting centres of gravity tell us how much is being published. To see whether AI actually moves mathematics forward, we have to look at concrete results.", () => ""]
     ]},
-    erdos: { src: ERDOS.real
-        ? "Source: Erdős Problems database (erdosproblems.com, teorth/erdosproblems). " + (ERDOS.fromDb ? "Years come from the date of the last status change in the database for " + fmt(ERDOS.fromDb) + " problems changed after 31 Aug 2025, and are estimated from cited references for the rest" : "Solution years are estimated from cited references") + (ERDOS.undated ? "; " + fmt(ERDOS.undated) + " solved problems have no identifiable year and are not shown." : ".")
-        : "Illustrative placeholder data, not the real Erdős Problems database. Run fetch_total_works.py to create data/erdos_problems.js with the real problems.", steps:[
+    erdos: { src: erdosSourceMarkup, steps:[
       ["One dot per solved problem", `${fmt(ERDOS.problems.length)} problems recorded as solved between ${ERDOS.y0} and ${ERDOS.y1}, each stacked in the year it was solved. Hover over a dot to see which one.`, q => erdos(0,q)],
       ["Counting the dots", `The line follows the height of each column: problems solved per year. The busiest year is ${ERDOS.y0+ERDOS.pi}, with ${ERDOS.peak}.`, q => erdos(1,q)],
       ["The running average", `Total solved up to each year divided by the years elapsed since ${ERDOS.y0}: it reaches ${ERDOS.avg[ERDOS.n-1].toFixed(1)} per year by ${ERDOS.y1}.`, q => erdos(2,q)]
@@ -392,10 +439,13 @@
     ...countryMapSteps,
     ["Who benefits, and who is left behind?", "As AI reshapes how mathematics is written and powered, the next question is human: where is this research happening, and who is leading it?", () => ""]
   ] };
-  STORIES.results = { src: STORIES.millennium.src + " " + STORIES.erdos.src, steps: [
+  STORIES.results = { src:"", steps: [
     ["From paper counts to solved problems", "Measuring breakthroughs means looking beyond publication volume to the hardest open questions in mathematics—from the Millennium Prize Problems to the Erdős archive.", () => ""]
-  ].concat(STORIES.millennium.steps, STORIES.erdos.steps, [
-    ["The benchmark ahead", "AI has accelerated output and begun assisting with long-standing conjectures, yet the deepest problems still await proof. The story of AI in mathematics is only beginning.", () => ""]
+  ].concat(
+    STORIES.millennium.steps.map(step => [...step, millenniumSourceMarkup]),
+    STORIES.erdos.steps.map(step => [...step, erdosSourceMarkup]),
+    [
+    ["The benchmark ahead", "AI has accelerated output and begun assisting with long-standing conjectures, yet the deepest problems still await proof. The story of AI in mathematics is only beginning.", () => "", ""]
   ]) };
 
   /* hero curve */
@@ -484,7 +534,7 @@
       item.box.style.visibility = show > .01 ? "visible" : "hidden";
       const N = item.story.steps.length, t = still ? N-.001 : clamp((p-.13)/.68) * (N-.001);
       const k = Math.floor(t), q = still ? 1 : clamp((t-k)/.75);
-      let [title, text, draw] = item.story.steps[k];
+      let [title, text, draw, stepSource] = item.story.steps[k];
       let res = draw(q), vb = "0 0 900 420";
       if (Array.isArray(res)) [title, text, res, vb] = res;
       const stepFrac = t - k;
@@ -492,6 +542,7 @@
       const storyText = item.box.querySelector(".story-text");
       storyText.style.opacity = stepFade;
       item.box.querySelector("small").style.opacity = stepFade;
+      item.box.querySelector("small").innerHTML = stepSource || item.story.src;
       storyText.querySelector("h3").textContent = title;
       storyText.querySelector("p").textContent = text;
       const svg = item.box.querySelector("svg");
