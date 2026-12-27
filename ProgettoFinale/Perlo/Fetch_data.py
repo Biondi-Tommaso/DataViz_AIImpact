@@ -1,6 +1,7 @@
 """Scarica i dati usati da index.html e li salva in data/ come file .js (letti con <script>):
-  1. data/total_works.js     -> numero totale di lavori OpenAlex per anno (tutti i campi)
-  2. data/erdos_problems.js  -> problemi di Erdős risolti, con anno (stimato) di risoluzione
+  1. data/total_works.js       -> numero totale di lavori OpenAlex per anno (tutti i campi)
+  2. data/erdos_problems.js    -> problemi di Erdős risolti, con anno (stimato) di risoluzione
+  3. data/math_peer_reviews.js -> paper di matematica (field 26) e peer review per anno
 Uso:  python fetch_total_works.py        (opzionale: OPENALEX_API_KEY, OPENALEX_MAILTO)
 Per la parte Erdős serve PyYAML:  pip install pyyaml
 Ogni parte è indipendente: se una fallisce, l'altra viene comunque scritta."""
@@ -35,6 +36,25 @@ def fetch_total_works():
     out.parent.mkdir(exist_ok=True)
     out.write_text("window.TOTAL_WORKS=" + json.dumps(rows) + ";\n")
     print("Scritto", out, "-", len(rows), "anni")
+
+
+def fetch_math_peer_reviews():
+    def query_by_year(extra_filter=""):
+        flt = "topics.field.id:26,publication_year:2000-2026" + (f",{extra_filter}" if extra_filter else "")
+        params = {"filter": flt, "group_by": "publication_year", "per_page": 200,
+                  "mailto": os.getenv("OPENALEX_MAILTO", "")}
+        if os.getenv("OPENALEX_API_KEY"):
+            params["api_key"] = os.environ["OPENALEX_API_KEY"]
+        url = "https://api.openalex.org/works?" + urllib.parse.urlencode({k: v for k, v in params.items() if v})
+        groups = json.loads(get_text(url))["group_by"]
+        return sorted([int(g["key"]), g["count"]] for g in groups)
+
+    papers = query_by_year()
+    reviews = query_by_year("type:peer-review")
+    out = DATA / "math_peer_reviews.js"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text("window.MATH_PEER_REVIEWS=" + json.dumps({"papers": papers, "reviews": reviews}) + ";\n")
+    print("Scritto", out, "-", len(papers), "anni paper,", len(reviews), "anni peer review")
 
 
 # ---------------------------------------------------------------- 2. Problemi di Erdős
@@ -160,7 +180,7 @@ def fetch_erdos():
 
 if __name__ == "__main__":
     errors = []
-    for step in (fetch_erdos, fetch_total_works):
+    for step in (fetch_erdos, fetch_total_works, fetch_math_peer_reviews):
         try:
             step()
         except Exception as error:

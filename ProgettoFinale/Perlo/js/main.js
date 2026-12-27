@@ -373,13 +373,25 @@
     ["Map boundaries (Natural Earth)", "https://www.naturalearthdata.com/"]
   ];
   const sustainabilitySourceMarkup = `<details class="sources"><summary>Sources</summary><span class="sources-panel">${sustainabilitySources.map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`).join("")}<span>Prompt counts by country are estimates, not provider data; only the top 10 traffic markets are mapped. Estimated from OpenAI’s reported global and U.S. prompt totals, then allocated by August 2025 ChatGPT.com traffic. Visits are only a proxy for prompts; app/API use is excluded and 46.6% is grouped as other countries. Energy uses an illustrative 0.34 Wh per prompt.</span></span></details>`;
+  function mathPapersVsReviews(q) {
+    const m = window.MATH_PEER_REVIEWS;
+    if (!m || !m.papers || !m.reviews) return "";
+    const max = Math.ceil(Math.max(...m.papers.map(d => d[1])) / 50000) * 50000;
+    const legend =
+      `<circle cx="95" cy="24" r="5" fill="${RED}"/>` + T(106, 29, "Published papers (Math, id:26)", "start", RED) +
+      `<circle cx="345" cy="24" r="5" fill="${INK}"/>` + T(356, 29, "Peer reviews (Math, id:26)", "start", INK);
+    return legend + lines([
+      ["Published papers", m.papers, RED],
+      ["Peer reviews", m.reviews, INK]
+    ], 2000, 2026, max, 2000 + 26 * q, "");
+  }
   STORIES.sustainability = { src:sustainabilitySourceMarkup, steps: [
-    ["The hidden cost of acceleration", "A surge in AI-assisted papers means more manuscripts to referee and more compute to power the models behind them. How are peer review and energy infrastructure holding up?", () => ""]
-  ].concat(STORIES.peer.steps, [
+    ["The hidden cost of acceleration", "A surge in AI-assisted papers means more manuscripts to referee and more compute to power the models behind them. How are peer review and energy infrastructure holding up?", () => ""],
+    ["Publications surge, peer review lags behind", "Mathematics papers (OpenAlex field 26) surged to 485,852 in 2026, while recorded peer reviews stayed flat at 2,474—showing that peer review did not experience the same boom.", q => mathPapersVsReviews(q)],
     ["Data-centre electricity, year by year", "IEA’s global series rises from 269 TWh in 2020 to 485 TWh in 2025. Its Base Case estimates 560 TWh for 2026 and 945 TWh for 2030. The totals cover all data-centre workloads, not AI alone.", q => dataCentreEnergy(q)],
     ...countryMapSteps,
     ["Who benefits, and who is left behind?", "As AI reshapes how mathematics is written and powered, the next question is human: where is this research happening, and who is leading it?", () => ""]
-  ]) };
+  ] };
   STORIES.results = { src: STORIES.millennium.src + " " + STORIES.erdos.src, steps: [
     ["From paper counts to solved problems", "Measuring breakthroughs means looking beyond publication volume to the hardest open questions in mathematics—from the Millennium Prize Problems to the Erdős archive.", () => ""]
   ].concat(STORIES.millennium.steps, STORIES.erdos.steps, [
