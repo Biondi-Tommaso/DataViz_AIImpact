@@ -1,6 +1,7 @@
 """Scarica i dati usati da index.html e li salva in data/ come file .js (letti con <script>):
   1. data/total_works.js       -> numero totale di lavori OpenAlex per anno (tutti i campi)
-  2. data/erdos_problems.js    -> problemi di Erdős risolti, con anno (stimato) di risoluzione
+  2. data/erdos_problems.js    -> problemi di Erdős risolti, con anno di risoluzione
+                                  (anni dal dataset di Tom Cunningham, + tue correzioni; ripiego: stima dalle pagine)
                                   (+ file di controllo data/erdos_check.csv e data/erdos_check_anni.csv)
   3. data/math_peer_reviews.js -> paper di matematica (field 26) e peer review per anno
 Uso:  python fetch_total_works.py        (opzionale: OPENALEX_API_KEY, OPENALEX_MAILTO)
@@ -65,6 +66,11 @@ ERDOS_SOLVED = {"proved", "disproved", "solved"}
 ERDOS_BASELINE = "2025-08-31"                     # data dell'importazione iniziale del database
 ERDOS_BULK_MAX = 5                                # una data condivisa da più problemi è un aggiornamento di massa, non una soluzione
 ERDOS_CHECK_YEARS = (2024, 2025)                 # anni per cui scrivere il file di controllo data/erdos_check_anni.csv
+# Anni di risoluzione già ricostruiti e rivisti a mano da Tom Cunningham (github.com/tecunningham/ai-discovery-data).
+# Il file "years" contiene già le sue correzioni (il file "overrides" ne è il registro, con motivazione).
+CUN_BASE = "https://raw.githubusercontent.com/tecunningham/ai-discovery-data/main/problems/math-erdos/"
+CUN_YEARS = "erdos-solution-years.csv"
+CUN_OVERRIDES = "erdos-solution-year-overrides.csv"
 ERDOS_WORKERS = 8                                  # pagine scaricate in parallelo
 ERDOS_CACHE = DATA / "erdos_cache.json"            # {numero: anno|null}, evita di rileggere le pagine
 ERDOS_OVERRIDES = DATA / "erdos_overrides.json"    # correzioni manuali: {"728": {"year": 2025, "title": "..."}}; "exclude": true toglie il problema dal grafico
@@ -151,6 +157,36 @@ def estimated_years(numbers):
     return {n: cache.get(n) for n in numbers}
 
 
+def load_cunningham():
+    """Scarica i due CSV (con copia locale in data/) e restituisce {numero: {year, basis, reference, note}}.
+    Se il download fallisce usa la copia locale, se esiste."""
+    import csv, io
+    texts = {}
+    for name in (CUN_YEARS, CUN_OVERRIDES):
+        local = DATA / name
+        try:
+            texts[name] = get_text(CUN_BASE + name)
+            DATA.mkdir(exist_ok=True)
+            local.write_text(texts[name], encoding="utf-8")
+        except RuntimeError as error:
+            if not local.exists():
+                raise RuntimeError(f"Non riesco a scaricare {name} e non c'è una copia locale: {error}") from error
+            print(f"  attenzione: uso la copia locale di {name} ({error})")
+            texts[name] = local.read_text(encoding="utf-8")
+    data = {}
+    for row in csv.DictReader(io.StringIO(texts[CUN_YEARS])):
+        year = row["solution_year"].strip()
+        data[row["problem"].strip()] = {"year": int(year) if year else None, "basis": row["basis"],
+                                        "reference": row["reference"], "note": ""}
+    for row in csv.DictReader(io.StringIO(texts[CUN_OVERRIDES])):
+        n = row["problem"].strip()
+        if n in data:
+            data[n]["note"] = row["note"]
+            if data[n]["year"] is None and row["solution_year"].strip():   # per sicurezza: il file years dovrebbe già contenerlo
+                data[n]["year"] = int(row["solution_year"])
+    return data
+
+
 def fetch_erdos():
     try:
         import yaml
@@ -188,7 +224,13 @@ def fetch_erdos():
     bulk = sum(1 for _, _, u in solved if u and u > ERDOS_BASELINE and dates[u] > ERDOS_BULK_MAX)
     print(f"{len(recent)} problemi con data di aggiornamento isolata (ripiego); {bulk} ignorati perché in date di massa.")
 
-    needed = [n for n, _, _ in solved if not overrides.get(n, {}).get("year")]
+    cun = load_cunningham()
+    missing = [n for n, _, _ in solved if n not in cun]
+    dated = sum(1 for n, _, _ in solved if cun.get(n, {}).get("year"))
+    print(f"Dataset Cunningham: {len(cun)} problemi, {dated} datati tra quelli risolti oggi; "
+          f"{len(missing)} problemi risolti non sono nel dataset (li stimo dalle pagine).")
+
+    needed = [n for n, _, _ in solved if not overrides.get(n, {}).get("year") and n not in cun]
     print(f"Stimo l'anno di risoluzione da {len(needed)} pagine (poi in cache)…")
     guessed = estimated_years(needed)
 
@@ -197,13 +239,22 @@ def fetch_erdos():
     for number, entry, updated in solved:
         override = overrides.get(number, {})
         curated = override.get("year")
-        year = int(curated) if curated else (guessed.get(number) or recent.get(number))
+        extra = {}
+        if curated:
+            year, source = int(curated), "curated"
+        elif number in cun:
+            # dataset rivisto: se lì il problema è senza anno, resta senza anno (non uso stime meno controllate)
+            year, source = cun[number]["year"], "estimated"
+            extra = {"basis": cun[number]["basis"], "reference": cun[number]["reference"]}
+        else:
+            year = guessed.get(number) or recent.get(number)
+            source = "estimated" if guessed.get(number) else "database"
         if year is None:
             undated += 1
             continue
         problems.append({"number": int(number), "title": override.get("title") or f"Erdős Problem #{number}",
                          "year": year, "tags": [str(t) for t in (entry.get("tags") or [])],
-                         "source": "curated" if curated else ("estimated" if guessed.get(number) else "database")})
+                         "source": source, **extra})
     for p_ in problems:
         if p_["source"] == "database":
             n = str(p_["number"])
@@ -229,6 +280,8 @@ def fetch_erdos():
             return "(anno inserito a mano)"
         if p_["source"] == "database":
             return "(data di aggiornamento del database)"
+        if p_.get("basis"):
+            return f"(dataset Cunningham: {p_['basis']} · {p_['reference']})"
         try:
             return find_solution_evidence(page_text(get_text(ERDOS_PAGE.format(number=n))))[1] or ""
         except RuntimeError:
@@ -248,7 +301,8 @@ def fetch_erdos():
     if not problems:
         raise RuntimeError("Nessun problema risolto trovato: il formato del database potrebbe essere cambiato.")
     problems.sort(key=lambda p: (p["year"], p["number"]))
-    payload = {"metadata": {"source": "teorth/erdosproblems + erdosproblems.com", "undated": undated},
+    payload = {"metadata": {"source": "teorth/erdosproblems + erdosproblems.com; years: tecunningham/ai-discovery-data",
+                            "undated": undated},
                "problems": problems}
     out = DATA / "erdos_problems.js"
     out.parent.mkdir(exist_ok=True)

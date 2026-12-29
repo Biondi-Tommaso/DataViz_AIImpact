@@ -106,7 +106,7 @@
       list.forEach((p,j) => {
         const o = clamp(fr*list.length-j)*dop; if (o <= .01) return;
         const tip = esc(p.title || "Erdős Problem #"+p.number) + ((p.tags||[]).length ? " · "+esc(p.tags.join(" · ")) : "")
-          + " · " + (p.source === "estimated" ? "Solved around " : "Solved in ") + p.year;
+          + " · " + esc(erdosWhen(p));
         s += `<circle cx="${EX(i).toFixed(1)}" cy="${(380-(j+.5)*E_STEP).toFixed(1)}" r="${E_R.toFixed(2)}" fill="${ENODE}" opacity="${o.toFixed(2)}"><title>${tip}</title></circle>`;
       });
     });
@@ -124,10 +124,14 @@
         const op = k === 2 ? hold : 1;
         s += lab(EX(i24)-12, EY(c[i24])+4, `${E.y0+i24}: ${c[i24]} · ${E.y0+i25}: ${c[i25]}`, "end", op);
       }
-      if (k >= 3 && n-1 > i25) s += lab(EX(n-1)-12, EY(c[n-1])-14, `${E.y1}: likely undercounted`, "end", k === 3 ? hold : 1);
+      if (k >= 3 && n-1 > i25) s += lab(EX(n-1)-12, EY(c[n-1])-14, `${E.y1}: ${c[n-1]} · likely undercounted`, "end", k === 3 ? hold : 1);
     }
     return s + "</g>";
   }
+  const ERDOS_BASIS = { solving_citation: r => "paper " + r, review: r => "reviewed · " + r, ai_wiki: r => "AI contributions wiki · " + r };
+  const erdosWhen = p => p.basis
+    ? `Solved in ${p.year} (${(ERDOS_BASIS[p.basis] || (() => p.basis))(p.reference || "")})`
+    : (p.source === "estimated" ? "Solved around " : "Solved in ") + p.year;
   const eN = y => { const i = y-ERDOS.y0; return i >= 0 && i < ERDOS.n ? ERDOS.counts[i] : "—"; };
 
   const QUERY_ENERGY_WH = 0.34;
@@ -278,12 +282,12 @@
       + `</g>`;
   }
   const millenniumSourceMarkup = `<details class="sources"><summary>Sources</summary><span class="sources-panel">${MP.map(([name,,link]) => `<a href="${link}" target="_blank" rel="noopener">${name} — Clay Mathematics Institute</a>`).join("")}<span>Official problem status and the 2026 AI announcements shown in this section remain subject to independent verification.</span></span></details>`;
-  const ERDOS_NOTE = "Years are the first public appearance of a solution, estimated from the references on each problem’s page and checked by hand for about 15 problems. "
+  const ERDOS_NOTE = "Each year is the publication year of the work that resolved the problem, from Tom Cunningham’s reviewed dataset or, for recent AI-assisted results, from the AI contributions wiki. "
     + (ERDOS.real ? "Problems without an identifiable year (" + fmt(ERDOS.undated) + ") are not shown, so " + ERDOS.y1 + " is likely undercounted. " : "")
     + "The data show when problems were solved, not why.";
   const erdosSourceMarkup = ERDOS.real
-    ? `<span class="erdos-note">${ERDOS_NOTE}</span><details class="sources"><summary>Sources</summary><span class="sources-panel"><a href="https://www.erdosproblems.com" target="_blank" rel="noopener">Erdős Problems database</a><a href="https://github.com/teorth/erdosproblems" target="_blank" rel="noopener">teorth/erdosproblems</a></span></details>`
-    : `<span class="erdos-note">Illustrative placeholder data, not the real Erdős Problems database: run fetch_total_works.py to load it. ${ERDOS_NOTE}</span>`;
+    ? `<span class="erdos-note">${ERDOS_NOTE}</span><details class="sources"><summary>Sources</summary><span class="sources-panel"><a href="https://www.erdosproblems.com" target="_blank" rel="noopener">Erdős Problems database</a><a href="https://github.com/teorth/erdosproblems" target="_blank" rel="noopener">teorth/erdosproblems</a><a href="https://github.com/tecunningham/ai-discovery-data/tree/main/problems/math-erdos" target="_blank" rel="noopener">Solution years — Tom Cunningham, ai-discovery-data</a><a href="https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems" target="_blank" rel="noopener">AI contributions to Erdős problems (wiki)</a></span></details>`
+    : `<span class="erdos-note">Illustrative placeholder data, not the real Erdős Problems database: run the data script to load it. ${ERDOS_NOTE}</span>`;
   const STORIES = {
     millennium: { src:millenniumSourceMarkup, steps:[
       ["Seven problems, one prize each", "In 2000 the Clay Mathematics Institute listed seven problems, each with a one-million-dollar prize.", q => millennium(0,q)],
