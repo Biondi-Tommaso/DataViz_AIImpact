@@ -4,7 +4,7 @@
   await Promise.all(
     slots.map(async (slot) => {
       const url = slot.getAttribute("data-include");
-      const res = await fetch(url);
+      const res = await fetch(url, { cache: "no-cache" });
       if (!res.ok) throw new Error(`Failed to load ${url}: ${res.status}`);
       slot.outerHTML = await res.text();
     })

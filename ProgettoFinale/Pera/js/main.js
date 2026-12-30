@@ -15,10 +15,13 @@
   const at = (d,y) => d.find(q=>q[0]===y)[1];
 
   /* generic line chart */
-  function lines(series, x0, x1, max, until, unit) {
-    const X = v => 70+(v-x0)/(x1-x0)*780, Y = v => 380-v/max*340;
+  function lines(series, x0, x1, max, until, unit, chartTop = 40) {
+    const X = v => 70+(v-x0)/(x1-x0)*780, Y = v => 380-v/max*(380-chartTop);
     let s = "";
-    for (let i=0;i<=4;i++) { const v=max*i/4; s += `<path d="M70 ${Y(v)}H850" stroke="#8883"/>` + T(60,Y(v)+5,fmt(v)+unit,"end"); }
+    for (let i=0;i<=4;i++) {
+      const v=max*i/4, y=Y(v), labelY=i===0 ? y-10 : y+5;
+      s += `<path d="M70 ${y}H850" stroke="#8883"/>` + T(60,labelY,fmt(v)+unit,"end");
+    }
     s += T(70,410,x0) + T(850,410,x1) + T(460,410,Math.round((x0+x1)/2));
     series.forEach(([name,d,col]) => {
       const pts = d.filter(q => q[0] <= Math.floor(until));
@@ -34,10 +37,10 @@
     });
     return s;
   }
-  function countries(t) {
+  function countries(t, reveal = 1) {
     const max = Math.max(...DATA.geo.map(g => Math.max(g[1],g[2])));
     return DATA.geo.map(([n,a,b],i) => {
-      const v = Math.round(a+(b-a)*t), y = 10+i*40, w = v/max*580;
+      const v = Math.round((a+(b-a)*t)*reveal), y = 10+i*40, w = v/max*580;
       return T(190,y+20,n,"end") + `<rect x="200" y="${y}" width="${w}" height="28" fill="${i<2?RED:GREY}"/>` + T(210+w,y+20,fmt(v),"start");
     }).join("");
   }
@@ -224,10 +227,8 @@
       const intensity = prompts === undefined ? 0 : Math.sqrt(prompts/maxCountryPromptsPerDay);
       const fill = prompts === undefined ? "#e8eaed"
         : `rgb(${Math.round(255-76*intensity)},${Math.round(239-189*intensity)},${Math.round(227-173*intensity)})`;
-      const tooltip = prompts === undefined
-        ? `${name} — no separate country estimate in the published top-10 traffic data; this does not mean zero prompts.`
-        : `${name} — estimated ${fmt(Math.round(prompts))} ChatGPT prompts/day; about ${energyMWh.toFixed(1)} MWh/day at 0.34 Wh/prompt. Scenario, not measured country usage.`;
-      svg += `<path class="country${prompts===undefined?"":" has-data"}" d="${path}" fill="${fill}" tabindex="0" role="img"><title>${esc(tooltip)}</title></path>`;
+      const consumption = energyMWh === null ? "No estimate" : `${energyMWh.toFixed(1)} MWh/day`;
+      svg += `<path class="country${prompts===undefined?"":" has-data"}" d="${path}" fill="${fill}" tabindex="0" role="img" aria-label="${esc(name)} · ${esc(consumption)}" aria-describedby="country-map-tooltip" data-tooltip="${esc(name)} · ${esc(consumption)}"></path>`;
     });
     svg += `<defs><linearGradient id="energy-scale" x1="0" x2="1"><stop offset="0" stop-color="#ffefe3"/><stop offset="1" stop-color="#b33236"/></linearGradient></defs>`
       + `<rect x="300" y="452" width="220" height="14" rx="3" fill="url(#energy-scale)"/>`
@@ -262,7 +263,7 @@
       return `<g opacity="${(o*dim).toFixed(2)}"><rect x="150" y="${y}" width="6" height="38" fill="${col}"/>`
         + `<a href="${link}" target="_blank" rel="noopener">` + T(175,y+18,n,"start",INK).replace("<text ",'<text font-weight="600" style="text-decoration:underline" ')
         + `</a>`
-        + T(175,y+36,t,"start") + `</g>`;
+        + T(175,y+42,t,"start").replace("<text ",'<text font-size="13" ') + `</g>`;
     }).join("");
     const ai = aiStages[k];
     if (!ai) return list;
@@ -273,21 +274,33 @@
     const body = ai.lines.map((line,i) =>
       `<tspan x="602" dy="${i===0?22:17}" font-size="13" font-weight="${i===0?700:400}">${line}</tspan>`
     ).join("");
-    const sourceLink = MP[ai.index][2];
     return list + `<g opacity="${reveal.toFixed(2)}">`
       + `<defs><marker id="ai-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#d97706"/></marker></defs>`
       + `<path d="M${Math.min(520,450)} ${y+29} C548 ${y+29},548 ${boxTop+46},580 ${boxTop+46}" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#ai-arrow)"/>`
       + `<rect x="590" y="${boxTop}" width="300" height="${boxBottom-boxTop}" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>`
-      + `<text x="602" y="${boxTop}" font-size="15" fill="#9a3412"><tspan x="602" dy="18" font-weight="700">AI WATCH • 2026</tspan>${body}<tspan x="602" dy="20" font-size="12" font-weight="700"><a href="${sourceLink}" target="_blank" rel="noopener" fill="#9a3412" style="text-decoration:underline">Official Clay source ↗</a></tspan></text>`
+      + `<text x="602" y="${boxTop}" font-size="15" fill="#9a3412"><tspan x="602" dy="18" font-weight="700">AI WATCH • 2026</tspan>${body}</text>`
       + `</g>`;
   }
-  const millenniumSourceMarkup = `<details class="sources"><summary>Sources</summary><span class="sources-panel">${MP.map(([name,,link]) => `<a href="${link}" target="_blank" rel="noopener">${name} — Clay Mathematics Institute</a>`).join("")}<span>Official problem status and the 2026 AI announcements shown in this section remain subject to independent verification.</span></span></details>`;
+  const sourcePopup = (links, note = "") => links.length
+    ? `<details class="sources"><summary>Sources</summary><span class="sources-panel">${links.map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`).join("")}${note ? `<span>${note}</span>` : ""}</span></details>`
+    : "";
+  const openAlexSources = [
+    ["OpenAlex — works", "https://openalex.org/works"],
+    ["OpenAlex API documentation", "https://docs.openalex.org/api-entities/works"]
+  ];
+  const millenniumSourceMarkup = sourcePopup(
+    MP.map(([name,,link]) => [`${name} — Clay Mathematics Institute`, link]),
+    "Status of 2026 AI announcements has not been independently verified."
+  );
   const ERDOS_NOTE = "Each year is the publication year of the work that resolved the problem, from Tom Cunningham’s reviewed dataset or, for recent AI-assisted results, from the AI contributions wiki. "
     + (ERDOS.real ? "Problems without an identifiable year (" + fmt(ERDOS.undated) + ") are not shown, so " + ERDOS.y1 + " is likely undercounted. " : "")
     + "The data show when problems were solved, not why.";
-  const erdosSourceMarkup = ERDOS.real
-    ? `<span class="erdos-note">${ERDOS_NOTE}</span><details class="sources"><summary>Sources</summary><span class="sources-panel"><a href="https://www.erdosproblems.com" target="_blank" rel="noopener">Erdős Problems database</a><a href="https://github.com/teorth/erdosproblems" target="_blank" rel="noopener">teorth/erdosproblems</a><a href="https://github.com/tecunningham/ai-discovery-data/tree/main/problems/math-erdos" target="_blank" rel="noopener">Solution years — Tom Cunningham, ai-discovery-data</a><a href="https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems" target="_blank" rel="noopener">AI contributions to Erdős problems (wiki)</a></span></details>`
-    : `<span class="erdos-note">Illustrative placeholder data, not the real Erdős Problems database: run the data script to load it. ${ERDOS_NOTE}</span>`;
+  const erdosSourceMarkup = sourcePopup([
+    ["Erdős Problems database", "https://www.erdosproblems.com"],
+    ["teorth/erdosproblems", "https://github.com/teorth/erdosproblems"],
+    ["Solution years — Tom Cunningham, ai-discovery-data", "https://github.com/tecunningham/ai-discovery-data/tree/main/problems/math-erdos"],
+    ["AI contributions to Erdős problems", "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems"]
+  ], ERDOS.real ? ERDOS_NOTE : "Illustrative placeholder data, not the live Erdős Problems database.");
   const STORIES = {
     millennium: { src:millenniumSourceMarkup, steps:[
       ["Seven problems, one prize each", "In 2000 the Clay Mathematics Institute listed seven problems, each with a one-million-dollar prize.", q => millennium(0,q)],
@@ -300,14 +313,14 @@
       ["AI watch: Hodge", "AI-assisted work in 2026 covered only special cases. Linked papers were also withdrawn, so the full Hodge Conjecture remains open.", q => millennium(7,q)],
       ["AI watch: P vs NP", "AI-era claims focused on weaker results such as VP ≠ VNP. There is no complete, independently verified P ≠ NP proof.", q => millennium(8,q)]
     ]},
-    peer: { src:"Source: OpenAlex, mathematics records also tagged AI. 2026 may still be indexing.", steps:[
+    peer: { src:sourcePopup(openAlexSources, "Mathematics works also tagged AI; 2026 records may still be indexing."), steps:[
       ["Two decades of steady growth", `From ${fmt(at(DATA.ai,2000))} works in 2000 to ${fmt(at(DATA.ai,2019))} in 2019.`, q => lines([["",DATA.ai,RED]],2000,2026,32000,2000+19*q,"")],
       ["Then the curve bends", `${fmt(at(DATA.ai,2025))} works in 2025, ${fmt(at(DATA.ai,2026))} in 2026.`, q => lines([["",DATA.ai,RED]],2000,2026,32000,2019+7*q,"")],
       ["Has review kept up?", `Peer-reviewed share: ${at(DATA.peer,2019)}% in 2019, ${at(DATA.peer,2026)}% in 2026. Recent papers may still be under review.`, q => lines([["",DATA.peer,INK]],2019,2026,100,2019+7*q,"%")]
     ]},
-    social: { src:"Source: OpenAlex, author countries, mathematics records also tagged AI.", steps:[
+    social: { src:sourcePopup(openAlexSources, "Country of an author affiliation, not necessarily where the research was conducted."), steps:[
       ["A shifting global map", "Scientific leadership in AI and mathematics is not static. Comparing author affiliations from 2019 to 2026 shows how quickly the balance of research output is moving.", () => ""],
-      ["Where research came from in 2019", `The first two countries held ${top2(1)}% of the top-10 total.`, () => countries(0)],
+      ["Where research came from in 2019", `The first two countries held ${top2(1)}% of the top-10 total.`, q => countries(0, q)],
       ["The map shifts", "Follow each country from 2019 to 2026.", q => countries(q)],
       ["Who leads in 2026", `The same two countries hold ${top2(2)}% of the top-10 total.`, () => countries(1)],
       ["Volume is not proof", "More papers and shifting centres of gravity tell us how much is being published. To see whether AI actually moves mathematics forward, we have to look at concrete results.", () => ""]
@@ -358,7 +371,10 @@
   const pdot = (y,v,m,col,op,r) => `<circle cx="${BX(y)}" cy="${BY(v,m)}" r="${r||7}" fill="${col}" opacity="${op}"/>`;
   function axes(m) {
     let s = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="${INK}"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="${RED}"/></marker><clipPath id="pc"><rect x="60" y="20" width="940" height="490"/></clipPath></defs>`;
-    for (let i=0;i<=4;i++) { const y = BY(m*i/4, m); s += `<path d="M80 ${y}H950" stroke="#8883"/><text x="70" y="${y+5}" text-anchor="end">${short(m*i/4)}</text>`; }
+    for (let i=0;i<=4;i++) {
+      const y = BY(m*i/4, m), labelY = i===0 ? y-10 : y+5;
+      s += `<path d="M80 ${y}H950" stroke="#8883"/><text x="70" y="${labelY}" text-anchor="end">${short(m*i/4)}</text>`;
+    }
     for (let yr=2000; yr<=2025; yr+=5) s += `<text x="${BX(yr)}" y="532" text-anchor="middle">${yr}</text>`;
     return s + `<path d="M80 500H950" stroke="#888"/>`;
   }
@@ -430,49 +446,57 @@
     return [title, text, axes(m) + `<g clip-path="url(#pc)">${g}</g>`];
   }
 
-  STORIES.breakthrough = { src:"Source: OpenAlex. Mathematics = topics.field.id:26. Models are fitted on 2000–2026.", steps:[
+  STORIES.breakthrough = { src:sourcePopup(openAlexSources, "Mathematics works tagged with AI; trend lines are fitted to the annual counts."), steps:[
     ["A steady climb, then 2026", "Scientific publishing has been growing across all disciplines for years, mathematics included. Then came 2026—a sudden boom confirming that AI had reached a true breakthrough.", () => ""]
   ].concat([0,1,2,3,4,5].map(k => ["", "", q => { const [t,x,svg] = bigDraw(k,q); return [t,x,svg,"0 0 1000 560"]; }]), [
     ["But is this pace sustainable?", "More papers to review, more computing power to run. Can we keep up, and at what cost?", () => ""]
   ]) };
-  const countryMapSteps = [
-    [
-      "ChatGPT prompts by country · August 2025 estimate",
-      "Estimated daily ChatGPT prompts and energy equivalent (0.34 Wh/prompt) across top-10 traffic markets.",
-      () => chatgptTrafficMap()
-    ]
-  ];
   const sustainabilitySources = [
     ["OpenAI prompt totals (via Axios/TechCrunch)", "https://techcrunch.com/2025/07/21/chatgpt-users-send-2-5-billion-prompts-a-day/"],
     ["Similarweb traffic analysis", "https://aisearch.similarweb.com/blog/most-used-ai/"],
     ["Country traffic estimates (Visual Capitalist)", "https://www.visualcapitalist.com/top-countries-driving-chatgpt-traffic-in-2025/"],
     ["Energy per prompt (Sam Altman)", "https://blog.samaltman.com/the-gentle-singularity"],
-    ["Data-centre electricity (IEA)", "https://www.iea.org/data-and-statistics/charts/electricity-consumption-by-data-centres-2020-2035"],
-    ["AI energy context (IEA)", "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary"],
     ["Map boundaries (Natural Earth)", "https://www.naturalearthdata.com/"]
   ];
-  const sustainabilitySourceMarkup = `<details class="sources"><summary>Sources</summary><span class="sources-panel">${sustainabilitySources.map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`).join("")}<span>Prompt counts by country are estimates, not provider data; only the top 10 traffic markets are mapped. Estimated from OpenAI’s reported global and U.S. prompt totals, then allocated by August 2025 ChatGPT.com traffic. Visits are only a proxy for prompts; app/API use is excluded and 46.6% is grouped as other countries. Energy uses an illustrative 0.34 Wh per prompt.</span></span></details>`;
+  const mapSourceMarkup = sourcePopup(sustainabilitySources, "Country prompt counts are estimates, not provider data. Traffic is a proxy for prompts; app/API use is excluded, and only the top 10 traffic markets are mapped. Energy uses an illustrative 0.34 Wh per prompt.");
+  const electricitySourceMarkup = sourcePopup([
+    ["IEA — Electricity consumption by data centres", "https://www.iea.org/data-and-statistics/charts/electricity-consumption-by-data-centres-2020-2035"],
+    ["IEA — Key questions on energy and AI", "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary"]
+  ], "Global data-centre electricity includes non-AI workloads.");
+  const publicationSourceMarkup = sourcePopup(openAlexSources, "Mathematics works (field 26) and peer-review records; 2026 may still be incomplete.");
+  const countryMapSteps = [
+    [
+      "ChatGPT prompts by country · August 2025 estimate",
+      "Estimated daily ChatGPT prompts and energy equivalent (0.34 Wh/prompt) across top-10 traffic markets.",
+      () => chatgptTrafficMap(),
+      mapSourceMarkup
+    ]
+  ];
   function mathPapersVsReviews(q) {
     const m = window.MATH_PEER_REVIEWS;
     if (!m || !m.papers || !m.reviews) return "";
     const max = Math.ceil(Math.max(...m.papers.map(d => d[1])) / 50000) * 50000;
     const legend =
-      `<circle cx="95" cy="24" r="5" fill="${RED}"/>` + T(106, 29, "Published papers (Math, id:26)", "start", RED) +
-      `<circle cx="345" cy="24" r="5" fill="${INK}"/>` + T(356, 29, "Peer reviews (Math, id:26)", "start", INK);
+      `<circle cx="95" cy="20" r="5" fill="${RED}"/>` + T(108, 25, "Mathematics papers (field 26)", "start", RED) +
+      `<circle cx="95" cy="62" r="5" fill="${INK}"/>` + T(108, 67, "Peer-review records", "start", INK);
     return legend + lines([
       ["Published papers", m.papers, RED],
       ["Peer reviews", m.reviews, INK]
-    ], 2000, 2026, max, 2000 + 26 * q, "");
+    ], 2000, 2026, max, 2000 + 26 * q, "", 84);
   }
-  STORIES.sustainability = { src:sustainabilitySourceMarkup, steps: [
-    ["The hidden cost of acceleration", "A surge in AI-assisted papers means more manuscripts to referee and more compute to power the models behind them. How are peer review and energy infrastructure holding up?", () => ""],
-    ["Publications surge, peer review lags behind", "Mathematics papers (OpenAlex field 26) surged to 485,852 in 2026, while recorded peer reviews stayed flat at 2,474—showing that peer review did not experience the same boom.", q => mathPapersVsReviews(q)],
-    ["Data-centre electricity, year by year", "IEA’s global series rises from 269 TWh in 2020 to 485 TWh in 2025. Its Base Case estimates 560 TWh for 2026 and 945 TWh for 2030. The totals cover all data-centre workloads, not AI alone.", q => dataCentreEnergy(q)],
+  STORIES.sustainability = { src:publicationSourceMarkup, steps: [
+    ["The hidden cost of acceleration", "A surge in AI-assisted papers means more manuscripts to referee and more compute to power the models behind them. How are peer review and energy infrastructure holding up?", () => "", publicationSourceMarkup],
+    ["Publications surge, peer review lags behind", "Mathematics papers (OpenAlex field 26) surged to 485,852 in 2026, while recorded peer reviews stayed flat at 2,474—showing that peer review did not experience the same boom.", q => mathPapersVsReviews(q), publicationSourceMarkup],
+    ["Data-centre electricity, year by year", "IEA’s global series rises from 269 TWh in 2020 to 485 TWh in 2025. Its Base Case estimates 560 TWh for 2026 and 945 TWh for 2030. The totals cover all data-centre workloads, not AI alone.", q => dataCentreEnergy(q), electricitySourceMarkup],
     ...countryMapSteps,
-    ["Who benefits, and who is left behind?", "As AI reshapes how mathematics is written and powered, the next question is human: where is this research happening, and who is leading it?", () => ""]
+    ["Who benefits, and who is left behind?", "As AI reshapes how mathematics is written and powered, the next question is human: where is this research happening, and who is leading it?", () => "", sourcePopup(openAlexSources, "Publication and affiliation data do not measure access or individual benefit.")]
   ] };
+  const resultsIntroSources = sourcePopup([
+    ["Clay Mathematics Institute — Millennium Prize Problems", "https://www.claymath.org/millennium-problems/"],
+    ["Erdős Problems database", "https://www.erdosproblems.com"]
+  ]);
   STORIES.results = { src:"", steps: [
-    ["From paper counts to solved problems", "Measuring breakthroughs means looking beyond publication volume to the hardest open questions in mathematics—from the Millennium Prize Problems to the Erdős archive.", () => ""]
+    ["From paper counts to solved problems", "Measuring breakthroughs means looking beyond publication volume to the hardest open questions in mathematics—from the Millennium Prize Problems to the Erdős archive.", () => "", resultsIntroSources]
   ].concat(
     STORIES.millennium.steps.map(step => [...step, millenniumSourceMarkup]),
     STORIES.erdos.steps.map(step => [...step, erdosSourceMarkup]),
@@ -490,16 +514,71 @@
     const dot = document.querySelector(".curve .dot"), label = document.querySelector(".curve .peak");
     dot.style.top = "calc(" + top + "% - 6px)";
     label.style.top = "calc(" + top + "% - 14px)";
-    label.innerHTML = fmt(v) + " works in " + year + "<br>mathematics tagged AI, OpenAlex";
+    label.innerHTML = fmt(v) + " works in " + year + "<br>mathematics tagged AI";
   })();
 
   /* scrollytelling sections: only those with data-story */
+  const countryMapTooltip = document.createElement("div");
+  countryMapTooltip.className = "map-tooltip";
+  countryMapTooltip.id = "country-map-tooltip";
+  countryMapTooltip.setAttribute("role", "tooltip");
+  countryMapTooltip.hidden = true;
+  document.body.appendChild(countryMapTooltip);
+  let countryTooltipPinned = false;
+  const getCountryPath = target => target instanceof Element ? target.closest("path.country[data-tooltip]") : null;
+  function showCountryTooltip(path, x, y) {
+    countryMapTooltip.textContent = path.dataset.tooltip;
+    countryMapTooltip.hidden = false;
+    countryMapTooltip.style.left = "0px";
+    countryMapTooltip.style.top = "0px";
+    const rect = countryMapTooltip.getBoundingClientRect();
+    countryMapTooltip.style.left = Math.max(8, Math.min(x + 12, window.innerWidth - rect.width - 8)) + "px";
+    countryMapTooltip.style.top = Math.max(8, Math.min(y + 12, window.innerHeight - rect.height - 8)) + "px";
+  }
+  window.addEventListener("scroll", () => {
+    countryTooltipPinned = false;
+    countryMapTooltip.hidden = true;
+  }, { passive: true });
+
   const items = Array.from(document.querySelectorAll(".slide[data-story]")).map((el,i) => {
     const story = STORIES[el.dataset.story];
     const stage = document.createElement("div"); stage.className = "stage";
     while (el.firstChild) stage.appendChild(el.firstChild);
     const box = document.createElement("div"); box.className = "story";
     box.innerHTML = `<div class="story-text"><h3></h3><p></p></div><svg viewBox="0 0 900 420" role="img"></svg><small>${story.src}</small>`;
+    const svg = box.querySelector("svg");
+    svg.addEventListener("pointerover", e => {
+      const path = getCountryPath(e.target);
+      if (!path) return;
+      countryTooltipPinned = false;
+      showCountryTooltip(path, e.clientX, e.clientY);
+    });
+    svg.addEventListener("pointermove", e => {
+      if (countryMapTooltip.hidden || countryTooltipPinned) return;
+      const path = getCountryPath(e.target);
+      if (path) showCountryTooltip(path, e.clientX, e.clientY);
+    });
+    svg.addEventListener("pointerout", e => {
+      if (!getCountryPath(e.target) || getCountryPath(e.relatedTarget) || countryTooltipPinned) return;
+      countryMapTooltip.hidden = true;
+    });
+    svg.addEventListener("focusin", e => {
+      const path = getCountryPath(e.target);
+      if (!path) return;
+      const rect = path.getBoundingClientRect();
+      showCountryTooltip(path, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    });
+    svg.addEventListener("focusout", e => {
+      if (!getCountryPath(e.target) || getCountryPath(e.relatedTarget)) return;
+      countryMapTooltip.hidden = true;
+    });
+    svg.addEventListener("click", e => {
+      const path = getCountryPath(e.target);
+      if (!path) return;
+      const rect = path.getBoundingClientRect();
+      countryTooltipPinned = true;
+      showCountryTooltip(path, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    });
     stage.appendChild(box); el.appendChild(stage); el.classList.add("scrolly");
     el.style.setProperty("--h", (240 + story.steps.length*80) + "vh");
     return { el, story, box, seed:1.7+i*2.31, img:el.querySelector(".color-image"),
@@ -574,7 +653,9 @@
       const storyText = item.box.querySelector(".story-text");
       storyText.style.opacity = stepFade;
       item.box.querySelector("small").style.opacity = stepFade;
-      item.box.querySelector("small").innerHTML = stepSource || item.story.src;
+      const sourceEl = item.box.querySelector("small");
+      const sourceMarkup = stepSource || item.story.src;
+      if (sourceEl.innerHTML !== sourceMarkup) sourceEl.innerHTML = sourceMarkup;
       storyText.querySelector("h3").textContent = title;
       storyText.querySelector("p").textContent = text;
       const svg = item.box.querySelector("svg");
@@ -723,16 +804,30 @@
   }, { passive: false });
 
   document.addEventListener("click", e => {
-    const link = e.target.closest('a[href^="#"]');
+    const clickedElement = e.target instanceof Element ? e.target : null;
+    if (!clickedElement || !clickedElement.closest("path.country[data-tooltip]")) {
+      countryTooltipPinned = false;
+      countryMapTooltip.hidden = true;
+    }
+    const clickedSource = clickedElement && clickedElement.closest(".sources");
+    const clickedPanel = clickedElement && clickedElement.closest(".sources-panel");
+    const clickedSummary = clickedElement && clickedElement.closest(".sources summary");
+    document.querySelectorAll(".sources[open]").forEach(source => {
+      if (source !== clickedSource || (clickedSource && !clickedPanel && !clickedSummary)) {
+        source.open = false;
+      }
+    });
+
+    const link = clickedElement && clickedElement.closest('a[href^="#"]');
     if (!link) return;
     const href = link.getAttribute("href");
     if (!href || href === "#") return;
-    const target = document.querySelector(href);
-    if (!target) return;
+    const anchorTarget = document.querySelector(href);
+    if (!anchorTarget) return;
 
     releaseLock();
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    const destY = Math.min(Math.max(0, window.scrollY + target.getBoundingClientRect().top), maxScroll);
+    const destY = Math.min(Math.max(0, window.scrollY + anchorTarget.getBoundingClientRect().top), maxScroll);
     chartSteps.forEach(step => {
       step.completed = getEndY(step) <= destY + 2;
     });
@@ -744,6 +839,15 @@
       isNavigating = false;
       lastScrollY = window.scrollY;
     }, 1500);
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    countryTooltipPinned = false;
+    countryMapTooltip.hidden = true;
+    document.querySelectorAll(".sources[open]").forEach(source => {
+      source.open = false;
+    });
   });
 
   function onScroll() {
