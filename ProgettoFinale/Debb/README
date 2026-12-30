@@ -1,6 +1,0 @@
-# MathImpact — modifiche finali del 30 dicembre 2026
-
-- **Mobile e grafici:** grafici scrollytelling più ampi sui telefoni e spaziatura degli assi corretta per evitare sovrapposizioni; introduzione di Concrete Results adattata agli schermi piccoli.
-- **Fonti:** controlli Sources uniformi, con apertura al passaggio del mouse o al clic e chiusura cliccando fuori o premendo Esc.
-- **Heatmap Sustainability:** popup compatti nello stile del sito, con paese e consumo stimato in MWh/giorno; disponibili con puntatore, tocco e tastiera.
-- **Sezione 3:** il grafico “Where research came from in 2019” anima le barre da zero; “The map shifts” interpola i valori dal 2019 al 2026.
