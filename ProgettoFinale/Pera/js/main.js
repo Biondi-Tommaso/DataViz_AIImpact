@@ -28,7 +28,9 @@
       const end = nx ? [last[0]+f, last[1]+(nx[1]-last[1])*f] : last;
       s += `<polyline fill="none" stroke="${col}" stroke-width="4" points="${pts.concat([end]).map(q=>X(q[0])+","+Y(q[1])).join(" ")}"/>`;
       s += `<circle cx="${X(end[0])}" cy="${Y(end[1])}" r="6" fill="${col}"/>`;
-      s += T(X(end[0])-8,Y(end[1])-14,fmt(last[1])+unit,"end",col);
+      const prev = pts.length > 1 ? pts[pts.length-2] : null;
+      const dy = prev && end[1] < prev[1] ? 24 : -14;
+      s += T(X(end[0])-8,Y(end[1])+dy,fmt(last[1])+unit,"end",col);
     });
     return s;
   }
@@ -68,42 +70,69 @@
   document.getElementById("erdos-peak").textContent = fmt(ERDOS.peak);
   document.getElementById("erdos-peak-label").textContent = "Most solved in one year (" + (ERDOS.y0+ERDOS.pi) + ")";
 
-  function erdosLine(vals, u, col, dash) {
-    const last = Math.min(vals.length-1, Math.floor(u)), f = u-last;
-    const pts = vals.slice(0,last+1).map((v,i) => [EX(i), EY(v)]);
-    if (last < vals.length-1 && f > 0) pts.push([EX(last+f), EY(vals[last]+(vals[last+1]-vals[last])*f)]);
-    const [ex,ey] = pts[pts.length-1];
-    return `<polyline fill="none" stroke="${col}" stroke-width="${dash?3:4}" stroke-linejoin="round" ${dash?'stroke-dasharray="9 7"':""} points="${pts.map(p => p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6" fill="${col}"/>`;
+  const yi = y => Math.max(0, Math.min(ERDOS.n-1, y-ERDOS.y0));
+  const E_COLW = 780/ERDOS.n;
+  // polilinea da "from" (intero) a "to" (continuo), con interpolazione sull'ultimo tratto
+  function erdosPath(vals, from, to, col, dash) {
+    if (to <= from) return "";
+    const pts = [[EX(from), EY(vals[from])]], last = Math.floor(to), f = to-last;
+    for (let i=from+1; i<=last; i++) pts.push([EX(i), EY(vals[i])]);
+    if (f > 0 && last < vals.length-1) pts.push([EX(last+f), EY(vals[last]+(vals[last+1]-vals[last])*f)]);
+    return `<polyline fill="none" stroke="${col}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" ${dash?'stroke-dasharray="3 9"':""} points="${pts.map(p => p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}"/>`;
   }
+  function erdosAt(vals, u) {
+    const i = Math.min(vals.length-1, Math.floor(u)), f = u-i, nx = vals[Math.min(vals.length-1, i+1)];
+    return [EX(u), EY(vals[i]+(nx-vals[i])*f)];
+  }
+  /* Tappe: 0 punti · 1 il lungo ritmo · 2 il picco · 3 la novità · 4 chiusura (il grafico svanisce).
+     Nelle tappe 1-3 la linea si traccia nella prima parte della tappa e poi SI FERMA: la nota resta in primo piano. */
   function erdos(k, q) {
-    const E = ERDOS, e = ease(q), lastAvg = E.avg[E.n-1];
-    let s = "";
+    const E = ERDOS, n = E.n, c = E.counts, i22 = yi(2022), i24 = yi(2024), i25 = yi(2025);
+    const e = ease(clamp(q/.8)), hold = ease(clamp((q-.7)/.3));
+    let s = `<g opacity="${(k === 4 ? 1-ease(clamp((q-.1)/.5)) : 1).toFixed(2)}">`;
     for (let i=0;i<=4;i++) { const v = E.ymax*i/4, y = EY(v); s += `<path d="M70 ${y}H850" stroke="#8883"/>` + T(60,y+5,fmt(v),"end"); }
     s += `<path d="M70 380H850" stroke="#888"/>`;
-    for (let i=0;i<E.n;i++) if ((E.y0+i)%10 === 0) s += T(EX(i),410,E.y0+i);
-    [["One solved problem",ENODE],["Solved per year",RED],["Running average",INK]].forEach(([name,col],i) => {
-      if (i <= k) s += `<circle cx="${80+i*200}" cy="20" r="6" fill="${col}"/>` + T(92+i*200,25,name,"start");
+    for (let i=0;i<n;i++) if ((E.y0+i)%10 === 0) s += T(EX(i),410,E.y0+i);
+    [["One solved problem",ENODE],["Solved per year",RED]].forEach(([name,col],i) => {
+      if (i <= Math.min(k,1)) s += `<circle cx="${80+i*270}" cy="20" r="6" fill="${col}"/>` + T(92+i*270,25,name,"start");
     });
-    const up = k === 0 ? E.n*e : E.n, dop = k === 0 ? 1 : k === 1 ? 1-.6*e : .4;
+    // fascia evidenziata sul periodo della nota
+    const band = (a,b) => `<rect x="${70+a*E_COLW}" y="40" width="${(b-a+1)*E_COLW}" height="340" fill="${RED}" opacity="${(.1*hold).toFixed(3)}"/>`;
+    if (k === 1) s += band(0, i22); else if (k === 2) s += band(i24, i25); else if (k === 3) s += band(n-1, n-1);
+    // un punto per problema, impilato nella colonna dell'anno
+    const up = k === 0 ? n*ease(q) : n, dop = k === 0 ? 1 : k === 1 ? 1-.65*ease(clamp(q/.4)) : .35;
     E.by.forEach((list,i) => {
       const fr = clamp(up-i); if (!fr) return;
       list.forEach((p,j) => {
         const o = clamp(fr*list.length-j)*dop; if (o <= .01) return;
-        const tip = esc(p.title || "Erdős Problem #"+p.number) + ((p.tags||[]).length ? " · "+esc(p.tags.join(" · ")) : "") + " · " + (p.source === "estimated" ? "Solved around " : "Solved in ") + p.year;
+        const tip = esc(p.title || "Erdős Problem #"+p.number) + ((p.tags||[]).length ? " · "+esc(p.tags.join(" · ")) : "")
+          + " · " + esc(erdosWhen(p));
         s += `<circle cx="${EX(i).toFixed(1)}" cy="${(380-(j+.5)*E_STEP).toFixed(1)}" r="${E_R.toFixed(2)}" fill="${ENODE}" opacity="${o.toFixed(2)}"><title>${tip}</title></circle>`;
       });
     });
+    // linea rossa: tre tratti, uno per nota; l'ultimo (anno in corso) è punteggiato perché probabilmente incompleto
     if (k >= 1) {
-      s += erdosLine(E.counts, (E.n-1)*(k === 1 ? e : 1), RED, 0);
-      const op = k === 1 ? clamp((q-.8)/.2) : 1, px = EX(E.pi), py = EY(E.peak);
-      s += `<g opacity="${op}">` + T(px > 600 ? px-10 : px+10, py-10, `Peak: ${E.peak} in ${E.y0+E.pi}`, px > 600 ? "end" : "start", RED).replace("<text ", '<text font-weight="600" ') + `</g>`;
+      const u = k === 1 ? i22*e : k === 2 ? i22+(i25-i22)*e : k === 3 ? i25+(n-1-i25)*e : n-1;
+      s += erdosPath(c, 0, Math.min(u,i25), RED, 0) + erdosPath(c, i25, u, RED, 1);
+      const [ex,ey] = erdosAt(c, u); s += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6" fill="${RED}"/>`;
+      const lab = (x,y,txt,anchor,op) => `<g opacity="${op.toFixed(2)}">` + T(x,y,txt,anchor,RED).replace("<text ", '<text font-weight="600" ') + `</g>`;
+      if (k === 1) {
+        const head = c.slice(0,i22+1), pm = Math.max(...head), pj = head.indexOf(pm), left = EX(pj) > 520;
+        s += lab(left ? EX(pj)-10 : EX(pj)+10, EY(pm)-12, `Busiest year up to ${E.y0+i22}: ${pm} (${E.y0+pj})`, left ? "end" : "start", hold);
+      }
+      if (k >= 2) {
+        const op = k === 2 ? hold : 1;
+        s += lab(EX(i24)-12, EY(c[i24])+4, `${E.y0+i24}: ${c[i24]} · ${E.y0+i25}: ${c[i25]}`, "end", op);
+      }
+      if (k >= 3 && n-1 > i25) s += lab(EX(n-1)-12, EY(c[n-1])-14, `${E.y1}: ${c[n-1]} · likely undercounted`, "end", k === 3 ? hold : 1);
     }
-    if (k >= 2) {
-      s += erdosLine(E.avg, (E.n-1)*(k === 2 ? e : 1), INK, 1);
-      s += `<g opacity="${k === 2 ? clamp((q-.8)/.2) : 1}">` + T(846, EY(lastAvg)-16, `≈ ${lastAvg.toFixed(1)} per year`, "end", INK).replace("<text ", '<text font-weight="600" ') + `</g>`;
-    }
-    return s;
+    return s + "</g>";
   }
+  const ERDOS_BASIS = { solving_citation: r => "paper " + r, review: r => "reviewed · " + r, ai_wiki: r => "AI contributions wiki · " + r };
+  const erdosWhen = p => p.basis
+    ? `Solved in ${p.year} (${(ERDOS_BASIS[p.basis] || (() => p.basis))(p.reference || "")})`
+    : (p.source === "estimated" ? "Solved around " : "Solved in ") + p.year;
+  const eN = y => { const i = y-ERDOS.y0; return i >= 0 && i < ERDOS.n ? ERDOS.counts[i] : "—"; };
 
   const QUERY_ENERGY_WH = 0.34;
   const CHATGPT_TRAFFIC = window.CHATGPT_TRAFFIC;
@@ -188,7 +217,7 @@
   }
   function chatgptTrafficMap() {
     const countryStats = new Map(Object.entries(countryPromptsPerDay).map(([name,count]) => [canonicalCountry(name),count]));
-    let svg = `<g transform="scale(.9 .84)"><text x="500" y="25" text-anchor="middle" font-weight="600">Estimated ChatGPT prompts/day · energy equivalent (MWh/day)</text>`;
+    let svg = `<g transform="translate(20 0) scale(.86)"><text x="500" y="25" text-anchor="middle" font-weight="600">Estimated ChatGPT prompts/day · energy equivalent (MWh/day)</text>`;
     (window.WORLD_COUNTRIES || []).forEach(([,name,path]) => {
       const prompts = countryStats.get(canonicalCountry(name));
       const energyMWh = prompts === undefined ? null : prompts*QUERY_ENERGY_WH/1000000;
@@ -206,18 +235,70 @@
       + `<rect x="630" y="452" width="24" height="14" rx="3" fill="#e8eaed"/><text x="662" y="464" text-anchor="start">Unmapped: other countries (${otherTrafficShare}%)</text></g>`;
     return svg;
   }
-  const MP = [["Poincaré conjecture","Solved by Perelman, 2002–2003"],["Riemann hypothesis","Open"],["P versus NP","Open"],["Navier–Stokes equations","Open"],["Yang–Mills mass gap","Open"],["Hodge conjecture","Open"],["Birch and Swinnerton-Dyer conjecture","Open"]];
+  const MP = [
+    ["Poincaré Conjecture","Solved by Perelman, 2002–2003; prize awarded in 2010","https://www.claymath.org/millennium/poincare-conjecture/"],
+    ["Riemann Hypothesis","Open","https://www.claymath.org/millennium/riemann-hypothesis/"],
+    ["P vs NP Problem","Open","https://www.claymath.org/millennium/p-vs-np/"],
+    ["Navier–Stokes Equation","Open","https://www.claymath.org/millennium/navier-stokes-equation/"],
+    ["Yang–Mills and the Mass Gap","Open","https://www.claymath.org/millennium/yang-mills-the-maths-gap/"],
+    ["Hodge Conjecture","Open","https://www.claymath.org/millennium/hodge-conjecture/"],
+    ["Birch and Swinnerton-Dyer Conjecture","Open","https://www.claymath.org/millennium/birch-and-swinnerton-dyer-conjecture/"]
+  ];
   function millennium(k, q) {
-    return MP.map(([n,t],i) => {
-      const o = k === 0 ? clamp(q*8-i) : 1, solved = i === 0, dim = k === 2 && solved ? .35 : 1, col = solved && k >= 1 ? "#2b8a3e" : RED, y = 10+i*55;
-      return `<g opacity="${(o*dim).toFixed(2)}"><rect x="150" y="${y}" width="6" height="38" fill="${col}"/>` + T(175,y+18,n,"start",INK).replace("<text ",'<text font-weight="600" ') + T(175,y+36,t,"start") + `</g>`;
+    const aiStages = {
+      3: { index:1, title:"Riemann Hypothesis", lines:["AI-assisted claims in 2026","Two Lean-formalized announcements","Human acceptance still pending"] },
+      4: { index:3, title:"Navier–Stokes Equation", lines:["AI-assisted claims in 2026","Two announced attempts","Neither claim is arbitrated"] },
+      5: { index:6, title:"Birch and Swinnerton-Dyer", lines:["AI-assisted Lean proof, Dec. 2026","Only the rank component","Full conjecture remains open"] },
+      6: { index:4, title:"Yang–Mills & Mass Gap", lines:["AI-assisted partial claim","Existence 4D theory announced","Mass gap remains open"] },
+      7: { index:5, title:"Hodge Conjecture", lines:["AI explored special cases","Some linked papers were withdrawn","Full conjecture remains open"] },
+      8: { index:2, title:"P vs NP Problem", lines:["AI-era claims focused on VP ≠ VNP","Independent verification is still needed","No complete P ≠ NP proof"] }
+    };
+    const list = MP.map(([n,t,link],i) => {
+      const o = k === 0 ? clamp(q*8-i) : 1, solved = i === 0;
+      const ai = aiStages[k] && aiStages[k].index === i;
+      const dim = k === 2 && solved ? .35 : 1;
+      const col = solved && k >= 1 ? "#2b8a3e" : ai ? "#d97706" : RED;
+      const y = 10+i*55;
+      return `<g opacity="${(o*dim).toFixed(2)}"><rect x="150" y="${y}" width="6" height="38" fill="${col}"/>`
+        + `<a href="${link}" target="_blank" rel="noopener">` + T(175,y+18,n,"start",INK).replace("<text ",'<text font-weight="600" style="text-decoration:underline" ')
+        + `</a>`
+        + T(175,y+36,t,"start") + `</g>`;
     }).join("");
+    const ai = aiStages[k];
+    if (!ai) return list;
+    const y = 10+ai.index*55;
+    const reveal = aiStages[k] ? ease(q) : 1;
+    const boxTop = Math.max(12, Math.min(292, y-48));
+    const boxBottom = Math.min(408, boxTop+116);
+    const body = ai.lines.map((line,i) =>
+      `<tspan x="602" dy="${i===0?22:17}" font-size="13" font-weight="${i===0?700:400}">${line}</tspan>`
+    ).join("");
+    const sourceLink = MP[ai.index][2];
+    return list + `<g opacity="${reveal.toFixed(2)}">`
+      + `<defs><marker id="ai-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#d97706"/></marker></defs>`
+      + `<path d="M${Math.min(520,450)} ${y+29} C548 ${y+29},548 ${boxTop+46},580 ${boxTop+46}" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#ai-arrow)"/>`
+      + `<rect x="590" y="${boxTop}" width="300" height="${boxBottom-boxTop}" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>`
+      + `<text x="602" y="${boxTop}" font-size="15" fill="#9a3412"><tspan x="602" dy="18" font-weight="700">AI WATCH • 2026</tspan>${body}<tspan x="602" dy="20" font-size="12" font-weight="700"><a href="${sourceLink}" target="_blank" rel="noopener" fill="#9a3412" style="text-decoration:underline">Official Clay source ↗</a></tspan></text>`
+      + `</g>`;
   }
+  const millenniumSourceMarkup = `<details class="sources"><summary>Sources</summary><span class="sources-panel">${MP.map(([name,,link]) => `<a href="${link}" target="_blank" rel="noopener">${name} — Clay Mathematics Institute</a>`).join("")}<span>Official problem status and the 2026 AI announcements shown in this section remain subject to independent verification.</span></span></details>`;
+  const ERDOS_NOTE = "Each year is the publication year of the work that resolved the problem, from Tom Cunningham’s reviewed dataset or, for recent AI-assisted results, from the AI contributions wiki. "
+    + (ERDOS.real ? "Problems without an identifiable year (" + fmt(ERDOS.undated) + ") are not shown, so " + ERDOS.y1 + " is likely undercounted. " : "")
+    + "The data show when problems were solved, not why.";
+  const erdosSourceMarkup = ERDOS.real
+    ? `<span class="erdos-note">${ERDOS_NOTE}</span><details class="sources"><summary>Sources</summary><span class="sources-panel"><a href="https://www.erdosproblems.com" target="_blank" rel="noopener">Erdős Problems database</a><a href="https://github.com/teorth/erdosproblems" target="_blank" rel="noopener">teorth/erdosproblems</a><a href="https://github.com/tecunningham/ai-discovery-data/tree/main/problems/math-erdos" target="_blank" rel="noopener">Solution years — Tom Cunningham, ai-discovery-data</a><a href="https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems" target="_blank" rel="noopener">AI contributions to Erdős problems (wiki)</a></span></details>`
+    : `<span class="erdos-note">Illustrative placeholder data, not the real Erdős Problems database: run the data script to load it. ${ERDOS_NOTE}</span>`;
   const STORIES = {
-    millennium: { src:"Source: Clay Mathematics Institute, Millennium Prize Problems.", steps:[
+    millennium: { src:millenniumSourceMarkup, steps:[
       ["Seven problems, one prize each", "In 2000 the Clay Mathematics Institute listed seven problems, each with a one-million-dollar prize.", q => millennium(0,q)],
-      ["One is solved", "Only the Poincaré conjecture has been solved, by Grigori Perelman, in work published in 2002–2003.", q => millennium(1,q)],
-      ["Six remain open", "Each one is a goal for the next generation of mathematicians and, perhaps, their tools.", q => millennium(2,q)]
+      ["One is solved", "The Poincaré Conjecture was solved by Grigori Perelman in 2002–2003; the Clay Prize was awarded in 2010, although Perelman declined it.", q => millennium(1,q)],
+      ["Six remain open", "Each one is a goal for the next generation of mathematicians and, perhaps, their AI-assisted tools.", q => millennium(2,q)],
+      ["AI watch: Riemann", "In 2026, AI-assisted work produced two Lean-formalized announcements. The claims still await general human acceptance.", q => millennium(3,q)],
+      ["AI watch: Navier–Stokes", "AI-assisted announcements appeared in September and November 2026. Neither claim has been arbitrated or generally accepted.", q => millennium(4,q)],
+      ["AI watch: Birch–Swinnerton-Dyer", "In December 2026, an AI-assisted Lean proof reportedly covered only the rank component of this problem; the complete conjecture remains open.", q => millennium(5,q)],
+      ["AI watch: Yang–Mills", "An AI-assisted 2026 claim addressed existence of a 4D quantum theory, but the mass-gap requirement remains unresolved.", q => millennium(6,q)],
+      ["AI watch: Hodge", "AI-assisted work in 2026 covered only special cases. Linked papers were also withdrawn, so the full Hodge Conjecture remains open.", q => millennium(7,q)],
+      ["AI watch: P vs NP", "AI-era claims focused on weaker results such as VP ≠ VNP. There is no complete, independently verified P ≠ NP proof.", q => millennium(8,q)]
     ]},
     peer: { src:"Source: OpenAlex, mathematics records also tagged AI. 2026 may still be indexing.", steps:[
       ["Two decades of steady growth", `From ${fmt(at(DATA.ai,2000))} works in 2000 to ${fmt(at(DATA.ai,2019))} in 2019.`, q => lines([["",DATA.ai,RED]],2000,2026,32000,2000+19*q,"")],
@@ -225,16 +306,18 @@
       ["Has review kept up?", `Peer-reviewed share: ${at(DATA.peer,2019)}% in 2019, ${at(DATA.peer,2026)}% in 2026. Recent papers may still be under review.`, q => lines([["",DATA.peer,INK]],2019,2026,100,2019+7*q,"%")]
     ]},
     social: { src:"Source: OpenAlex, author countries, mathematics records also tagged AI.", steps:[
+      ["A shifting global map", "Scientific leadership in AI and mathematics is not static. Comparing author affiliations from 2019 to 2026 shows how quickly the balance of research output is moving.", () => ""],
       ["Where research came from in 2019", `The first two countries held ${top2(1)}% of the top-10 total.`, () => countries(0)],
       ["The map shifts", "Follow each country from 2019 to 2026.", q => countries(q)],
-      ["Who leads in 2026", `The same two countries hold ${top2(2)}% of the top-10 total.`, () => countries(1)]
+      ["Who leads in 2026", `The same two countries hold ${top2(2)}% of the top-10 total.`, () => countries(1)],
+      ["Volume is not proof", "More papers and shifting centres of gravity tell us how much is being published. To see whether AI actually moves mathematics forward, we have to look at concrete results.", () => ""]
     ]},
-    erdos: { src: ERDOS.real
-        ? "Source: Erdős Problems database (erdosproblems.com, teorth/erdosproblems). " + (ERDOS.fromDb ? "Years come from the date of the last status change in the database for " + fmt(ERDOS.fromDb) + " problems changed after 31 Aug 2025, and are estimated from cited references for the rest" : "Solution years are estimated from cited references") + (ERDOS.undated ? "; " + fmt(ERDOS.undated) + " solved problems have no identifiable year and are not shown." : ".")
-        : "Illustrative placeholder data, not the real Erdős Problems database. Run fetch_total_works.py to create data/erdos_problems.js with the real problems.", steps:[
-      ["One dot per solved problem", `${fmt(ERDOS.problems.length)} problems recorded as solved between ${ERDOS.y0} and ${ERDOS.y1}, each stacked in the year it was solved. Hover over a dot to see which one.`, q => erdos(0,q)],
-      ["Counting the dots", `The line follows the height of each column: problems solved per year. The busiest year is ${ERDOS.y0+ERDOS.pi}, with ${ERDOS.peak}.`, q => erdos(1,q)],
-      ["The running average", `Total solved up to each year divided by the years elapsed since ${ERDOS.y0}: it reaches ${ERDOS.avg[ERDOS.n-1].toFixed(1)} per year by ${ERDOS.y1}.`, q => erdos(2,q)]
+    erdos: { src: erdosSourceMarkup, steps:[
+      ["Erdős problems: a surge before the machines.", `Each Erdős problem recorded as solved becomes a dot, stacked in the year it was solved: ${fmt(ERDOS.problems.length)} dots between ${ERDOS.y0} and ${ERDOS.y1}. Hover over a dot to see which one.`, q => erdos(0,q)],
+      [`The long rhythm · ${ERDOS.y0}–2022`, "For decades, Erdős’s problems fell slowly: a handful in a good year, rarely more than ten. Each solution was the work of a few mathematicians, often decades after the question was asked.", q => erdos(1,q)],
+      ["The peak · 2024–2025", `Then something changed. In 2024, ${eN(2024)} problems were solved, then ${eN(2025)} in 2025: more than double any earlier year. In the cases we checked, the proofs came from mathematicians, in papers posted on arXiv. What changed was attention: the problems had been gathered in one public place, with a forum where anyone could discuss them.`, q => erdos(2,q)],
+      ["The novelty · 2026", "Only in 2026 do AI systems enter the record, as with the disproof of the unit distance conjecture (#90), which also settled #92. The newest solutions are the hardest to date: many have no citation yet, so the last bars of the chart are probably an undercount.", q => erdos(3,q)],
+      ["Progress did not wait for AI.", "Public problems, open discussion and curious people did a great deal on their own; the tools are a new chapter, not the whole book.", q => q < .6 ? erdos(4,q) : ""]
     ]}
   };
 
@@ -347,7 +430,7 @@
     return [title, text, axes(m) + `<g clip-path="url(#pc)">${g}</g>`];
   }
 
-  STORIES.breakthrough = { src:"Source: OpenAlex. Mathematics = topics.field.id:26. Models are fitted on 2000–2025.", steps:[
+  STORIES.breakthrough = { src:"Source: OpenAlex. Mathematics = topics.field.id:26. Models are fitted on 2000–2026.", steps:[
     ["A steady climb, then 2026", "Scientific publishing has been growing across all disciplines for years, mathematics included. Then came 2026—a sudden boom confirming that AI had reached a true breakthrough.", () => ""]
   ].concat([0,1,2,3,4,5].map(k => ["", "", q => { const [t,x,svg] = bigDraw(k,q); return [t,x,svg,"0 0 1000 560"]; }]), [
     ["But is this pace sustainable?", "More papers to review, more computing power to run. Can we keep up, and at what cost?", () => ""]
@@ -355,7 +438,7 @@
   const countryMapSteps = [
     [
       "ChatGPT prompts by country · August 2025 estimate",
-      "Estimated from OpenAI’s reported global and U.S. prompt totals, then allocated by August 2025 ChatGPT.com traffic. Visits are only a proxy for prompts; app/API use is excluded and 46.6% is grouped as other countries. Energy uses an illustrative 0.34 Wh per prompt.",
+      "Estimated daily ChatGPT prompts and energy equivalent (0.34 Wh/prompt) across top-10 traffic markets.",
       () => chatgptTrafficMap()
     ]
   ];
@@ -368,12 +451,34 @@
     ["AI energy context (IEA)", "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary"],
     ["Map boundaries (Natural Earth)", "https://www.naturalearthdata.com/"]
   ];
-  const sustainabilitySourceMarkup = `<details class="sources"><summary>Sources</summary><span class="sources-panel">${sustainabilitySources.map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`).join("")}<span>Prompt counts by country are estimates, not provider data; only the top 10 traffic markets are mapped.</span></span></details>`;
-  STORIES.sustainability = { src:sustainabilitySourceMarkup, steps: STORIES.peer.steps.concat([
+  const sustainabilitySourceMarkup = `<details class="sources"><summary>Sources</summary><span class="sources-panel">${sustainabilitySources.map(([label,url]) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`).join("")}<span>Prompt counts by country are estimates, not provider data; only the top 10 traffic markets are mapped. Estimated from OpenAI’s reported global and U.S. prompt totals, then allocated by August 2025 ChatGPT.com traffic. Visits are only a proxy for prompts; app/API use is excluded and 46.6% is grouped as other countries. Energy uses an illustrative 0.34 Wh per prompt.</span></span></details>`;
+  function mathPapersVsReviews(q) {
+    const m = window.MATH_PEER_REVIEWS;
+    if (!m || !m.papers || !m.reviews) return "";
+    const max = Math.ceil(Math.max(...m.papers.map(d => d[1])) / 50000) * 50000;
+    const legend =
+      `<circle cx="95" cy="24" r="5" fill="${RED}"/>` + T(106, 29, "Published papers (Math, id:26)", "start", RED) +
+      `<circle cx="345" cy="24" r="5" fill="${INK}"/>` + T(356, 29, "Peer reviews (Math, id:26)", "start", INK);
+    return legend + lines([
+      ["Published papers", m.papers, RED],
+      ["Peer reviews", m.reviews, INK]
+    ], 2000, 2026, max, 2000 + 26 * q, "");
+  }
+  STORIES.sustainability = { src:sustainabilitySourceMarkup, steps: [
+    ["The hidden cost of acceleration", "A surge in AI-assisted papers means more manuscripts to referee and more compute to power the models behind them. How are peer review and energy infrastructure holding up?", () => ""],
+    ["Publications surge, peer review lags behind", "Mathematics papers (OpenAlex field 26) surged to 485,852 in 2026, while recorded peer reviews stayed flat at 2,474—showing that peer review did not experience the same boom.", q => mathPapersVsReviews(q)],
     ["Data-centre electricity, year by year", "IEA’s global series rises from 269 TWh in 2020 to 485 TWh in 2025. Its Base Case estimates 560 TWh for 2026 and 945 TWh for 2030. The totals cover all data-centre workloads, not AI alone.", q => dataCentreEnergy(q)],
-    ...countryMapSteps
+    ...countryMapSteps,
+    ["Who benefits, and who is left behind?", "As AI reshapes how mathematics is written and powered, the next question is human: where is this research happening, and who is leading it?", () => ""]
+  ] };
+  STORIES.results = { src:"", steps: [
+    ["From paper counts to solved problems", "Measuring breakthroughs means looking beyond publication volume to the hardest open questions in mathematics—from the Millennium Prize Problems to the Erdős archive.", () => ""]
+  ].concat(
+    STORIES.millennium.steps.map(step => [...step, millenniumSourceMarkup]),
+    STORIES.erdos.steps.map(step => [...step, erdosSourceMarkup]),
+    [
+    ["The benchmark ahead", "AI has accelerated output and begun assisting with long-standing conjectures, yet the deepest problems still await proof. The story of AI in mathematics is only beginning.", () => "", ""]
   ]) };
-  STORIES.results = { src: STORIES.millennium.src + " " + STORIES.erdos.src, steps: STORIES.millennium.steps.concat(STORIES.erdos.steps) };
 
   /* hero curve */
   (function () {
@@ -450,18 +555,18 @@
       const still = flat.matches;
       const p = still ? 0 : clamp(-r.top / (r.height - vh));
       follow(item, clamp((vh * .5 - r.top) / vh));
-      const out = ease((p-.16)/.12) * (1 - ease((p-.86)/.12));
+      const out = ease((p-.04)/.08) * (1 - ease((p-.86)/.12));
       [[item.fig,item.dir],[item.copy,-item.dir]].forEach(([el,d]) => {
         el.style.transform = `translateX(${d*out*55}vw) scale(${1-out*.15})`;
         el.style.opacity = 1-out;
       });
       item.inner.style.visibility = out > .99 ? "hidden" : "";
-      const show = still ? 1 : ease((p-.24)/.08) * (1 - ease((p-.82)/.08));
+      const show = still ? 1 : ease((p-.09)/.06) * (1 - ease((p-.82)/.08));
       item.box.style.opacity = still ? "" : show;
       item.box.style.visibility = show > .01 ? "visible" : "hidden";
-      const N = item.story.steps.length, t = still ? N-.001 : clamp((p-.31)/.50) * (N-.001);
+      const N = item.story.steps.length, t = still ? N-.001 : clamp((p-.13)/.68) * (N-.001);
       const k = Math.floor(t), q = still ? 1 : clamp((t-k)/.75);
-      let [title, text, draw] = item.story.steps[k];
+      let [title, text, draw, stepSource] = item.story.steps[k];
       let res = draw(q), vb = "0 0 900 420";
       if (Array.isArray(res)) [title, text, res, vb] = res;
       const stepFrac = t - k;
@@ -469,6 +574,7 @@
       const storyText = item.box.querySelector(".story-text");
       storyText.style.opacity = stepFade;
       item.box.querySelector("small").style.opacity = stepFade;
+      item.box.querySelector("small").innerHTML = stepSource || item.story.src;
       storyText.querySelector("h3").textContent = title;
       storyText.querySelector("p").textContent = text;
       const svg = item.box.querySelector("svg");
@@ -493,7 +599,206 @@
     });
   }, { rootMargin: "-45% 0px -45% 0px", threshold: 0 });
   document.querySelectorAll("main section").forEach(s => observer.observe(s));
-  window.addEventListener("scroll", requestUpdate, { passive: true });
-  window.addEventListener("resize", requestUpdate);
+
+  /* chart auto-completion on scroll */
+  function getSectionMetrics(item) {
+    const vh = window.innerHeight;
+    const rect = item.el.getBoundingClientRect();
+    const top = window.scrollY + rect.top;
+    const span = Math.max(1, rect.height - vh);
+    return { top, span };
+  }
+  function scrollYForT(item, t) {
+    const { top, span } = getSectionMetrics(item);
+    const N = item.story.steps.length;
+    const p = 0.13 + (t / (N - 0.001)) * 0.68;
+    return top + p * span;
+  }
+  function tForScrollY(item, scrollY) {
+    const { top, span } = getSectionMetrics(item);
+    const N = item.story.steps.length;
+    const p = clamp((scrollY - top) / span);
+    return clamp((p - 0.13) / 0.68) * (N - 0.001);
+  }
+
+  const chartSteps = [];
+  items.forEach((item, itemIdx) => {
+    item.story.steps.forEach(([, , draw], k) => {
+      const r0 = draw(0), r1 = draw(1);
+      const svg0 = Array.isArray(r0) ? r0[2] : r0;
+      const svg1 = Array.isArray(r1) ? r1[2] : r1;
+      if (!svg1) return;
+      chartSteps.push({
+        id: `${itemIdx}:${k}`,
+        item,
+        k,
+        animated: svg0 !== svg1,
+        completed: false
+      });
+    });
+  });
+
+  const getStartY = step => scrollYForT(step.item, step.k + 0.005);
+  const getEndY = step => scrollYForT(step.item, step.k + 0.78);
+
+  let isLocked = false;
+  let activeStep = null;
+  let lockScrollY = window.scrollY;
+  let lockRaf = 0;
+  let lastScrollY = window.scrollY;
+  let isNavigating = false;
+  let navTargetY = 0;
+  let navTimer = 0;
+
+  chartSteps.forEach(step => {
+    if (lastScrollY >= getEndY(step) - 2) step.completed = true;
+  });
+
+  function instantScrollTo(y) {
+    window.scrollTo({ top: y, behavior: "instant" });
+  }
+
+  function releaseLock() {
+    if (lockRaf) {
+      cancelAnimationFrame(lockRaf);
+      lockRaf = 0;
+    }
+    isLocked = false;
+    activeStep = null;
+    document.documentElement.style.scrollBehavior = "";
+  }
+
+  function startAutoComplete(step, initialY) {
+    if (flat.matches) return;
+    releaseLock();
+    isLocked = true;
+    activeStep = step;
+    document.documentElement.style.scrollBehavior = "auto";
+
+    const startY = getStartY(step);
+    const endY = getEndY(step);
+    const clampedY = Math.max(startY, Math.min(initialY, startY + (endY - startY) * 0.12));
+    const fromT = Math.max(step.k + 0.005, Math.min(tForScrollY(step.item, clampedY), step.k + 0.12));
+    const toT = step.k + 0.78;
+    const baseDuration = step.animated ? 1200 : 380;
+    const remainingRatio = clamp((toT - fromT) / (0.78 - 0.005));
+    const duration = Math.max(240, baseDuration * remainingRatio);
+
+    lockScrollY = scrollYForT(step.item, fromT);
+    instantScrollTo(lockScrollY);
+    update();
+
+    const startTime = performance.now();
+    function frame(now) {
+      if (!isLocked || activeStep !== step) return;
+      const u = clamp((now - startTime) / duration);
+      const shaped = 0.7 * u + 0.3 * ease(u);
+      const curT = lerp(fromT, toT, shaped);
+      lockScrollY = scrollYForT(step.item, curT);
+      instantScrollTo(lockScrollY);
+      update();
+
+      if (u < 1) {
+        lockRaf = requestAnimationFrame(frame);
+      } else {
+        step.completed = true;
+        lastScrollY = lockScrollY;
+        releaseLock();
+      }
+    }
+    lockRaf = requestAnimationFrame(frame);
+  }
+
+  const SCROLL_KEYS = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "]);
+  window.addEventListener("wheel", e => {
+    if (isLocked) { e.preventDefault(); return; }
+    if (isNavigating) { isNavigating = false; clearTimeout(navTimer); }
+  }, { passive: false });
+  window.addEventListener("touchmove", e => {
+    if (isLocked) { e.preventDefault(); return; }
+    if (isNavigating) { isNavigating = false; clearTimeout(navTimer); }
+  }, { passive: false });
+  window.addEventListener("keydown", e => {
+    if (isLocked && SCROLL_KEYS.has(e.key)) e.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener("click", e => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const href = link.getAttribute("href");
+    if (!href || href === "#") return;
+    const target = document.querySelector(href);
+    if (!target) return;
+
+    releaseLock();
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const destY = Math.min(Math.max(0, window.scrollY + target.getBoundingClientRect().top), maxScroll);
+    chartSteps.forEach(step => {
+      step.completed = getEndY(step) <= destY + 2;
+    });
+    isNavigating = true;
+    navTargetY = destY;
+    lastScrollY = destY;
+    clearTimeout(navTimer);
+    navTimer = setTimeout(() => {
+      isNavigating = false;
+      lastScrollY = window.scrollY;
+    }, 1500);
+  });
+
+  function onScroll() {
+    if (flat.matches) {
+      lastScrollY = window.scrollY;
+      requestUpdate();
+      return;
+    }
+    if (isLocked) {
+      if (Math.abs(window.scrollY - lockScrollY) > 1) {
+        instantScrollTo(lockScrollY);
+      }
+      requestUpdate();
+      return;
+    }
+    const curY = window.scrollY;
+    if (isNavigating) {
+      lastScrollY = curY;
+      if (Math.abs(curY - navTargetY) <= 3) {
+        isNavigating = false;
+        clearTimeout(navTimer);
+      }
+      requestUpdate();
+      return;
+    }
+
+    if (curY < lastScrollY) {
+      chartSteps.forEach(step => {
+        if (curY < getStartY(step) - 30) step.completed = false;
+      });
+      lastScrollY = curY;
+      requestUpdate();
+      return;
+    }
+
+    if (curY > lastScrollY) {
+      const nextStep = chartSteps.find(step =>
+        !step.completed &&
+        curY >= getStartY(step) &&
+        lastScrollY < getEndY(step)
+      );
+      if (nextStep) {
+        startAutoComplete(nextStep, curY);
+        return;
+      }
+    }
+
+    lastScrollY = curY;
+    requestUpdate();
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", () => {
+    if (!isLocked) lastScrollY = window.scrollY;
+    requestUpdate();
+  });
   update();
 })();

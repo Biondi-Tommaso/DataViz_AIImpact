@@ -1,0 +1,69 @@
+﻿anno;numero;fonte;stato;data_aggiornamento;da_verificare;frase_origine;pagina
+2024;29;estimated;proved (Lean);2026-08-24;;"(dataset Cunningham: review · JPSZ24)";https://www.erdosproblems.com/29
+2024;49;estimated;proved (Lean);2026-08-24;;"(dataset Cunningham: solving_citation · Ta24d)";https://www.erdosproblems.com/49
+2024;79;estimated;proved;2025-08-31;;"(dataset Cunningham: review · Wi24)";https://www.erdosproblems.com/79
+2024;121;estimated;disproved (Lean);2026-08-24;;"(dataset Cunningham: solving_citation · Ta24)";https://www.erdosproblems.com/121
+2024;131;estimated;disproved;2026-10-16;;"(dataset Cunningham: solving_citation · PhZa24)";https://www.erdosproblems.com/131
+2024;135;estimated;disproved (Lean);2026-08-24;;"(dataset Cunningham: solving_citation · Ta24c)";https://www.erdosproblems.com/135
+2024;186;estimated;solved;2025-08-31;;"(dataset Cunningham: review · PhZa24)";https://www.erdosproblems.com/186
+2024;206;estimated;disproved (Lean);2026-04-28;;"(dataset Cunningham: review · Ko24b)";https://www.erdosproblems.com/206
+2024;266;estimated;disproved (Lean);2026-08-23;;"(dataset Cunningham: solving_citation · KoTa24)";https://www.erdosproblems.com/266
+2024;268;estimated;proved (Lean);2026-04-13;;"(dataset Cunningham: solving_citation · Ko24)";https://www.erdosproblems.com/268
+2024;290;estimated;proved (Lean);2026-01-14;;"(dataset Cunningham: solving_citation · vD24)";https://www.erdosproblems.com/290
+2024;294;estimated;proved;2025-08-31;;"(dataset Cunningham: solving_citation · LiSa24)";https://www.erdosproblems.com/294
+2024;297;estimated;solved;2025-08-31;;"(dataset Cunningham: solving_citation · St24 LiSa24 CFHMPSV24)";https://www.erdosproblems.com/297
+2024;300;estimated;solved (Lean);2026-08-24;;"(dataset Cunningham: review · LiSa24)";https://www.erdosproblems.com/300
+2024;310;estimated;proved (Lean);2026-08-24;;"(dataset Cunningham: review · LiSa24)";https://www.erdosproblems.com/310
+2024;314;estimated;proved (Lean);2025-08-31;;"(dataset Cunningham: solving_citation · LiSt24)";https://www.erdosproblems.com/314
+2024;395;estimated;proved (Lean);2026-08-24;;"(dataset Cunningham: review · HJNS24)";https://www.erdosproblems.com/395
+2024;426;estimated;disproved (Lean);2026-04-20;;"(dataset Cunningham: solving_citation · BrCh24)";https://www.erdosproblems.com/426
+2024;429;estimated;disproved (Lean);2026-01-29;;"(dataset Cunningham: solving_citation · We24)";https://www.erdosproblems.com/429
+2024;435;estimated;proved (Lean);2026-02-04;;"(dataset Cunningham: solving_citation · HwSo24)";https://www.erdosproblems.com/435
+2024;437;estimated;proved (Lean);2026-11-28;;"(dataset Cunningham: review · BPZ24)";https://www.erdosproblems.com/437
+2024;442;estimated;disproved (Lean);2026-08-23;;"(dataset Cunningham: solving_citation · Ta24b)";https://www.erdosproblems.com/442
+2024;518;estimated;proved;2025-08-31;;"(dataset Cunningham: solving_citation · PVW24)";https://www.erdosproblems.com/518
+2024;641;estimated;disproved (Lean);2026-11-28;;"(dataset Cunningham: solving_citation · JSS24)";https://www.erdosproblems.com/641
+2024;656;estimated;proved (Lean);2026-12-13;;"(dataset Cunningham: solving_citation · KMRR24)";https://www.erdosproblems.com/656
+2024;678;estimated;proved (Lean);2026-01-07;;"(dataset Cunningham: solving_citation · Ca24)";https://www.erdosproblems.com/678
+2024;756;estimated;proved (Lean);2026-03-15;;"(dataset Cunningham: solving_citation · Bh24)";https://www.erdosproblems.com/756
+2024;762;estimated;disproved (Lean);2026-02-08;;"(dataset Cunningham: solving_citation · St24b)";https://www.erdosproblems.com/762
+2024;822;estimated;proved (Lean);2026-12-23;;"(dataset Cunningham: solving_citation · GIL24)";https://www.erdosproblems.com/822
+2024;841;estimated;solved (Lean);2026-11-29;;"(dataset Cunningham: review · BPZ24)";https://www.erdosproblems.com/841
+2024;847;estimated;disproved (Lean);2026-08-23;;"(dataset Cunningham: review · RRS24)";https://www.erdosproblems.com/847
+2024;937;estimated;proved (Lean);2026-08-23;;"(dataset Cunningham: review · BBC24)";https://www.erdosproblems.com/937
+2024;997;estimated;proved (Lean);2026-04-03;;"(dataset Cunningham: review · CLLW24)";https://www.erdosproblems.com/997
+2024;1042;estimated;proved;2025-09-15;;"(dataset Cunningham: solving_citation · GhRa24)";https://www.erdosproblems.com/1042
+2024;1165;estimated;solved;2026-01-23;;"(dataset Cunningham: review · HLOZ24)";https://www.erdosproblems.com/1165
+2025;69;estimated;proved;2025-12-02;;"(dataset Cunningham: review · TaTe25)";https://www.erdosproblems.com/69
+2025;116;estimated;proved (Lean);2026-08-24;;"(dataset Cunningham: solving_citation · KLR25)";https://www.erdosproblems.com/116
+2025;190;estimated;solved (Lean);2026-09-15;;"(dataset Cunningham: review · Hu25b)";https://www.erdosproblems.com/190
+2025;204;estimated;disproved (Lean);2026-03-15;;"(dataset Cunningham: review · Ad25)";https://www.erdosproblems.com/204
+2025;248;estimated;proved (Lean);2026-08-23;;"(dataset Cunningham: review · TaTe25)";https://www.erdosproblems.com/248
+2025;270;estimated;disproved (Lean);2026-08-24;;"(dataset Cunningham: solving_citation · CrKo25)";https://www.erdosproblems.com/270
+2025;315;estimated;proved (Lean);2026-01-31;;"(dataset Cunningham: solving_citation · Ka25 LiTa25)";https://www.erdosproblems.com/315
+2025;347;estimated;proved (Lean);2026-01-21;;"(dataset Cunningham: ai_wiki · 2025-10-25)";https://www.erdosproblems.com/347
+2025;353;estimated;proved (Lean);2026-06-21;;"(dataset Cunningham: review · Ko25)";https://www.erdosproblems.com/353
+2025;355;estimated;proved (Lean);2026-02-02;;"(dataset Cunningham: solving_citation · DoKo25)";https://www.erdosproblems.com/355
+2025;379;estimated;proved (Lean);2025-08-31;;"(dataset Cunningham: review · 2025-12-21)";https://www.erdosproblems.com/379
+2025;391;estimated;proved (Lean);2026-08-24;;"(dataset Cunningham: solving_citation · ACRSTUV25)";https://www.erdosproblems.com/391
+2025;443;estimated;proved (Lean);2026-02-04;;"(dataset Cunningham: solving_citation · He25)";https://www.erdosproblems.com/443
+2025;527;estimated;proved;2025-09-08;;"(dataset Cunningham: solving_citation · MiSa25)";https://www.erdosproblems.com/527
+2025;565;estimated;proved;2025-09-29;;"(dataset Cunningham: review · ACDFM25)";https://www.erdosproblems.com/565
+2025;622;estimated;proved;2025-08-31;;"(dataset Cunningham: solving_citation · DKM25)";https://www.erdosproblems.com/622
+2025;648;estimated;solved (Lean);2026-02-04;;"(dataset Cunningham: review · Ca25b)";https://www.erdosproblems.com/648
+2025;682;estimated;proved (Lean);2026-11-28;;"(dataset Cunningham: solving_citation · GaTa25)";https://www.erdosproblems.com/682
+2025;690;estimated;solved (Lean);2026-11-28;;"(dataset Cunningham: review · Ca25)";https://www.erdosproblems.com/690
+2025;692;estimated;disproved (Lean);2026-04-02;;"(dataset Cunningham: review · Ca25)";https://www.erdosproblems.com/692
+2025;755;estimated;proved (Lean);2026-08-23;;"(dataset Cunningham: solving_citation · CDL25b)";https://www.erdosproblems.com/755
+2025;775;estimated;disproved (Lean);2026-04-19;;"(dataset Cunningham: solving_citation · Ga25)";https://www.erdosproblems.com/775
+2025;795;estimated;proved;2025-08-31;;"(dataset Cunningham: solving_citation · Ra25)";https://www.erdosproblems.com/795
+2025;816;estimated;proved (Lean);2026-11-28;;"(dataset Cunningham: solving_citation · ChMa25)";https://www.erdosproblems.com/816
+2025;834;estimated;solved;2026-01-01;;"(dataset Cunningham: solving_citation · Li25)";https://www.erdosproblems.com/834
+2025;844;estimated;proved (Lean);2026-04-26;;"(dataset Cunningham: review · AMS25)";https://www.erdosproblems.com/844
+2025;845;estimated;disproved (Lean);2026-01-08;;"(dataset Cunningham: review · vDEv25)";https://www.erdosproblems.com/845
+2025;958;estimated;disproved (Lean);2025-12-27;;"(dataset Cunningham: solving_citation · CDL25)";https://www.erdosproblems.com/958
+2025;964;estimated;proved (Lean);2026-02-14;;"(dataset Cunningham: review · Eb25)";https://www.erdosproblems.com/964
+2025;967;estimated;disproved (Lean);2025-12-19;;"(dataset Cunningham: review · Yi25)";https://www.erdosproblems.com/967
+2025;1077;estimated;disproved (Lean);2026-08-23;;"(dataset Cunningham: review · JiLo25)";https://www.erdosproblems.com/1077
+2025;1102;estimated;solved (Lean);2026-02-23;;"(dataset Cunningham: solving_citation · vDTa25)";https://www.erdosproblems.com/1102
+2025;1161;estimated;solved (Lean);2026-11-28;;"(dataset Cunningham: review · Be25d)";https://www.erdosproblems.com/1161
