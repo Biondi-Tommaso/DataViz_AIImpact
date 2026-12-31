@@ -501,31 +501,39 @@
     ], 2000, 2026, max, 2000 + 26 * q, "", 84);
   }
   STORIES.sustainability = { src:publicationSourceMarkup, steps: [
-      [
-    "The hidden cost of acceleration.",
-    '<p>Generating research faster sounds like an unambiguous win—until you look at the systems built to support it. A surge in AI-assisted papers doesn't just fill journals and preprint servers; it puts immense pressure on two already strained pillars: <strong>human verification</strong> and <strong>physical infrastructure</strong>.</p><p>On one side, mathematics relies on rigorous, time-consuming peer review. While AI can draft and suggest proofs in seconds, human referees are suddenly facing an unprecedented backlog of manuscripts that still require careful, line-by-line checking—increasing the risk of reviewer burnout and subtle errors slipping through.</p><p>On the other side, every breakthrough comes with a tangible energy bill. Training, running, and iterating on the models behind this boom demands massive amounts of compute, electricity, and water for cooling.</p><p>As the curve shoots upward, a critical question follows: <strong>how long can peer review and energy infrastructure keep up?</strong></p>',
-    () => "", publicationSourceMarkup
-  ],
+    [
+      "The hidden cost of acceleration.",
+      `<p>Generating research faster sounds like an unambiguous win—until you look at the systems built to support it. A surge in AI-assisted papers doesn't just fill journals and preprint servers; it puts immense pressure on two already strained pillars: <strong>human verification</strong> and <strong>physical infrastructure</strong>.</p><p>On one side, mathematics relies on rigorous, time-consuming peer review. While AI can draft and suggest proofs in seconds, human referees are suddenly facing an unprecedented backlog of manuscripts that still require careful, line-by-line checking—increasing the risk of reviewer burnout and subtle errors slipping through.</p><p>On the other side, every breakthrough comes with a tangible energy bill. Training, running, and iterating on the models behind this boom demands massive amounts of compute, electricity, and water for cooling.</p><p>As the curve shoots upward, a critical question follows: <strong>how long can peer review and energy infrastructure keep up?</strong></p>`,
+      () => "", publicationSourceMarkup
+    ],
     ["Publications surge, peer review lags behind", "Mathematics papers (OpenAlex field 26) surged to 485,852 in 2026, while recorded peer reviews stayed flat at 2,474—showing that peer review did not experience the same boom.", q => mathPapersVsReviews(q), publicationSourceMarkup],
     ["Data-centre electricity, year by year", "IEA’s global series rises from 269 TWh in 2020 to 485 TWh in 2025. Its Base Case estimates 560 TWh for 2026 and 945 TWh for 2030. The totals cover all data-centre workloads, not AI alone.", q => dataCentreEnergy(q), electricitySourceMarkup],
     ...countryMapSteps,
-      [
-    "Who benefits, and who is left behind?",
-    '<p>As AI reshapes how mathematics is written and powered, the next question is human: where is this research happening, who is leading it, <strong>how do the people affected feel?</strong></p>',
-    () => "", sourcePopup(openAlexSources, "Publication and affiliation data do not measure access or individual benefit.")
-  ]
+    [
+      "Who benefits, and who is left behind?",
+      `<p>As AI reshapes how mathematics is written and powered, the next question is human: where is this research happening, who is leading it, <strong>how do the people affected feel?</strong></p>`,
+      () => "", sourcePopup(openAlexSources, "Publication and affiliation data do not measure access or individual benefit.")
+    ]
   ] };
-  const resultsIntroSources = sourcePopup([
-    ["Clay Mathematics Institute — Millennium Prize Problems", "https://www.claymath.org/millennium-problems/"],
-    ["Erdős Problems database", "https://www.erdosproblems.com"]
-  ]);
+
   STORIES.results = { src:"", steps: [
-  [
-    "From paper counts to solved problems",
-    '<p>More papers, faster preprints, and shifting centers of gravity tell us how much is being published - and where. They don't tell us if the field is actually advancing. In mathematics, quantity has never been the metric that matters; <strong>a thousand incremental notes do not equal a single theorem that reshapes our understanding.</strong></p><p>To see whether AI truly moves mathematics forward, we have to look past the noise of publication counts and examine concrete results. Is AI merely accelerating routine calculations and formalization, or is it genuinely uncovering novel proofs, solving long-standing conjectures, and opening new paths of inquiry?</p><p>It's time to move from quantity to quality—and put the real breakthroughs under the microscope.</p>',
-    () => "", resultsIntroSources
-  ],
-...
+    [
+      "From paper counts to solved problems",
+      `<p>More papers, faster preprints, and shifting centers of gravity tell us how much is being published—and where. They don't tell us if the field is actually advancing. In mathematics, quantity has never been the metric that matters; <strong>a thousand incremental notes do not equal a single theorem that reshapes our understanding.</strong></p><p>To see whether AI truly moves mathematics forward, we have to look past the noise of publication counts and examine concrete results. Is AI merely accelerating routine calculations and formalization, or is it genuinely uncovering novel proofs, solving long-standing conjectures, and opening new paths of inquiry?</p><p>It's time to move from quantity to quality—and put the real breakthroughs under the microscope.</p>`,
+      () => "", resultsIntroSources
+    ]
+  ].concat(
+    STORIES.millennium.steps.map(step => [...step, millenniumSourceMarkup]),
+    STORIES.erdos.steps.map(step => [...step, erdosSourceMarkup]),
+    [
+      [
+        "The benchmark ahead",
+        `<p>AI has accelerated output and begun assisting with long-standing conjectures, yet the deepest problems still await proof. <strong>The story of AI in mathematics is only beginning.</strong></p>`,
+        () => "", ""
+      ]
+    ]
+  ) };
+
 [
   "The benchmark ahead",
   '<p>AI has accelerated output and begun assisting with long-standing conjectures, yet the deepest problems still await proof. <strong>The story of AI in mathematics is only beginning.</strong></p>',
