@@ -14,6 +14,7 @@
   const T = (x,y,s,a,c) => `<text x="${x}" y="${y}" text-anchor="${a||"middle"}"${c?` style="fill:${c}"`:""}>${s}</text>`;
   const at = (d,y) => d.find(q=>q[0]===y)[1];
 
+  /* generic line chart */
   function lines(series, x0, x1, max, until, unit, chartTop = 40) {
     const X = v => 70+(v-x0)/(x1-x0)*780, Y = v => 380-v/max*(380-chartTop);
     let s = "";
@@ -46,6 +47,7 @@
   const geoSum = k => DATA.geo.reduce((s,g)=>s+g[k],0);
   const top2 = k => Math.round((DATA.geo[0][k]+DATA.geo[1][k])/geoSum(k)*100);
 
+  /* Erdős chart (real data from data/erdos_problems.js, placeholder otherwise) */
   const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
   const ERDOS = (function () {
     const raw = window.ERDOS_DATA && Array.isArray(window.ERDOS_DATA.problems) ? window.ERDOS_DATA.problems.filter(p => Number.isFinite(p.year)) : [];
@@ -73,6 +75,7 @@
 
   const yi = y => Math.max(0, Math.min(ERDOS.n-1, y-ERDOS.y0));
   const E_COLW = 780/ERDOS.n;
+  // polilinea da "from" (intero) a "to" (continuo), con interpolazione sull'ultimo tratto
   function erdosPath(vals, from, to, col, dash) {
     if (to <= from) return "";
     const pts = [[EX(from), EY(vals[from])]], last = Math.floor(to), f = to-last;
@@ -84,6 +87,8 @@
     const i = Math.min(vals.length-1, Math.floor(u)), f = u-i, nx = vals[Math.min(vals.length-1, i+1)];
     return [EX(u), EY(vals[i]+(nx-vals[i])*f)];
   }
+  /* Tappe: 0 punti · 1 il lungo ritmo · 2 il picco · 3 la novità · 4 chiusura (il grafico svanisce).
+     Nelle tappe 1-3 la linea si traccia nella prima parte della tappa e poi SI FERMA: la nota resta in primo piano. */
   function erdos(k, q) {
     const E = ERDOS, n = E.n, c = E.counts, i22 = yi(2022), i24 = yi(2024), i25 = yi(2025);
     const e = ease(clamp(q/.8)), hold = ease(clamp((q-.7)/.3));
@@ -94,8 +99,10 @@
     [["One solved problem",ENODE],["Solved per year",RED]].forEach(([name,col],i) => {
       if (i <= Math.min(k,1)) s += `<circle cx="${80+i*270}" cy="20" r="6" fill="${col}"/>` + T(92+i*270,25,name,"start");
     });
+    // fascia evidenziata sul periodo della nota
     const band = (a,b) => `<rect x="${70+a*E_COLW}" y="40" width="${(b-a+1)*E_COLW}" height="340" fill="${RED}" opacity="${(.1*hold).toFixed(3)}"/>`;
     if (k === 1) s += band(0, i22); else if (k === 2) s += band(i24, i25); else if (k === 3) s += band(n-1, n-1);
+    // un punto per problema, impilato nella colonna dell'anno
     const up = k === 0 ? n*ease(q) : n, dop = k === 0 ? 1 : k === 1 ? 1-.65*ease(clamp(q/.4)) : .35;
     E.by.forEach((list,i) => {
       const fr = clamp(up-i); if (!fr) return;
@@ -106,6 +113,7 @@
         s += `<circle cx="${EX(i).toFixed(1)}" cy="${(380-(j+.5)*E_STEP).toFixed(1)}" r="${E_R.toFixed(2)}" fill="${ENODE}" opacity="${o.toFixed(2)}"><title>${tip}</title></circle>`;
       });
     });
+    // linea rossa: tre tratti, uno per nota; l'ultimo (anno in corso) è punteggiato perché probabilmente incompleto
     if (k >= 1) {
       const u = k === 1 ? i22*e : k === 2 ? i22+(i25-i22)*e : k === 3 ? i25+(n-1-i25)*e : n-1;
       s += erdosPath(c, 0, Math.min(u,i25), RED, 0) + erdosPath(c, i25, u, RED, 1);
@@ -311,11 +319,11 @@
       ["Has review kept up?", `Peer-reviewed share: ${at(DATA.peer,2019)}% in 2019, ${at(DATA.peer,2026)}% in 2026. Recent papers may still be under review.`, q => lines([["",DATA.peer,INK]],2019,2026,100,2019+7*q,"%")]
     ]},
     social: { src:sourcePopup(openAlexSources, "Country of an author affiliation, not necessarily where the research was conducted."), steps:[
-      [
-        "A shifting global map.",
-        `<p>Scientific leadership in AI and mathematics is not static. Comparing author affiliations from 2019 to 2026 reveals just how quickly the balance of research output is moving. Established powerhouses are facing fierce competition from emerging hubs, new international collaborations are redrawing traditional borders, and the geography of innovation is shifting faster than ever before.</p><p>Yet, behind every dot on the map, every surging trendline, and every institutional affiliation, there are real people navigating a profound transformation. As the numbers accelerate and the global race heats up, a crucial perspective is missing from the data alone: <strong>how do mathematicians actually feel about all of this?</strong></p><p>To find out, we moved beyond the statistics—talking directly to researchers to hear their hopes, doubts, and firsthand experiences inside a field changing right beneath their feet.</p>`,
-        () => ""
-      ],
+    [
+      "A shifting global map.",
+      `<p>Scientific leadership in AI and mathematics is not static. Comparing author affiliations from 2019 to 2026 reveals just how quickly the balance of research output is moving. Established powerhouses are facing fierce competition from emerging hubs, new international collaborations are redrawing traditional borders, and the geography of innovation is shifting faster than ever before.</p><p>Yet, behind every dot on the map, every surging trendline, and every institutional affiliation, there are real people navigating a profound transformation. As the numbers accelerate and the global race heats up, a crucial perspective is missing from the data alone: <strong>how do mathematicians actually feel about all of this?</strong></p><p>To find out, we moved beyond the statistics—talking directly to researchers to hear their hopes, doubts, and firsthand experiences inside a field changing right beneath their feet.</p>`,
+      () => ""
+    ],
       ["Where research came from in 2019", `The first two countries held ${top2(1)}% of the top-10 total.`, q => countries(0, q)],
       ["The map shifts", "Follow each country from 2019 to 2026.", q => countries(q)],
       ["Who leads in 2026", `The same two countries hold ${top2(2)}% of the top-10 total.`, () => countries(1)],
@@ -447,19 +455,18 @@
   }
 
   STORIES.breakthrough = { src:sourcePopup(openAlexSources, "Mathematics works tagged with AI; trend lines are fitted to the annual counts."), steps:[
-    STORIES.breakthrough = { src:sourcePopup(openAlexSources, "Mathematics works tagged with AI; trend lines are fitted to the annual counts."), steps:[
     [
-      "PIPPO A steady climb, then 2026.",
+      "A steady climb, then 2026.",
       `<p>Scientific publishing has been growing across all disciplines for years, and mathematics is no exception. For a long time, this upward trend was driven by systemic and structural factors: the pressure of "publish or perish", the global expansion of research funding and PhD programs, and the rise of open-access platforms like arXiv that made sharing preprints faster than ever.</p><p><strong>It was a predictable, steady climb.</strong></p><h4 class="story-subhead">Then came 2026.</h4><p>The curve didn't just keep rising—it spiked. That sudden boom wasn't just another increment in the usual trend; it was the clear signal that <strong>AI had finally reached a true breakthrough</strong> in mathematical research.</p>`,
       () => ""
     ]
-  ].concat([0,1,2,3,4,5].map(k => ["", "", q => { const [t,x,svg] = bigDraw(k,q); return [t,x,svg,"0 0 1000 560"]; }]), [
-    [
-      "But is this pace sustainable?",
-      `<p>More papers to review, more computing power to run. <strong>Can we keep up, and at what cost?</strong></p>`,
-      () => ""
-    ]
-  ]) };
+    ].concat([0,1,2,3,4,5].map(k => ["", "", q => { const [t,x,svg] = bigDraw(k,q); return [t,x,svg,"0 0 1000 560"]; }]), [
+      [
+        "But is this pace sustainable?",
+        `<p>More papers to review, more computing power to run. <strong>Can we keep up, and at what cost?</strong></p>`,
+        () => ""
+      ]
+    ]) };
   const sustainabilitySources = [
     ["OpenAI prompt totals (via Axios/TechCrunch)", "https://techcrunch.com/2025/07/21/chatgpt-users-send-2-5-billion-prompts-a-day/"],
     ["Similarweb traffic analysis", "https://aisearch.similarweb.com/blog/most-used-ai/"],
@@ -494,38 +501,43 @@
     ], 2000, 2026, max, 2000 + 26 * q, "", 84);
   }
   STORIES.sustainability = { src:publicationSourceMarkup, steps: [
-    [
-      "The hidden cost of acceleration.",
-      `<p>Generating research faster sounds like an unambiguous win—until you look at the systems built to support it. A surge in AI-assisted papers doesn't just fill journals and preprint servers; it puts immense pressure on two already strained pillars: <strong>human verification</strong> and <strong>physical infrastructure</strong>.</p><p>On one side, mathematics relies on rigorous, time-consuming peer review. While AI can draft and suggest proofs in seconds, human referees are suddenly facing an unprecedented backlog of manuscripts that still require careful, line-by-line checking—increasing the risk of reviewer burnout and subtle errors slipping through.</p><p>On the other side, every breakthrough comes with a tangible energy bill. Training, running, and iterating on the models behind this boom demands massive amounts of compute, electricity, and water for cooling.</p><p>As the curve shoots upward, a critical question follows: <strong>how long can peer review and energy infrastructure keep up?</strong></p>`,
-      () => "", publicationSourceMarkup],
+      [
+    "The hidden cost of acceleration.",
+    '<p>Generating research faster sounds like an unambiguous win—until you look at the systems built to support it. A surge in AI-assisted papers doesn't just fill journals and preprint servers; it puts immense pressure on two already strained pillars: <strong>human verification</strong> and <strong>physical infrastructure</strong>.</p><p>On one side, mathematics relies on rigorous, time-consuming peer review. While AI can draft and suggest proofs in seconds, human referees are suddenly facing an unprecedented backlog of manuscripts that still require careful, line-by-line checking—increasing the risk of reviewer burnout and subtle errors slipping through.</p><p>On the other side, every breakthrough comes with a tangible energy bill. Training, running, and iterating on the models behind this boom demands massive amounts of compute, electricity, and water for cooling.</p><p>As the curve shoots upward, a critical question follows: <strong>how long can peer review and energy infrastructure keep up?</strong></p>',
+    () => "", publicationSourceMarkup
+  ],
     ["Publications surge, peer review lags behind", "Mathematics papers (OpenAlex field 26) surged to 485,852 in 2026, while recorded peer reviews stayed flat at 2,474—showing that peer review did not experience the same boom.", q => mathPapersVsReviews(q), publicationSourceMarkup],
     ["Data-centre electricity, year by year", "IEA’s global series rises from 269 TWh in 2020 to 485 TWh in 2025. Its Base Case estimates 560 TWh for 2026 and 945 TWh for 2030. The totals cover all data-centre workloads, not AI alone.", q => dataCentreEnergy(q), electricitySourceMarkup],
     ...countryMapSteps,
-    [
-      "Who benefits, and who is left behind?",
-      `<p>As AI reshapes how mathematics is written and powered, the next question is human: where is this research happening, who is leading it, <strong>how do the people affected feel?</strong></p>`,
-      () => "", sourcePopup(openAlexSources, "Publication and affiliation data do not measure access or individual benefit.")
-    ]
+      [
+    "Who benefits, and who is left behind?",
+    '<p>As AI reshapes how mathematics is written and powered, the next question is human: where is this research happening, who is leading it, <strong>how do the people affected feel?</strong></p>',
+    () => "", sourcePopup(openAlexSources, "Publication and affiliation data do not measure access or individual benefit.")
+  ]
   ] };
   const resultsIntroSources = sourcePopup([
     ["Clay Mathematics Institute — Millennium Prize Problems", "https://www.claymath.org/millennium-problems/"],
     ["Erdős Problems database", "https://www.erdosproblems.com"]
   ]);
   STORIES.results = { src:"", steps: [
-    [
-      "From paper counts to solved problems",
-      `<p>More papers, faster preprints, and shifting centers of gravity tell us how much is being published—and where. They don't tell us if the field is actually advancing. In mathematics, quantity has never been the metric that matters; <strong>a thousand incremental notes do not equal a single theorem that reshapes our understanding.</strong></p><p>To see whether AI truly moves mathematics forward, we have to look past the noise of publication counts and examine concrete results. Is AI merely accelerating routine calculations and formalization, or is it genuinely uncovering novel proofs, solving long-standing conjectures, and opening new paths of inquiry?</p><p>It's time to move from quantity to quality—and put the real breakthroughs under the microscope.</p>`,
+  [
+    "From paper counts to solved problems",
+    '<p>More papers, faster preprints, and shifting centers of gravity tell us how much is being published - and where. They don't tell us if the field is actually advancing. In mathematics, quantity has never been the metric that matters; <strong>a thousand incremental notes do not equal a single theorem that reshapes our understanding.</strong></p><p>To see whether AI truly moves mathematics forward, we have to look past the noise of publication counts and examine concrete results. Is AI merely accelerating routine calculations and formalization, or is it genuinely uncovering novel proofs, solving long-standing conjectures, and opening new paths of inquiry?</p><p>It's time to move from quantity to quality—and put the real breakthroughs under the microscope.</p>',
+    () => "", resultsIntroSources
+  ],
+...
+[
+  "The benchmark ahead",
+  '<p>AI has accelerated output and begun assisting with long-standing conjectures, yet the deepest problems still await proof. <strong>The story of AI in mathematics is only beginning.</strong></p>',
+  () => "", ""
+]ms", "More papers, faster preprints, and shifting centers of gravity tell us how much is being published—and where. They don't tell us if the field is actually advancing. In mathematics, quantity has never been the metric that matters; a thousand incremental notes do not equal a single theorem that reshapes our understanding. To see whether AI truly moves mathematics forward, we have to look past the noise of publication counts and examine concrete results. Is AI merely accelerating routine calculations and formalization, or is it genuinely uncovering novel proofs, solving long-standing conjectures, and opening new paths of inquiry? It's time to move from quantity to quality—and put the real breakthroughs under the microscope.", 
       () => "", resultsIntroSources]
   ].concat(
     STORIES.millennium.steps.map(step => [...step, millenniumSourceMarkup]),
     STORIES.erdos.steps.map(step => [...step, erdosSourceMarkup]),
     [
-      [
-        "The benchmark ahead",
-        `<p>AI has accelerated output and begun assisting with long-standing conjectures, yet the deepest problems still await proof. <strong>The story of AI in mathematics is only beginning.</strong></p>`,
-        () => "", ""
-      ]
-    ]) };
+    ["The benchmark ahead", "AI has accelerated output and begun assisting with long-standing conjectures, yet the deepest problems still await proof. The story of AI in mathematics is only beginning.", () => "", ""]
+  ]) };
 
   /* hero curve */
   (function () {
@@ -723,6 +735,7 @@
   }, { rootMargin: "-45% 0px -45% 0px", threshold: 0 });
   document.querySelectorAll("main section").forEach(s => observer.observe(s));
 
+  /* chart auto-completion on scroll */
   function getSectionMetrics(item) {
     const vh = window.innerHeight;
     const rect = item.el.getBoundingClientRect();
