@@ -534,19 +534,6 @@
     ]
   ) };
 
-[
-  "The benchmark ahead",
-  '<p>AI has accelerated output and begun assisting with long-standing conjectures, yet the deepest problems still await proof. <strong>The story of AI in mathematics is only beginning.</strong></p>',
-  () => "", ""
-]ms", "More papers, faster preprints, and shifting centers of gravity tell us how much is being published—and where. They don't tell us if the field is actually advancing. In mathematics, quantity has never been the metric that matters; a thousand incremental notes do not equal a single theorem that reshapes our understanding. To see whether AI truly moves mathematics forward, we have to look past the noise of publication counts and examine concrete results. Is AI merely accelerating routine calculations and formalization, or is it genuinely uncovering novel proofs, solving long-standing conjectures, and opening new paths of inquiry? It's time to move from quantity to quality—and put the real breakthroughs under the microscope.", 
-      () => "", resultsIntroSources]
-  ].concat(
-    STORIES.millennium.steps.map(step => [...step, millenniumSourceMarkup]),
-    STORIES.erdos.steps.map(step => [...step, erdosSourceMarkup]),
-    [
-    ["The benchmark ahead", "AI has accelerated output and begun assisting with long-standing conjectures, yet the deepest problems still await proof. The story of AI in mathematics is only beginning.", () => "", ""]
-  ]) };
-
   /* hero curve */
   (function () {
     const d = DATA.ai, max = 28000;
