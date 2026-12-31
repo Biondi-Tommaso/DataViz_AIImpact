@@ -456,7 +456,7 @@
 
   STORIES.breakthrough = { src:sourcePopup(openAlexSources, "Mathematics works tagged with AI; trend lines are fitted to the annual counts."), steps:[
     [
-      "A steady climb, then 2026.",
+      "PIPPO A steady climb, then 2026.",
       `<p>Scientific publishing has been growing across all disciplines for years, and mathematics is no exception. For a long time, this upward trend was driven by systemic and structural factors: the pressure of "publish or perish", the global expansion of research funding and PhD programs, and the rise of open-access platforms like arXiv that made sharing preprints faster than ever.</p><p><strong>It was a predictable, steady climb.</strong></p><h4 class="story-subhead">Then came 2026.</h4><p>The curve didn't just keep rising—it spiked. That sudden boom wasn't just another increment in the usual trend; it was the clear signal that <strong>AI had finally reached a true breakthrough</strong> in mathematical research.</p>`,
       () => ""
     ]
