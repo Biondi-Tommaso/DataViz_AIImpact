@@ -515,7 +515,10 @@
       () => "", sourcePopup(openAlexSources, "Publication and affiliation data do not measure access or individual benefit.")
     ]
   ] };
-
+  const resultsIntroSources = sourcePopup([
+    ["Clay Mathematics Institute — Millennium Prize Problems", "https://www.claymath.org/millennium-problems/"],
+    ["Erdős Problems database", "https://www.erdosproblems.com"]
+  ]);
   STORIES.results = { src:"", steps: [
     [
       "From paper counts to solved problems",
